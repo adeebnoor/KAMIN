@@ -44,6 +44,10 @@ See `docs/OCCUPATION_TAXONOMY_BOUNDARY.md` and the pull-request IP gate.
 - An unmapped course remains visible in the record but creates no skill and changes no judgment.
 - Semantic similarity / embeddings may be used later to **suggest candidate mappings to a department reviewer**. They are not accepted as direct evidence until a human reviewer approves the mapping.
 
+## Evaluation
+
+The project-suggestion assistant is measured with a local, reproducible harness (no external APIs): see [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) and run `npm run eval:suggest`.
+
 ## Quality gates
 
 `npm run check` runs deterministic engine tests, a production build, browser journeys on desktop/mobile Chromium, an axe accessibility scan for serious/critical issues, and a WCAG AA text-contrast sweep of the landing and student workspace under both operating-system colour schemes (`e2e/color-scheme.spec.js`).
