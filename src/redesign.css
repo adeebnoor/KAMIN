@@ -5,7 +5,7 @@
 .landing-v3 h2{font-size:clamp(1.9rem,3.1vw,3rem);line-height:1.3;font-weight:800;letter-spacing:-.025em;color:var(--navy)}
 .landing-v3 .v2-research-section h2{color:#fff}
 [dir=rtl] .landing-v3 h2{letter-spacing:0;line-height:1.65}
-.landing-v3 .button{border-radius:5px;padding:14px 24px;font-size:1rem;min-height:54px}
+.landing-v3 .button{border-radius:5px;padding:14px 24px;font-size:1rem;min-height:var(--control-h)}
 .landing-v3 .button.primary{background:#087f78;color:white}
 .landing-v3 .button.primary:hover{background:#056660}
 .k-journey,.k-audiences{padding-block:85px!important}
@@ -37,7 +37,7 @@
 .k-audiences article>small{position:absolute;inset-inline-end:28px;top:40px;font-size:.8rem;color:#617685}
 .k-audiences h3{font-size:1.35rem;line-height:1.6;margin:24px 0 8px;color:var(--navy)}
 .k-audiences article p{margin:0 0 28px;font-size:1rem}
-.k-audiences article>a,.k-audiences article>.text-button{align-self:start;margin-top:auto;color:#076b64;font-size:.95rem;font-weight:750;background:none;padding:0 0 5px;border-radius:0;border-bottom:1px solid #81a9a2;text-decoration:none;min-height:44px}
+.k-audiences article>a,.k-audiences article>.text-button{align-self:start;margin-top:auto;color:#076b64;font-size:.95rem;font-weight:750;background:none;padding:0 0 5px;border-radius:0;border-bottom:1px solid #81a9a2;text-decoration:none;min-height:var(--control-h)}
 .k-audiences .v2-caption{font-size:.86rem;margin-top:26px}
 .k-evidence-section{background:#082d3a;padding-block:76px}
 .k-evidence-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:85px;align-items:center}
@@ -78,7 +78,7 @@
 .pathway-compare h3 svg{flex:none}
 .app-shell{border-radius:16px;box-shadow:0 30px 100px #061a3255}
 .app-sidebar{background:#082d3a}
-.app-sidebar nav{gap:6px}.app-sidebar nav button{min-height:46px;border-radius:6px;font-size:.91rem}
+.app-sidebar nav{gap:6px}.app-sidebar nav button{min-height:var(--control-h);border-radius:6px;font-size:.91rem}
 .app-sidebar nav button.active{background:#165565;box-shadow:inset 3px 0 0 #a3e2d6}
 .app-topbar{background:#fff;min-height:76px}
 .app-content-wrap{background:#f2f6f8}
@@ -89,7 +89,7 @@
 .app-title>small,.panel-head small{font-size:.82rem;display:block;line-height:1.8}
 .panel,.match-card,.skill-card{border-radius:10px;border-color:#d5e1e5}
 .today-strip{gap:14px}.today-strip>div{border-radius:8px;border-inline-start-color:#087f78;padding:18px}
-.today-strip small{font-size:.82rem}.today-strip .text-button{padding:5px 9px;min-height:40px}
+.today-strip small{font-size:.82rem}.today-strip .text-button{padding:5px 9px;min-height:var(--control-h)}
 .task-loop{margin-block:24px}.task-loop .task-card{border-radius:8px}
 .button,.text-button,.icon-button{border-radius:7px}
 .app-content .button.primary{background:#08756e}.app-content .button.primary:hover{background:#065d58}
@@ -112,7 +112,7 @@
 [dir=rtl] .k-network-copy h1{font-size:clamp(3rem,5.1vw,5.6rem);line-height:1.45;letter-spacing:0}
 .k-network-copy>p{max-width:650px;margin:0;color:#4a5d5d;font-size:1.07rem;line-height:1.95}
 .k-network-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:26px}
-.k-network-actions .button{min-height:52px;border-radius:7px;padding:12px 20px}.k-network-actions .button.primary{background:var(--k-deep);color:#fff}.k-network-actions .button.primary:hover{background:#124d54}
+.k-network-actions .button{min-height:var(--control-h);border-radius:7px;padding:12px 20px}.k-network-actions .button.primary{background:var(--k-deep);color:#fff}.k-network-actions .button.primary:hover{background:#124d54}
 .k-network-actions .button.secondary{background:#fffaf0;color:var(--k-deep);border:1px solid #cbbd9b}.k-network-actions .button.secondary:hover{border-color:#8c7b57;background:#fff}
 .k-network-report{display:inline-flex;align-items:center;gap:8px;margin-top:14px;color:#285f5b;font-size:.91rem;font-weight:750;text-decoration:none;border-bottom:1px solid #8ab5aa;padding-bottom:3px}
 .k-ai-principle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:28px;max-width:650px}
