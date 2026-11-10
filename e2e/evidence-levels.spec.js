@@ -13,6 +13,8 @@ test('capability cards show level and why, academic and practical separately, an
  await page.goto('/ar/')
  await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
  await page.getByRole('dialog').getByRole('button',{name:/جرّب المثال التوضيحي/}).click()
+ // Task 03: the review screen states the principle before approval.
+ await expect(page.getByTestId('course-evidence-principle')).toHaveText('درجة المقرر قرينة على مخرج تعلم متوقع، وليست ضمانًا لإتقانه. يختلف مستوى الدليل حسب الدرجة ونوع التقييم.')
  await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
  await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
  await openSkills(page)
@@ -24,6 +26,7 @@ test('capability cards show level and why, academic and practical separately, an
   const card=cards.nth(i)
   await expect(card).toHaveAttribute('data-evidence-level',/^(strong|moderate|limited)$/)
   await expect(card).toContainText('قرينة لا ضمان')
+  await expect(card.getByTestId('course-evidence-principle')).toContainText('وليست ضمانًا لإتقانه')
   await expect(card).toContainText('مدعوم أكاديميًا')
   await expect(card.getByTestId('practical-basis')).toContainText('لا دليل عملي مُراجَع بعد')
   await expect(card.locator('.evidence-why').first()).toContainText(/^قرينة (قوية|متوسطة|محدودة): /)
@@ -52,4 +55,11 @@ test('a hand-typed mapped course creates no capability and waits for a document'
  await openSkills(page)
  await expect(page.locator('.skill-card')).toHaveCount(0)
  await expect(page.getByTestId('awaiting-evidence')).toContainText('قواعد البيانات')
+})
+
+test('the methodology page states that a course grade is a clue, not a guarantee (Task 03)',async({page})=>{
+ await page.goto('/en/methodology.html')
+ await expect(page.locator('[data-course-evidence-principle]:visible')).toHaveText('A course grade is a clue to an expected learning outcome, not a guarantee of mastery. The evidence level depends on the grade and the type of assessment.')
+ await page.goto('/ar/methodology.html')
+ await expect(page.locator('[data-course-evidence-principle]:visible')).toContainText('وليست ضمانًا لإتقانه')
 })

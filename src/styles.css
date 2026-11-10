@@ -426,3 +426,7 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 .awaiting-evidence p{margin:2px 0 4px}
 .awaiting-evidence ul{margin:0;padding-inline-start:18px}
 .mapping-badge.pending{background:var(--warn-bg);color:var(--warn)}
+/* Task 03: "a grade is a clue, not a guarantee" principle on review and course capability cards */
+.evidence-principle{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--navy-3);color:var(--ink);font-size:.82rem;line-height:1.6}
+.evidence-principle svg{flex:0 0 auto;color:var(--navy);margin-top:3px}
+.skill-card .evidence-principle{display:block;margin:10px 0 0;padding:8px 10px;font-size:.76rem}

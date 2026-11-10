@@ -38,6 +38,7 @@ See `docs/OCCUPATION_TAXONOMY_BOUNDARY.md` and the pull-request IP gate.
 
 ## Evidence and skill mapping
 
+- A course grade is a clue to an expected learning outcome, not a guarantee of mastery. The evidence level depends on the grade and the type of assessment.
 - Parsing a course is not the same as mapping it to a skill.
 - Student judgments use only explicitly approved course → learning outcome → skill mappings.
 - An unmapped course remains visible in the record but creates no skill and changes no judgment.

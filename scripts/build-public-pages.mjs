@@ -4,6 +4,7 @@ import {headerHtml,footerHtml,text,pageHref} from '../public/site-content.js'
 import {pages,additions,extraFaq} from './public-page-content.mjs'
 import {securityHeaders} from './security-headers.mjs'
 import {hostingConfig} from './hosting-config.mjs'
+import {COURSE_EVIDENCE_PRINCIPLE} from '../src/content/trustCopy.js'
 const {origin,documentUrls}=hostingConfig()
 const publicPath=(file,lang)=>pageHref(file,lang,documentUrls)
 const documentFile=file=>file==='index.html'?'':documentUrls==='clean'?file.replace(/\.html$/,''):file
@@ -49,6 +50,11 @@ for(const file of files){
    append(head,'<link rel="stylesheet" href="/semantic-tools.css">')
   }else{
    const skip=all(body,n=>n.tagName==='a'&&attrs(n).class==='skip-link')[0];if(skip){skip.childNodes=[];append(skip,text(lang,'تجاوز إلى المحتوى','Skip to content'))}
+  }
+  // Task 03: the course-evidence principle always comes from the one constant, never a hand copy.
+  for(const n of all(body,n=>attrs(n)['data-course-evidence-principle']!==undefined)){
+   let l='ar';for(let p=n;p;p=p.parentNode){const v=attrs(p)['data-kamin-lang'];if(v){l=v;break}}
+   n.childNodes=[];append(n,`<strong>${escape(COURSE_EVIDENCE_PRINCIPLE[l]||COURSE_EVIDENCE_PRINCIPLE.ar)}</strong>`)
   }
   for(const n of all(body,n=>attrs(n)['data-kamin-lang'])){
    const l=attrs(n)['data-kamin-lang'];if(locale&&l!==lang){remove(n);continue}

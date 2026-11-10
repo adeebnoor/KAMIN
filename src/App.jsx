@@ -3,7 +3,7 @@ import {
   ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Check, ChevronDown, ClipboardCheck,
   Download, FileCheck2, Fingerprint, GraduationCap, Languages, LayoutDashboard,
   LockKeyhole, Menu, Plus, SearchCheck, ShieldCheck, Sparkles, Target, Trash2,
-  UploadCloud, X, FolderGit2 } from 'lucide-react'
+  UploadCloud, X, FolderGit2, Info } from 'lucide-react'
 import { copy } from './i18n.js'
 import {SiteHeader,SiteFooter} from './site/SiteChrome.jsx'
 import {pageHref} from '../public/site-content.js'
@@ -33,7 +33,7 @@ import { emptyDigitalInterests, normalizeDigitalInterests } from './digitalInter
 import { buildMatchingProfile, matchTargets } from './matching/engine.js'
 import { projectStateToPerson360 } from './ontology/projector.js'
 import { clearLocalProfile, readLocalProfile, writeLocalProfile } from './utils/localProfileStore.js'
-import { trustMicrocopy } from './content/trustCopy.js'
+import { trustMicrocopy, courseEvidencePrinciple } from './content/trustCopy.js'
 import {parseSnapshotFragment} from './utils/capabilitySnapshot.js'
 import { PILOT_ANALYTICS_ENABLED, clearPilotLocalData, submitPilotFeedback, trackPilotEvent } from './utils/pilotAnalytics.js'
 
@@ -207,6 +207,7 @@ function CourseReview({ lang, rows, setRows, onApprove, consent, setConsent }) {
   return <div className="panel">
     <div className="panel-head"><div><small>{t.review}</small><h3>{lang === 'ar' ? `${rows.length} مقررات مستخرجة` : `${rows.length} extracted courses`}</h3></div><button className="text-button" onClick={() => setFormOpen(v => !v)}><Plus size={17}/>{t.addRow}</button></div>
     <div className={`quality-review ${quality.issues.length?'has-issues':''}`} role="status"><h4>{lang==='ar'?'معلومات صحيحة، مسار أنسب لك':'Accurate information, more relevant guidance'}</h4><p>{lang==='ar'?'طابق الرمز والدرجة مع سجلك الأصلي. لا ترفع الدرجة لتحسين النتيجة؛ نقطة البداية الصادقة تساعدك على اختيار تدريب يناسب استعدادك.':'Match codes and grades to your original record. Do not raise a grade to improve a result; an honest starting point helps you choose suitable training.'}</p>{quality.issues.length>0&&<ul>{quality.issues.map((issue,i)=><li key={i}>{lang==='ar'?`السطر ${issue.index+1}: `:`Row ${issue.index+1}: `}{issue.kind==='duplicate'?(lang==='ar'?'رمز مقرر مكرر؛ احتفظ بالمحاولة التي تريد اعتمادها.':'Duplicate course code; keep the attempt you intend to use.'):issue.kind==='grade'?(lang==='ar'?'صيغة درجة غير معروفة؛ استخدم A أو B+ أو درجة من 0 إلى 100.':'Unrecognized grade; use A, B+, or a score from 0 to 100.'):(lang==='ar'?'أكمل رمز المقرر واسمه ودرجته من المصدر.':'Complete the code, name and grade from the source.')}</li>)}</ul>}{quality.signals?.length>0&&<ul className="provenance-signals" data-testid="provenance-signals">{quality.signals.map((signal,i)=><li key={i}>{signalText(signal)}</li>)}</ul>}<p>{lang==='ar'?'هذا فحص اتساق فقط؛ مراجعتك لا تعني توثيقًا من الجامعة.':'This is a consistency check; your review is not university verification.'}</p></div>
+    <p className="evidence-principle" data-testid="course-evidence-principle"><Info size={16} aria-hidden="true"/><span>{courseEvidencePrinciple(lang)}</span></p>
     <div className="mapping-coverage" role="status"><strong>{rows.filter(row=>isMappedCourse(row.code)).length}/{rows.length||0}</strong><span>{lang==='ar'?'مقررات لها ربط قدرات محكوم حاليًا':'courses currently have governed capability mappings'}</span><a href={pageHref('mapping.html',lang)} target="_blank" rel="noreferrer">{lang==='ar'?'منهجية الربط':'Mapping methodology'}</a></div>
     {formOpen && <div className="manual-row"><input aria-label={t.courseCode} placeholder="CPIT-251" value={form.code} onChange={e=>setForm({...form,code:e.target.value})}/><input aria-label={t.courseName} placeholder={t.courseName} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/><input aria-label={t.grade} placeholder="A / B+" value={form.grade} onChange={e=>setForm({...form,grade:e.target.value})}/><button onClick={add}>{t.save}</button></div>}
     <div className="table-scroll"><table><thead><tr><th>{t.courseCode}</th><th>{t.courseName}</th><th>{t.grade}</th><th>{lang==='ar'?'المصدر':'Provenance'}</th><th>{lang==='ar'?'حالة الربط':'Mapping'}</th><th>{lang==='ar'?'سياق البرنامج الوطني':'National programme context'}</th><th><span className="sr-only">remove</span></th></tr></thead><tbody>
@@ -251,6 +252,7 @@ function SkillCard({ skill, lang, projects=[], verified=false }) {
     <div className="evidence-level-row" data-testid="practical-basis"><span>{basisLabel('practical',lang)}</span><b>{practical.length?levelLabel(skill.practicalLevel,lang):(lang==='ar'?'لا دليل عملي مُراجَع بعد':'No reviewed practical evidence yet')}</b></div>
     <div className="meter categorical" aria-label={`${lang==='ar'?'مستوى الدليل':'Evidence level'}: ${strength}`}><i className={level}/></div>
     <div className="evidence"><small>{t.evidence}</small>{skill.evidence.map((e,i)=>{const p=rowProvenance(e);return <div key={i} className="evidence-item"><p><BookOpen size={15}/><span>{e.code} · {localized(e.name,lang)}{p.level!=='document'&&p.level!=='synthetic'&&<i className="evidence-origin"> — {provenanceLabel(p.level,lang)}</i>}</span><b>{e.grade}</b></p>{e.reasons&&<small className="evidence-why">{evidenceSentence({level:e.evidenceLevel,reasons:e.reasons},lang)}</small>}</div>})}{practical.map((e,i)=><div key={`p${i}`} className="evidence-item"><p><ShieldCheck size={15}/><span>{e.name||e.credentialId} · {e.issuerName||''}</span></p><small className="evidence-why">{evidenceSentence({level:e.evidenceLevel,reasons:e.reasons},lang)}</small></div>)}</div>
+    {skill.evidence.length>0&&<small className="evidence-principle" data-testid="course-evidence-principle">{courseEvidencePrinciple(lang)}</small>}
     {projects.length>0&&<div className="skill-projects"><small>{lang==='ar'?'أدلة تطبيقية مصرّح بها — بانتظار مراجعة، لا تغيّر قوة الدليل':'Self-declared applied evidence — awaiting review, does not change evidence strength'}</small>{projects.map(p=><p key={p.id}><FolderGit2 size={14}/><span>{p.title}</span></p>)}</div>}
   </article>
 }
