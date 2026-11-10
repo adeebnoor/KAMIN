@@ -41,6 +41,9 @@ import { PILOT_ANALYTICS_ENABLED, clearPilotLocalData, submitPilotFeedback, trac
 
 const KnowledgeWorkspace = lazy(()=>import('./components/KnowledgeWorkspace.jsx'))
 const CollegePicker = lazy(()=>import('./components/CollegePicker.jsx'))
+const WhatChanged = lazy(()=>import('./components/WhatChanged.jsx'))
+const Privacy = lazy(()=>import('./components/Privacy.jsx'))
+const MyData = lazy(()=>import('./components/MyData.jsx'))
 const NeedsReview = lazy(()=>import('./components/NeedsReview.jsx'))
 const CapabilitySnapshot = lazy(()=>import('./components/CapabilitySnapshot.jsx'))
 const SnapshotReceiver = lazy(()=>import('./components/CapabilitySnapshot.jsx').then(m=>({default:m.SnapshotReceiver})))
@@ -384,157 +387,7 @@ function PilotFeedback({lang}) {
 }
 
 
-function WhatChanged({change,lang}){
-  if(!change) return null
-  const title={
-    recompute:{ar:'ما الذي تغيّر بعد التعديل؟',en:'What changed after your edit?'},
-    upload:{ar:'ما الذي تغيّر بعد الإيداع؟',en:'What changed after deposit?'},
-    approve:{ar:'ما الذي تغيّر بعد الاعتماد؟',en:'What changed after approval?'},
-    'withdraw-analyze':{ar:'ما الذي تغيّر بعد سحب موافقة السجل؟',en:'What changed after transcript-consent withdrawal?'},
-    'withdraw-insight':{ar:'ما الذي تغيّر بعد سحب موافقة البصمة؟',en:'What changed after profile-consent withdrawal?'},
-  }[change.type]||{ar:'ما الذي تغيّر؟',en:'What changed?'}
-  const items=[]
-  if(change.type==='upload'){
-    items.push(lang==='ar'? `${change.recognized} مقرر تم التعرف عليه؛ ${change.mapped} منها لها ربط قدرات محكوم حاليًا.` : `${change.recognized} courses were recognized; ${change.mapped} currently have governed capability mappings.`)
-    if(change.rejected) items.push(lang==='ar'? `${change.rejected} سطر بقي للمراجعة ولم يدخل الحكم.` : `${change.rejected} row(s) remain for review and do not enter judgment.`)
-  }
-  if(change.type==='approve'){
-    items.push(lang==='ar'? `أصبح ${change.courses} مقررًا جزءًا من سجل الأدلة المعتمد.` : `${change.courses} course(s) are now part of the approved evidence record.`)
-    items.push(lang==='ar'? `أُنشئت ${change.skills} قدرة مدعومة بالدليل من الروابط المحكومة فقط.` : `${change.skills} evidence-backed capability/capabilities were created from governed mappings only.`)
-  }
-  if(change.type==='withdraw-analyze'){
-    items.push(lang==='ar'? `أزيل ${change.courses} مقررًا و${change.skills} قدرة مشتقة من السجل من الحساب الحالي.` : `${change.courses} course(s) and ${change.skills} derived capability/capabilities were removed from the current calculation.`)
-    items.push(lang==='ar'?'أحكام الملاءمة التي تعتمد على هذه الأدلة أُعيد حسابها فورًا.':'Judgments that depended on that evidence were immediately recomputed.')
-  }
-  // Sentences are written by the lazily loaded recompute module (Task 04), in both languages.
-  if(['recompute','withdraw-analyze'].includes(change.type)) items.push(...(change.sentences?.[lang]||[]))
-  if(change.type==='withdraw-insight'){
-    items.push(lang==='ar'? `أزيلت ${change.preferences} تفضيلات مصرح بها وأُلغي الهدف المختار من ملفك.` : `${change.preferences} declared preference(s) and the selected goal were removed from your profile.`)
-    items.push(lang==='ar'?'الأدلة الأكاديمية بقيت كما هي؛ الذي تغير هو سياق التخصيص فقط.':'Academic evidence remains unchanged; only personalization context changed.')
-  }
-  return <div className="what-changed" data-testid="what-changed" role="region" aria-label={title[lang]} aria-live="polite"><div><Sparkles size={18}/><strong>{title[lang]}</strong></div>{items.map((item,i)=><p key={i}><Check size={15}/>{item}</p>)}</div>
-}
 
-function Privacy({ lang, state, setState, log, onExport, onImport, onDelete, onPersistenceChange, onChangeSummary, onClearReviews, onExportClr, onSaveCredential, onRemoveCredential }) {
-  const t = copy[lang].app
-  const [confirmDelete,setConfirmDelete] = useState(false)
-  const [confirmClearReviews,setConfirmClearReviews] = useState(false)
-  const [backupPassphrase,setBackupPassphrase] = useState('')
-  const [backupConfirm,setBackupConfirm] = useState('')
-  const [backupStatus,setBackupStatus] = useState('')
-  const [backupBusy,setBackupBusy] = useState(false)
-  const backupFileRef = useRef(null)
-  const preferenceCount=Object.keys(state.insight?.declaredPreferences||{}).length
-  const digital=normalizeDigitalInterests(state.insight?.digitalInterests)
-
-  const toggle = (key) => {
-    if (key === 'analyze' && state.approved) {
-      const coursesRemoved=state.courses?.length||0
-      const prev=state
-      onChangeSummary?.({type:'withdraw-analyze',courses:coursesRemoved,skills:profileSkills(prev).length,ts:Date.now()})
-      // Task 04: name each removed capability (consent-withdrawn); recompute.js loads on demand.
-      void import('./evidence/recompute.js').then(({recomputeProfile,describeDiff})=>{
-        const result=recomputeProfile(prev,{...prev,approved:false,consents:{...prev.consents,analyze:false}})
-        const removedOnly={...result.diff,droppedEvidence:[]}
-        onChangeSummary?.({type:'withdraw-analyze',courses:coursesRemoved,skills:result.diff.removed.length,diff:result.diff,sentences:{ar:describeDiff(removedOnly,'ar'),en:describeDiff(removedOnly,'en')},ts:Date.now()})
-      })
-      setState(s => ({...s,courses:[],approved:false,needsReview:[],recommendationReviews:[],projects:[],tasks:[],credentials:[],consents:{...s.consents,analyze:false},audit:[{label:lang==='ar'?'سحب موافقة تحليل السجل ومحو أثره':'Transcript-analysis consent withdrawn and derived effects removed',ts:Date.now()},...s.audit]}))
-      return
-    }
-    if (key === 'insight' && state.consents.insight) {
-      const preferenceCountBefore=Object.keys(state.insight?.declaredPreferences||{}).length
-      onChangeSummary?.({type:'withdraw-insight',preferences:preferenceCountBefore,ts:Date.now()})
-      setState(s => ({...s,goal:null,insight:emptyInsightState(),recommendationReviews:[],consents:{...s.consents,insight:false},audit:[{label:lang==='ar'?'سحب موافقة ملف القدرات 360° ومحو بياناتها':'Capability Profile 360° consent withdrawn and its data removed',ts:Date.now()},...s.audit]}))
-      return
-    }
-    setState(s => ({...s,consents:{...s.consents,[key]:!s.consents[key]}}))
-    log(lang==='ar'? `تغيير موافقة: ${t.consentItems[key]}` : `Consent changed: ${t.consentItems[key]}`)
-  }
-
-  const messageFor = error => ({
-    PASSPHRASE_TOO_SHORT:lang==='ar'?'استخدم عبارة مرور من 12 حرفًا على الأقل.':'Use a passphrase of at least 12 characters.',
-    BACKUP_DECRYPT_FAILED:lang==='ar'?'تعذر فتح النسخة: عبارة المرور خاطئة أو الملف عُدّل/تلف.':'Could not open the backup: wrong passphrase or the file was modified/corrupted.',
-    UNSUPPORTED_ENCRYPTED_PROFILE:lang==='ar'?'صيغة النسخة غير مدعومة.':'Unsupported backup format.',
-    UNSUPPORTED_PORTABLE_PROFILE:lang==='ar'?'إصدار ملف كامن غير مدعوم.':'Unsupported Kamin profile version.',
-    BACKUP_TOO_LARGE:lang==='ar'?'ملف النسخة أكبر من الحد المسموح.':'The backup file is larger than allowed.',
-    INVALID_BACKUP_FILE:lang==='ar'?'الملف ليس نسخة كامن مشفّرة صالحة.':'This is not a valid encrypted Kamin backup.',
-  }[error?.message] || (lang==='ar'?'تعذر إكمال العملية.':'The operation could not be completed.'))
-
-  const exportBackup = async () => {
-    if (backupPassphrase.length < 12) { setBackupStatus(messageFor(new Error('PASSPHRASE_TOO_SHORT'))); return }
-    if (backupPassphrase !== backupConfirm) { setBackupStatus(lang==='ar'?'عبارتا المرور غير متطابقتين.':'Passphrases do not match.'); return }
-    setBackupBusy(true); setBackupStatus('')
-    try {
-      await onExport(backupPassphrase)
-      setBackupStatus(lang==='ar'?'تم إنشاء نسخة مشفّرة محلية. احفظها مع عبارة المرور في مكان آمن.':'Encrypted local backup created. Keep it and the passphrase in a safe place.')
-      setBackupPassphrase(''); setBackupConfirm('')
-    } catch (error) { setBackupStatus(messageFor(error)) }
-    finally { setBackupBusy(false) }
-  }
-
-  const importBackup = async file => {
-    if (!file) return
-    if (backupPassphrase.length < 12) { setBackupStatus(messageFor(new Error('PASSPHRASE_TOO_SHORT'))); return }
-    setBackupBusy(true); setBackupStatus('')
-    try {
-      await onImport(file,backupPassphrase)
-      setBackupStatus(lang==='ar'?'تمت استعادة الملف وإعادة حساب النتائج من الأدلة المحفوظة.':'Profile restored and derived results were recomputed from the saved evidence.')
-      setBackupPassphrase(''); setBackupConfirm('')
-    } catch (error) { setBackupStatus(messageFor(error)) }
-    finally { setBackupBusy(false); if(backupFileRef.current) backupFileRef.current.value='' }
-  }
-
-  return <div className="privacy-layout">
-    <div className="panel ownership-panel">
-      <div className="panel-head"><div><small>{lang==='ar'?'ملكية البيانات':'Data ownership'}</small><h3>{lang==='ar'?'ما المخزن عنك الآن؟':'What is stored about you now?'}</h3></div><span className={state.localPersistence?'status yes':'status conditional'}>{state.localPersistence?(lang==='ar'?'محفوظ على هذا الجهاز':'Saved on this device'):(lang==='ar'?'جلسة مؤقتة':'Session only')}</span></div>
-      <div className="ownership-grid">
-        <div><strong>{state.courses?.length||0}</strong><span>{lang==='ar'?'سجلات مقررات':'course records'}</span></div>
-        <div><strong>{state.projects?.length||0}</strong><span>{lang==='ar'?'أدلة تطبيقية مصرّح بها':'self-declared applied evidence'}</span></div>
-        <div><strong>{state.tasks?.length||0}</strong><span>{lang==='ar'?'سجلات تقدم في المهام':'task progress records'}</span></div>
-        <div><strong>{state.credentials?.length||0}</strong><span>{lang==='ar'?'نتائج تحقق من اعتمادات':'credential verification results'}</span></div>
-        <div><strong>{digital.confirmed.length}</strong><span>{lang==='ar'?'اهتمامات رقمية مؤكدة':'confirmed digital interests'}</span></div>
-        <div><strong>{preferenceCount}</strong><span>{lang==='ar'?'تفضيلات مصرح بها':'declared preferences'}</span></div>
-        <div><strong>{state.goal?1:0}</strong><span>{lang==='ar'?'هدف/مسار مختار':'selected target/goal'}</span></div>
-      </div>
-      <p>{lang==='ar'?'ملفات الوظائف والتدريب المرجعية ليست نسخة شخصية مخفية؛ المطابقات يعاد حسابها من أدلتك وتفضيلاتك. موافقتا المرشد والبحث أدناه عرض تجريبي فقط حتى اعتماد البنية الخلفية.':'Reference job/training profiles are not a hidden personal copy; matches are recomputed from your evidence and preferences. Advisor/research sharing controls below are demonstration-only until backend infrastructure is approved.'}</p>
-      <button className="button secondary" onClick={()=>onPersistenceChange(!state.localPersistence)}>{state.localPersistence?(lang==='ar'?'إيقاف الحفظ الدائم على هذا الجهاز':'Stop persistent saving on this device'):(lang==='ar'?'الاحتفاظ بملفي على هذا الجهاز':'Keep my profile on this device')}</button>
-    </div>
-    <div className="panel"><div className="panel-head"><div><small>{t.consent}</small><h3>{lang==='ar'?'كل غرض له إذنه':'Each purpose has its own permission'}</h3></div></div>
-      <div className="consents">{Object.keys(state.consents).map(key=>{const note=key==='analyze'
-        ? (lang==='ar'?'ضروري فقط بعد اعتماد السجل':'Required only after transcript approval')
-        : key==='insight'
-          ? (lang==='ar'?'اختياري؛ يبقى محليًا ويتبع اختيارك للحفظ على هذا الجهاز ويمكن سحبه مستقلاً':'Optional; stays local, follows your device-persistence choice, and can be withdrawn independently')
-          : (lang==='ar'?'عرض تجريبي فقط — لا توجد مشاركة فعلية مفعّلة في النسخة العامة':'Demonstration only — no operational sharing is enabled in the public release')
-        return <label key={key}><span><strong>{t.consentItems[key]}</strong><small>{note}</small></span><input type="checkbox" checked={!!state.consents[key]} onChange={()=>toggle(key)}/></label>})}</div>
-    </div>
-
-    <div className="panel digital-privacy-control"><h3>{lang==='ar'?'مصدر النشاط الرقمي':'Digital activity source'}</h3><p>{lang==='ar'?'الغرض: اقتراح اهتمامات تراجعها. لا تُحفظ النصوص الأصلية أو الحسابات. استخدام الاهتمامات لشرح المسارات يحتاج إذنًا مستقلًا داخل شاشة ملفك.':'Purpose: suggest interests for your review. Original text and accounts are not saved. Using interests for pathway explanations needs separate permission in your profile.'}</p><p>{lang==='ar'?`التحليل: ${digital.analysisConsent?'مفعّل':'غير مفعّل'} · شرح المسارات: ${digital.contextConsent?'مفعّل':'غير مفعّل'}`:`Analysis: ${digital.analysisConsent?'enabled':'off'} · Pathway explanations: ${digital.contextConsent?'enabled':'off'}`}</p>{digital.analysisConsent&&<button className="button secondary" onClick={()=>setState(previous=>({...previous,insight:{...previous.insight,digitalInterests:emptyDigitalInterests()}}))}><Trash2 size={17}/>{lang==='ar'?'اسحب الموافقة واحذف الاهتمامات الرقمية':'Withdraw consent and delete digital interests'}</button>}<p>{lang==='ar'?'جمع الصحة والمخالفات والتفاصيل المالية وتحليل الشخصية من الحسابات غير مفعّل. الحذف من المتصفح لا يمحو نسخًا احتياطية سبق تنزيلها.':'Health, violations, financial details and personality inference from accounts are not enabled. Browser deletion cannot erase backups you previously downloaded.'}</p></div>
-
-    <div className="panel review-privacy-actions"><h3>{lang==='ar'?'مراجعات التوصيات تحت سيطرتك':'You control recommendation reviews'}</h3><p>{lang==='ar'?`لديك ${state.recommendationReviews.length} حدث مراجعة محلي. يتضمن الاسم أو الاسم المستعار والسبب والملاحظة والوقت إن اخترت قياسه. يتبع الحفظ اختيار الجلسة أو هذا الجهاز، وتشمله النسخة المشفرة. لا يُرسل ولا يدخل الرسم المعرفي أو رابط مشاركة القدرات.`:`You have ${state.recommendationReviews.length} local review events. They include a name or alias, reason, note and optional timing. They follow your session/device storage choice and are included in encrypted backups. They are not sent or added to the knowledge graph or capability-sharing links.`}</p><p>{lang==='ar'?'سحب موافقة تحليل السجل أو ملف الاهتمامات يحذف المراجعات أيضًا. النسخ التي سبق تنزيلها تبقى عند من يملكها.':'Withdrawing transcript-analysis or insight consent also deletes reviews. Previously downloaded copies remain with their holders.'}</p>{confirmClearReviews?<div><p>{lang==='ar'?'هل تحذف سجل المراجعات المحلي؟ لن تتغير مقرراتك أو قدراتك.':'Delete the local review history? Your courses and capabilities will stay as they are.'}</p><button className="button danger" onClick={()=>{onClearReviews();setConfirmClearReviews(false)}}>{lang==='ar'?'نعم، احذف المراجعات':'Yes, delete reviews'}</button><button className="button secondary" onClick={()=>setConfirmClearReviews(false)}>{t.cancel}</button></div>:<button className="button secondary" disabled={!state.recommendationReviews.length} onClick={()=>setConfirmClearReviews(true)}>{lang==='ar'?'احذف مراجعات التوصيات':'Delete recommendation reviews'}</button>}</div>
-    <div className="panel portable-backup">
-      <div className="portable-head"><LockKeyhole size={30}/><div><small>{lang==='ar'?'استمرارية بلا حساب مركزي':'Continuity without a central account'}</small><h3>{lang==='ar'?'نسخة محلية مشفّرة':'Encrypted local backup'}</h3></div></div>
-      <p>{lang==='ar'
-        ? 'تحتوي النسخة على حالة الاستعادة وJSON-LD لملف القدرات، وتُشفّر محليًا بـ AES-GCM. عبارة المرور لا تُرسل ولا تُحفظ، لذلك لا يستطيع كامن استعادتها إذا نسيتها.'
-        : 'The backup contains restore state plus the capability JSON-LD graph and is encrypted locally with AES-GCM. The passphrase is never sent or stored, so Kamin cannot recover it if you forget it.'}</p>
-      <label className="portable-field"><span>{lang==='ar'?'عبارة المرور':'Passphrase'}</span><input type="password" autoComplete="new-password" value={backupPassphrase} onChange={e=>setBackupPassphrase(e.target.value)} placeholder={lang==='ar'?'12 حرفًا على الأقل':'At least 12 characters'}/></label>
-      <label className="portable-field"><span>{lang==='ar'?'تأكيد العبارة — مطلوب للتصدير فقط':'Confirm — export only'}</span><input type="password" autoComplete="new-password" value={backupConfirm} onChange={e=>setBackupConfirm(e.target.value)} placeholder={lang==='ar'?'أعد كتابة العبارة':'Repeat passphrase'}/></label>
-      <div className="portable-actions">
-        <button className="button primary" disabled={backupBusy || (!state.approved && !state.consents.insight && !state.recommendationReviews.length)} onClick={exportBackup}><Download size={17}/>{lang==='ar'?'تنزيل نسخة مشفّرة':'Download encrypted backup'}</button>
-        {onExportClr&&<button className="button secondary" disabled={!state.approved && !state.projects?.length} onClick={onExportClr} data-testid="export-clr"><Download size={17}/>{lang==='ar'?'تصدير محمول غير موقّع (بنية CLR 2.0)':'Unsigned portable export (CLR 2.0 shape)'}</button>}
-        {onSaveCredential&&<Suspense fallback={<p role="status">{lang==='ar'?'جارٍ تحميل أداة التحقق…':'Loading the verifier…'}</p>}><CredentialImport lang={lang} records={state.credentials||[]} onSave={onSaveCredential} onRemove={onRemoveCredential}/></Suspense>}
-        <button className="button secondary" disabled={backupBusy} onClick={()=>backupFileRef.current?.click()}><UploadCloud size={17}/>{lang==='ar'?'استعادة نسخة':'Restore backup'}</button>
-        <input ref={backupFileRef} className="sr-only" type="file" accept=".kamin,application/json" onChange={e=>importBackup(e.target.files?.[0])}/>
-      </div>
-      <small className="portable-note">{lang==='ar'
-        ? 'عند الاستعادة يعيد كامن حساب المهارات والملاءمة من الأدلة؛ ولا يعيد تفعيل موافقات المشاركة مع المرشد/البحث تلقائيًا.'
-        : 'On restore, Kamin recomputes skills and fit from evidence; advisor/research sharing consents are not automatically re-enabled.'}</small>
-      {backupStatus&&<div className="portable-status" role="status" aria-live="polite">{backupStatus}</div>}
-    </div>
-
-    <Suspense fallback={<p role="status">{lang==='ar'?'جارٍ تحميل خيارات المشاركة…':'Loading sharing options…'}</p>}><CapabilitySnapshot key={JSON.stringify([state.approved,state.courses,state.goal])} lang={lang} skills={profileSkills(state)} goal={state.consents.insight?state.goal:null}/></Suspense>
-    <div className="panel privacy-actions"><ShieldCheck size={30}/><h3>{lang==='ar'?'ملفك تحت سيطرتك':'Your profile stays under your control'}</h3><p>{t.privacyNote}</p>{confirmDelete ? <div className="delete-confirm"><p>{t.deleteConfirm}</p><div><button className="button danger" onClick={onDelete}><Trash2 size={17}/>{lang==='ar'?'نعم، احذف':'Yes, delete'}</button><button className="button secondary" onClick={()=>setConfirmDelete(false)}>{t.cancel}</button></div></div> : <button className="button danger" onClick={()=>setConfirmDelete(true)}><Trash2 size={17}/>{t.delete}</button>}</div>
-  </div>
-}
 
 function Audit({ lang, entries }) {
   return <div className="panel audit-list">{entries.length ? entries.map((e,i)=><div className="audit-item" key={i}><ClipboardCheck/><div><strong>{e.label}</strong><small>{timeText(e.ts,lang)}</small></div></div>) : <p>{lang==='ar'?'لا توجد أحداث بعد.':'No events yet.'}</p>}</div>
@@ -576,6 +429,9 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
   const [validation,setValidation] = useState(entry==='sample'?{recognized:demoCourses.length,rejected:[],usedOcr:false,mode:'demo'}:null)
   const [persistenceDismissed,setPersistenceDismissed] = useState(false)
   const [changeSummary,setChangeSummary] = useState(null)
+  // Task 05: one-step undo for "My data" edits and a key that resets the screen after save/undo.
+  const [undoSnapshot,setUndoSnapshot] = useState(null)
+  const [myDataVersion,setMyDataVersion] = useState(0)
   const fileRef = useRef(null)
   const cameraRef = useRef(null)
   const initialSessionRef = useRef((()=>{try{return Boolean(sessionStorage.getItem(STORAGE_KEY)||sessionStorage.getItem(LEGACY_SESSION_KEY))}catch{return false}})())
@@ -706,11 +562,30 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
     const reapproval=state.approved
     if(!reapproval) setChangeSummary({type:'approve',courses:draft.length,skills:profileSkills(next).length,college,ts:Date.now()})
     setState(s=>({...s,courses,college,approved:true,consents:{...s.consents,analyze:true},audit:reapproval?s.audit:[{label:lang==='ar'?'منح موافقة تحليل السجل واعتماده':'Transcript analysis consent granted and record approved',ts:Date.now()},...s.audit].slice(0,100)}))
+    setUndoSnapshot(null)
     if(reapproval) void applyRecompute(prev,next)
     setView('dashboard')
     trackPilotEvent('profile_completed')
     setNotice(lang==='ar' ? 'تم اعتماد السجل. اختر “الاحتفاظ بملفي على هذا الجهاز” إذا أردت العودة إليه بعد إغلاق المتصفح.' : 'Transcript approved. Choose “Keep my profile on this device” if you want it available after closing the browser.')
   }
+  // Task 05: "My data" saves go through the same recompute path and can be undone once.
+  const saveMyData = ({courses,college,lines}) => {
+    const prev=state, next={...state,courses,college:normalizeCollege(college)}
+    const ts=Date.now()
+    setUndoSnapshot({courses:state.courses,college:state.college})
+    setState(s=>({...s,courses:next.courses,college:next.college,audit:[...(lines?.[lang]||[]).map(label=>({label,ts})).reverse(),...s.audit].slice(0,100)}))
+    setDraftCollege(next.college); setMyDataVersion(v=>v+1)
+    void applyRecompute(prev,next,prev.college!==next.college?next.college:undefined)
+  }
+  const undoMyData = () => {
+    if(!undoSnapshot) return
+    const prev=state, next={...state,...undoSnapshot}
+    setUndoSnapshot(null)
+    setState(s=>({...s,courses:undoSnapshot.courses,college:undoSnapshot.college,audit:[{label:lang==='ar'?'التراجع عن آخر تغيير في بياناتي':'Last change to my data undone',ts:Date.now()},...s.audit].slice(0,100)}))
+    setDraftCollege(undoSnapshot.college); setMyDataVersion(v=>v+1)
+    void applyRecompute(prev,next)
+  }
+  const openFullReview = () => {setDraft(state.courses.map(row=>({...row})));setDraftCollege(state.college);setReviewConsent(false);setValidation(null);setView('review')}
   const changeCollege = value => {
     const college=normalizeCollege(value)
     if(college===state.college) return
@@ -799,7 +674,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
       clearPilotLocalData()
     }catch{setStorageError('delete');return}
     setStorageError('')
-    setState(normalizeState(blankState)); setDraft([]); setValidation(null); setCompareIds([]); setReviewConsent(false); setPersistenceDismissed(false); setView('start')
+    setState(normalizeState(blankState)); setUndoSnapshot(null); setDraft([]); setValidation(null); setCompareIds([]); setReviewConsent(false); setPersistenceDismissed(false); setView('start')
   }
 
   const nav = [
@@ -852,10 +727,10 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
             <label className="sr-only" htmlFor="kamin-transcript-camera">{lang==='ar'?'صوّر كشف الدرجات بالكاميرا':'Photograph transcript with camera'}</label><input id="kamin-transcript-camera" className="sr-only" ref={cameraRef} type="file" accept="image/*" capture="environment" onChange={e=>upload(e.target.files?.[0])}/>
             {processing&&<div className="processing" role="status" aria-live="polite"><div className="processing-row"><div className="spinner"/><strong>{t.app.processing}</strong><b>{progress}%</b></div><div className="progress" aria-label={lang==='ar'?'تقدم قراءة الملف':'File reading progress'}><i style={{width:`${progress}%`}}/></div><small>{trustMicrocopy('transcript',lang)}</small></div>}
           </section>}
-          {view==='review' && <section className="app-content"><div className="app-title"><small>02</small><h2>{t.app.review}</h2><p>{lang==='ar'?'التقنية تستخرج؛ أنت تعتمد. صحح أي سطر قبل أن يصبح دليلًا.':'Technology extracts; you approve. Correct any line before it becomes evidence.'}</p></div>{fileError&&<div className="error-banner" role="alert">{fileError}</div>}{validation?.mode==='demo'&&<p className="pilot-sample-note" role="status">{lang==='ar'?'هذه بيانات وهمية. لن تستبدل سجلك الحالي إلا عند اعتمادها. يمكنك الإغلاق للاحتفاظ بملفك.':'These are synthetic data. They replace your current record only if you approve them. Close to keep your profile.'}</p>}<ValidationSummary lang={lang} validation={validation}/><WhatChanged change={changeSummary?.type==='upload'?changeSummary:null} lang={lang}/><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent} college={draftCollege} setCollege={setDraftCollege}/></section>}
+          {view==='review' && <section className="app-content"><div className="app-title"><small>02</small><h2>{t.app.review}</h2><p>{lang==='ar'?'التقنية تستخرج؛ أنت تعتمد. صحح أي سطر قبل أن يصبح دليلًا.':'Technology extracts; you approve. Correct any line before it becomes evidence.'}</p></div>{fileError&&<div className="error-banner" role="alert">{fileError}</div>}{validation?.mode==='demo'&&<p className="pilot-sample-note" role="status">{lang==='ar'?'هذه بيانات وهمية. لن تستبدل سجلك الحالي إلا عند اعتمادها. يمكنك الإغلاق للاحتفاظ بملفك.':'These are synthetic data. They replace your current record only if you approve them. Close to keep your profile.'}</p>}<ValidationSummary lang={lang} validation={validation}/><Suspense fallback={null}><WhatChanged change={changeSummary?.type==='upload'?changeSummary:null} lang={lang}/></Suspense><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent} college={draftCollege} setCollege={setDraftCollege}/></section>}
           {state.approved && view==='dashboard' && <section className="app-content">
             <div className="app-title"><small>{t.app.dashboard}</small><h2>{lang==='ar'?'هذه قدراتك كما نراها الآن':'This is how your capabilities look now'}</h2><p>{lang==='ar'?'كل مؤشر هنا مبدئي وقابل للرجوع إلى دليل في سجلك المعتمد.':'Every indicator here is preliminary and traceable to evidence in your approved record.'}</p></div>
-            <WhatChanged change={['approve','recompute'].includes(changeSummary?.type)?changeSummary:null} lang={lang}/>
+            <Suspense fallback={null}><WhatChanged change={['approve','recompute'].includes(changeSummary?.type)?changeSummary:null} lang={lang}/></Suspense>
             {!collegeHasMap(state.college)&&<div className="panel college-prompt" data-testid="college-prompt" role="note"><Suspense fallback={null}><CollegePicker lang={lang} college={state.college} onChange={changeCollege} testId="college-picker-dashboard"/></Suspense></div>}
             {state.needsReview?.length>0&&<Suspense fallback={null}><NeedsReview lang={lang} items={state.needsReview}/></Suspense>}
             <TodayStrip lang={lang} state={state} matches={matches} onGoal={()=>setView('insight')} onOpenTask={id=>{setFocusTaskId(id);document.getElementById('task-loop-anchor')?.scrollIntoView({behavior:'smooth',block:'start'})}}/>
@@ -864,7 +739,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
               : (lang==='ar'?'ملفك مؤقت في جلسة المتصفح الحالية فقط. فعّل الحفظ المحلي أدناه إذا أردت العودة إليه لاحقًا.':'Your profile is session-only right now. Enable local device saving below if you want to return later.')}</span></div>
             {!state.localPersistence&&!persistenceDismissed&&<div className="local-save-prompt"><div><LockKeyhole size={20}/><span><strong>{lang==='ar'?'هل تريد الاحتفاظ بملفك على هذا الجهاز؟':'Keep your profile on this device?'}</strong><small>{lang==='ar'?'يُحفظ محليًا عبر IndexedDB بعد موافقتك، ويمكنك حذفه بالكامل في أي وقت.':'With your consent it is stored locally in IndexedDB and can be fully deleted at any time.'}</small></span></div><div><button className="button primary" onClick={()=>changePersistence(true)}>{lang==='ar'?'نعم، احتفظ بملفي':'Yes, keep my profile'}</button><button className="button secondary" onClick={()=>setPersistenceDismissed(true)}>{lang==='ar'?'ليس الآن':'Not now'}</button></div></div>}
             <div className="dashboard-studio-prompt"><div><h3>{lang==='ar'?'شاهد الروابط التي صنعت هذه النتيجة':'See the connections behind your result'}</h3><p>{lang==='ar'?'شبكة قدرات تفاعلية، إجابات مستندة إلى ملفك، وخطة للخطوة التالية.':'An interactive capability network, grounded answers, and a plan for your next step.'}</p></div><button className="button primary" onClick={()=>setView('studio')}>{lang==='ar'?'افتح شبكتي ومساعدي':'Open my network & guide'}</button></div>
-            <button className="text-button record-review-button" onClick={()=>{setDraft(state.courses.map(row=>({...row})));setDraftCollege(state.college);setReviewConsent(false);setValidation(null);setView('review')}}>{lang==='ar'?'راجع وصحح بيانات سجلي':'Review and correct my record'}</button>
+            <button className="button secondary record-review-button" data-testid="open-my-data" onClick={()=>setView('mydata')}>{lang==='ar'?'بياناتي: مراجعة وتصحيح':'My data: review and correct'}</button>
             <div className="metrics"><article><span>{lang==='ar'?'مهارات مدعومة بالدليل':'Evidence-backed skills'}</span><strong>{skills.length}</strong><small>{lang==='ar'?'من السجل المعتمد':'from approved record'}</small></article><article><span>{lang==='ar'?'أعلى مستوى دليل':'Highest evidence level'}</span><strong>{skills[0]?levelLabel(skills[0].evidenceLevel,lang):'—'}</strong><small>{skills[0]?.labels[lang]||'—'}</small></article><article><span>{lang==='ar'?'الحكم الأعلى حاليًا':'Current top judgment'}</span><strong>{nextDecision?t.app.fit[nextDecision.status]:'—'}</strong><small>{nextDecision?.title[lang]||(lang==='ar'?'أضف دليلًا معتمدًا أولًا':'Add approved evidence first')}</small></article></div>
             <div id="task-loop-anchor"/><TaskLoop key={focusTaskId||'tasks'} lang={lang} state={state} matches={matches} onUpdate={updateTasks} focusTaskId={focusTaskId}/>
             <EducationClassificationCard lang={lang} classification={educationClassification}/>
@@ -878,7 +753,8 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
           {state.approved && view==='skills' && <section className="app-content"><div className="app-title"><small>{t.app.skills}</small><h2>{lang==='ar'?'كل مهارة مرتبطة بدليل':'Every skill is tied to evidence'}</h2><p>{lang==='ar'?'نعرض قوة الدليل فئياً في الإصدار العام، ولا نعرض نسبة رقمية حتى تتم معايرتها بالدراسة.':'The public release shows categorical evidence strength and withholds numeric percentages until research calibration.'}</p></div><AwaitingEvidence lang={lang} rows={awaitingEvidence(state.courses,{college:state.college})}/><div className="skills-grid">{skills.map(s=><SkillCard key={s.id} skill={s} lang={lang} projects={projectsForSkill(state.projects,s.id)} verified={verifiedSkillIds(state.credentials).has(s.id)}/>)}</div><ProjectEvidencePanel lang={lang} projects={state.projects||[]} onSave={saveProject} onRemove={removeProject}/></section>}
           {state.approved && view==='courses' && <section className="app-content"><div className="app-title app-title-row"><div><small>{t.app.courses}</small><h2>{lang==='ar'?'لا نرتب الدورات فقط؛ نشرح القرار':'We do not just rank courses; we explain the decision'}</h2></div><select value={state.goal||''} onChange={e=>chooseGoal(e.target.value||null)} aria-label={t.app.goal}><option value="">{lang==='ar'?'اختر هدفًا أولًا':'Choose a goal first'}</option>{Object.entries(t.app.goals).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div><div className="fit-grid">{recs.map(r=><FitCard state={state} onSaveReview={saveRecommendationReview} key={r.id} item={r} lang={lang} compared={compareIds.includes(r.id)} toggle={toggleCompare}/>)}</div></section>}
           {state.approved && view==='compare' && <section className="app-content"><div className="app-title"><small>{t.app.compare}</small><h2>{lang==='ar'?'نفس الأبعاد. قرار أسهل.':'Same dimensions. Easier decision.'}</h2><p>{lang==='ar'?'اختر حتى ثلاث دورات من صفحة الدورات.':'Choose up to three courses from the courses page.'}</p></div><Compare lang={lang} items={compared} onChoose={()=>setView('courses')} onSuggest={()=>setCompareIds(recs.slice(0,2).map(item=>item.id))}/></section>}
-          {view==='privacy' && <section className="app-content"><div className="app-title"><small>{t.app.privacy}</small><h2>{lang==='ar'?'أنت صاحب القرار على بياناتك':'You control your data'}</h2><p>{lang==='ar'?'كل غرض له موافقته، والسحب واضح بقدر المنح.':'Each purpose has its own consent, and withdrawal is as clear as granting it.'}</p></div><><WhatChanged change={['withdraw-analyze','withdraw-insight'].includes(changeSummary?.type)?changeSummary:null} lang={lang}/><Privacy lang={lang} state={state} setState={setState} log={log} onExport={exportProfile} onImport={importProfile} onDelete={deleteAll} onPersistenceChange={changePersistence} onChangeSummary={setChangeSummary} onClearReviews={clearRecommendationReviews} onExportClr={exportClr} onSaveCredential={saveCredential} onRemoveCredential={removeCredential}/></></section>}
+          {state.approved && view==='mydata' && <section className="app-content"><Suspense fallback={<p role="status">{lang==='ar'?'جارٍ التحميل…':'Loading…'}</p>}><MyData key={myDataVersion} lang={lang} state={state} change={changeSummary?.type==='recompute'?changeSummary:null} canUndo={!!undoSnapshot} onSave={saveMyData} onUndo={undoMyData} onRemoveProject={removeProject} onRemoveCredential={removeCredential} onEditInsight={()=>setView('insight')} onFullReview={openFullReview}/></Suspense></section>}
+          {view==='privacy' && <section className="app-content"><div className="app-title"><small>{t.app.privacy}</small><h2>{lang==='ar'?'أنت صاحب القرار على بياناتك':'You control your data'}</h2><p>{lang==='ar'?'كل غرض له موافقته، والسحب واضح بقدر المنح.':'Each purpose has its own consent, and withdrawal is as clear as granting it.'}</p>{state.approved&&<button className="button secondary" data-testid="open-my-data-privacy" onClick={()=>setView('mydata')}>{lang==='ar'?'بياناتي: مراجعة وتصحيح':'My data: review and correct'}</button>}</div><><Suspense fallback={null}><WhatChanged change={['withdraw-analyze','withdraw-insight'].includes(changeSummary?.type)?changeSummary:null} lang={lang}/></Suspense><Suspense fallback={<p role="status">{lang==='ar'?'جارٍ التحميل…':'Loading…'}</p>}><Privacy lang={lang} state={state} setState={setState} log={log} onExport={exportProfile} onImport={importProfile} onDelete={deleteAll} onPersistenceChange={changePersistence} onChangeSummary={setChangeSummary} onClearReviews={clearRecommendationReviews} onExportClr={exportClr} onSaveCredential={saveCredential} onRemoveCredential={removeCredential}/></Suspense></></section>}
           {view==='audit' && <section className="app-content"><div className="app-title"><small>{t.app.audit}</small><h2>{lang==='ar'?'كشف حساب بياناتك':'Your data statement'}</h2><p>{lang==='ar'?'كل تغيير في ملف النسخة العامة يظهر هنا.':'Every change to your public-release profile appears here.'}</p></div><Audit lang={lang} entries={state.audit}/><RecommendationReviewHistory records={state.recommendationReviews} lang={lang}/></section>}
         </div>
         <nav className="bottom-nav" aria-label={lang==='ar'?'تنقل التطبيق على الجوال':'Mobile app navigation'}>{nav.slice(0,4).map(([id,Icon,label])=><button key={id} className={view===id?'active':''} onClick={()=>navigate(id)}><Icon size={18}/><span>{label}</span></button>)}<button aria-expanded={moreTools} onClick={()=>setMoreTools(v=>!v)}><Menu size={18}/><span>{lang==='ar'?'المزيد':'More'}</span></button></nav>

@@ -438,3 +438,8 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 .college-prompt,.needs-review{margin:0 0 15px}
 .needs-review ul,.awaiting-evidence ul{margin:6px 0 0;padding-inline-start:18px}
 .what-changed p{overflow-wrap:anywhere}
+/* Task 05: separate restore passphrase (My data styles live in components/MyData.css) */
+/* The credential result above grows and shrinks; scroll anchoring inside this panel made the mobile view jump between positions. */
+.portable-backup,.portable-backup *{overflow-anchor:none}
+.portable-restore{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}.portable-restore h4{margin:0}
+.field-error{color:#a3271f;font-weight:700;margin:4px 0 0}

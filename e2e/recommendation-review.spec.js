@@ -126,7 +126,8 @@ for (const lang of ['ar', 'en']) {
     await page.reload()
     await page.getByRole('button', { name: text(lang, /افتح مساحة العمل/, /Open workspace/) }).first().click()
     await click(page, text(lang, 'استعد ملفك', 'Restore your profile'))
-    await page.getByLabel(text(lang, 'عبارة المرور', 'Passphrase'), { exact: true }).fill(pass)
+    // Task 05: restore uses its own passphrase field.
+    await page.getByLabel(text(lang, 'عبارة مرور النسخة المستعادة', 'Passphrase of the backup to restore'), { exact: true }).fill(pass)
     await page.locator('input[type="file"][accept*=".kamin"]').setInputFiles(backup)
     await expect.poll(async () => (await reviews(page))[0]?.imported).toBe(true)
     await click(page, text(lang, 'فرصي', 'Matches'))

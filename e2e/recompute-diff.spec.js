@@ -10,7 +10,7 @@ async function approveDemo(page){
  await expect(page.getByTestId('college-picker').getByRole('combobox')).toHaveValue('FCIT')
  await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
  await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
- await expect(page.getByRole('button',{name:'راجع وصحح بيانات سجلي'})).toBeVisible()
+ await expect(page.getByTestId('open-my-data')).toBeVisible()
 }
 async function reapprove(page){
  await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
@@ -20,7 +20,8 @@ const row=(page,code)=>page.locator('tbody tr').filter({has:page.locator(`input[
 
 test('editing a grade in an approved record names the dropped capability and the reason',async({page})=>{
  await approveDemo(page)
- await page.getByRole('button',{name:'راجع وصحح بيانات سجلي'}).click()
+ await page.getByTestId('open-my-data').click()
+ await page.getByRole('button',{name:'أعد مراجعة السجل كاملًا'}).click()
  await row(page,'CPIT-240').getByLabel(/^الدرجة/).fill('F')
  await reapprove(page)
  const panel=page.getByTestId('what-changed')
@@ -38,7 +39,8 @@ test('editing a grade in an approved record names the dropped capability and the
 
 test('switching college to one without an approved map drops capabilities; switching back restores them',async({page})=>{
  await approveDemo(page)
- await page.getByRole('button',{name:'راجع وصحح بيانات سجلي'}).click()
+ await page.getByTestId('open-my-data').click()
+ await page.getByRole('button',{name:'أعد مراجعة السجل كاملًا'}).click()
  await page.getByTestId('college-picker').getByRole('combobox').selectOption('SCI')
  await expect(page.locator('.mapping-badge.unmapped').first()).toContainText('لا خريطة معتمدة لكليتك بعد')
  await reapprove(page)
@@ -60,7 +62,8 @@ test('an English student sees the change and its reason in English',async({page}
  await page.getByRole('dialog').getByRole('button',{name:'Try synthetic demo',exact:true}).click()
  await page.getByRole('checkbox',{name:/explicitly consent/i}).check()
  await page.getByRole('button',{name:/Approve/}).last().click()
- await page.getByRole('button',{name:'Review and correct my record'}).click()
+ await page.getByTestId('open-my-data').click()
+ await page.getByRole('button',{name:'Re-review the whole record'}).click()
  await row(page,'STAT-110').getByRole('button').last().click()
  await page.getByRole('checkbox',{name:/explicitly consent/i}).check()
  await page.getByRole('button',{name:/Approve/}).last().click()

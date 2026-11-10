@@ -1,0 +1,8 @@
+/* Task 05: My data — review and correct (loaded with the lazy MyData chunk) */
+.my-data{display:grid;gap:15px}.my-data-hint,.my-data-empty{color:var(--muted);font-size:.84rem;line-height:1.6}
+.my-data tr.is-deleted input{text-decoration:line-through;opacity:.6}.my-data .icon-button{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);display:inline-grid;place-items:center;cursor:pointer}
+.my-data-actions,.my-data-confirm div,.my-data-items li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.my-data-actions,.my-data-confirm{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--navy-3)}
+.my-data-confirm ul{margin:8px 0;padding-inline-start:18px}.my-data-items{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:6px}
+.my-data-list{display:grid;gap:8px;margin:8px 0}.my-data-list div{display:grid;gap:2px}.my-data-list dt{font-weight:800;color:var(--navy)}.my-data-list dd{margin:0;overflow-wrap:anywhere}
+.my-data h4{display:flex;gap:6px;align-items:center;margin:14px 0 4px}

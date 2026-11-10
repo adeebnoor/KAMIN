@@ -343,7 +343,8 @@ test('encrypted local backup survives session loss and restores source-of-truth 
   await page.reload()
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
   await page.getByRole('button', { name: /استعد ملفك/ }).click()
-  await page.getByLabel('عبارة المرور', { exact:true }).fill(pass)
+  // Task 05: restore uses its own passphrase field.
+  await page.getByLabel('عبارة مرور النسخة المستعادة', { exact:true }).fill(pass)
   await page.locator('input[type="file"][accept*=".kamin"]').setInputFiles(backupPath)
 
   await expect(page.getByText(/هذه قدراتك/)).toBeVisible()

@@ -46,7 +46,9 @@ test('guide and plan use selected target without creating new evidence',async({p
 })
 test('invalid grades and repeated courses cannot be approved',async({page})=>{
  await openProfile(page)
- await page.getByRole('button',{name:'راجع وصحح بيانات سجلي'}).click()
+ // Task 05: the dashboard opens "My data"; the full re-review is one more click inside it.
+ await page.getByTestId('open-my-data').click()
+ await page.getByRole('button',{name:'أعد مراجعة السجل كاملًا'}).click()
  await page.getByLabel('الدرجة 1',{exact:true}).fill('AAA')
  await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
  await expect(page.getByRole('button',{name:/أعتمد السجل/})).toBeDisabled()
