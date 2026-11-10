@@ -1,0 +1,3 @@
+# Task 07: frozen evaluation sets are identified by their sha256, so their bytes must be
+# identical on every machine (no CRLF conversion on Windows checkouts).
+eval/project-suggest/*.json text eol=lf
