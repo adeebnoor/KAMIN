@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import { openView } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 
 // Task 05: "My data" — review and correct everything after approval, see what changed, undo;
@@ -12,11 +13,6 @@ async function approveDemo(page,lang='ar'){
  await page.getByRole('checkbox',{name:lang==='ar'?/أوافق صراحةً/:/I explicitly consent/}).check()
  await page.getByRole('button',{name:lang==='ar'?/أعتمد السجل/:/Approve transcript/}).last().click()
  await expect(page.getByTestId('open-my-data')).toBeVisible()
-}
-async function openView(page,name){
- const direct=page.getByRole('button',{name,exact:true}).first()
- if(!(await direct.isVisible())){const more=page.getByRole('button',{name:/^(المزيد|More)$/}).first();if(await more.isVisible())await more.click()}
- await page.getByRole('button',{name,exact:true}).first().click()
 }
 async function skillNames(page){
  await openView(page,'مهاراتي')

@@ -1,12 +1,11 @@
 import {test,expect} from '@playwright/test'
+import { openView } from './nav.js'
 
 // Task 02: capabilities show an ordinal evidence level with reasons, never a percentage, and a
 // hand-typed course waits for a document instead of creating a capability.
 
 async function openSkills(page){
- const more=page.getByRole('button',{name:'المزيد',exact:true})
- if(await more.isVisible())await more.click()
- await page.getByRole('button',{name:/مهاراتي/}).first().click()
+ await openView(page,'مهاراتي')
 }
 
 test('capability cards show level and why, academic and practical separately, and no percentage',async({page})=>{

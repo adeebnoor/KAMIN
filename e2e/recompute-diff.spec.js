@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import { openView } from './nav.js'
 
 // Task 04: after the record or the college changes, capabilities are recomputed and the student
 // sees which capability was added, dropped or changed, and why.
@@ -30,9 +31,7 @@ test('editing a grade in an approved record names the dropped capability and the
  await expect(panel).toContainText('أصبحت الدرجة لا تُعد دليلًا')
  await expect(panel).not.toContainText('urn:kamin')
  // the capability is gone from the profile and the audit log records the recompute
- const more=page.getByRole('button',{name:'المزيد',exact:true})
- if(await more.isVisible())await more.click()
- await page.getByRole('button',{name:/مهاراتي/}).first().click()
+ await openView(page,'مهاراتي')
  await expect(page.locator('.skill-card')).not.toContainText(['قواعد البيانات'])
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
 })

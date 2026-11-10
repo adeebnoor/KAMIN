@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import { openView } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 async function openLab(page){
   await page.goto('/?lang=ar')
@@ -51,8 +52,7 @@ test('personal queries require fresh local permission and clearing it removes th
   await page.getByRole('button',{name:'ابدأ بصمتي',exact:true}).click()
   await expect(page.getByLabel('درجة هيكلة العمل')).toBeHidden()
   await page.locator('input[type="radio"][name="goal"][value="data"]').check()
-  const more=page.getByRole('button',{name:'المزيد',exact:true});if(await more.isVisible())await more.click()
-  await page.getByRole('button',{name:'مستكشف المعرفة',exact:true}).click()
+  await openView(page,'مستكشف المعرفة')
   await page.getByRole('tab',{name:'مختبر SPARQL',exact:true}).click()
   await page.getByLabel('نطاق البيانات').selectOption('personal')
   await expect(page.getByRole('button',{name:'شغّل الاستعلام',exact:true})).toBeDisabled()

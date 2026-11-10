@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
+import { openView } from './nav.js'
 
-async function openMoreTools(page){const more=page.getByRole('button',{name:'المزيد',exact:true});if(await more.isVisible())await more.click()}
 import AxeBuilder from '@axe-core/playwright'
 
 test('Arabic core journey is usable and explainable', async ({ page }) => {
@@ -12,8 +12,7 @@ test('Arabic core journey is usable and explainable', async ({ page }) => {
   await page.getByRole('checkbox', { name: /أوافق صراحةً/ }).check()
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
   await expect(page.getByText(/هذه قدراتك/)).toBeVisible()
-  await openMoreTools(page)
-  await page.getByRole('button', { name: /الدورات/ }).first().click()
+  await openView(page,'الدورات')
   await expect(page.getByText(/لا نرتب الدورات فقط/)).toBeVisible()
   await expect(page.getByText(/PMP/).first()).toBeVisible()
   await expect(page.getByText(/لا تناسبك الآن/).first()).toBeVisible()
@@ -98,7 +97,7 @@ test('analysis consent is off by default and gates approval', async ({ page }) =
   await expect(page.getByRole('button', { name: /أعتمد السجل/ })).toBeEnabled()
 })
 
-test('app dialog supports Escape and mobile usage log navigation', async ({ page }) => {
+test('app dialog supports Escape and mobile navigation reaches the usage log', async ({ page }) => {
   await page.setViewportSize({width:390,height:844})
   await page.goto('/')
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
@@ -106,8 +105,10 @@ test('app dialog supports Escape and mobile usage log navigation', async ({ page
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
-  await openMoreTools(page)
-  await expect(page.getByRole('button', { name: /سجل الاستخدام/ })).toBeVisible()
+  // Task 09: four sections in the bottom bar; the usage log is a tab inside "My data".
+  await expect(page.locator('.bottom-nav button')).toHaveCount(4)
+  await openView(page,'سجل الاستخدام')
+  await expect(page.getByRole('tab', { name: 'سجل الاستخدام' })).toHaveAttribute('aria-selected','true')
 })
 
 
@@ -146,8 +147,7 @@ test('Kamin does not present heuristic mastery or fit percentages as calibrated 
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
   await expect(page.locator('.skill-row').first()).toContainText(/مرتفعة|متوسطة|محدودة|مبدئية/)
   await expect(page.locator('.metrics')).not.toContainText(/\d+%/)
-  await openMoreTools(page)
-  await page.getByRole('button', { name: /الدورات/ }).first().click()
+  await openView(page,'الدورات')
   await expect(page.locator('.fit-card').first()).toContainText(/النسبة مخفية حتى المعايرة البحثية/)
   expect((await page.locator('.fit-card').allTextContents()).join('\n')).not.toMatch(/\d+%/)
 })
@@ -183,7 +183,7 @@ test('approved demo surfaces Saudi national classification context without turni
 test('Person 360 is optional, structured, and available before transcript approval', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
-  await page.getByRole('button', { name: 'اهتماماتي وهدفي' }).first().click()
+  await openView(page,'اهتماماتي وهدفي')
   await expect(page.getByText(/اهتماماتك بداية الشبكة/)).toBeVisible()
   await expect(page.getByText(/ليست اختبارًا أو تشخيصًا نفسيًا/)).toBeVisible()
 
@@ -210,14 +210,14 @@ test('Person 360 is optional, structured, and available before transcript approv
 test('withdrawing Person 360 consent clears only the insight layer', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
-  await page.getByRole('button', { name: 'اهتماماتي وهدفي' }).first().click()
+  await openView(page,'اهتماماتي وهدفي')
   await page.getByRole('checkbox', { name: /أوافق على بناء ملف Person 360/ }).check()
   await page.getByRole('button', { name: /ابدأ بصمتي/ }).click()
   await page.locator('.optional-preferences > summary').click()
   await page.getByLabel('درجة هيكلة العمل').selectOption('structured')
   await page.locator('input[type="radio"][name="goal"][value="data"]').check()
 
-  await page.getByRole('button', { name: /الخصوصية/ }).first().click()
+  await openView(page,'الخصوصية')
   const insightConsent=page.getByRole('checkbox', { name: /بناء بصمة الطالب الذاتية/ })
   await expect(insightConsent).toBeChecked()
   await insightConsent.uncheck()
@@ -246,14 +246,14 @@ test('canonical JSON-LD ontology context is published with verified namespaces',
 test('Person 360 drives explainable job and training matches without a magic score', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
-  await page.getByRole('button', { name: /اهتماماتي وهدفي/ }).first().click()
+  await openView(page,'اهتماماتي وهدفي')
   await page.getByRole('checkbox', { name: /أوافق على بناء ملف Person 360/ }).check()
   await page.getByRole('button', { name: /ابدأ بصمتي/ }).click()
   await page.locator('input[type="radio"][name="careerInterest"][value="investigative"]').check()
   await page.locator('.optional-preferences > summary').click()
   await page.getByLabel('قيمة العمل الأهم بالنسبة لي').selectOption('achievement')
   await page.getByLabel('درجة هيكلة العمل').selectOption('balanced')
-  await page.getByRole('button', { name: /فرصي/ }).first().click()
+  await openView(page,'فرصي')
   await expect(page.getByText(/فرصك المفسّرة/)).toBeVisible()
   await expect(page.getByRole('dialog').getByRole('heading',{name:'محلل بيانات',exact:true})).toBeVisible()
   await page.locator('.match-card').first().locator('.match-evidence-details > summary').click()
@@ -269,11 +269,11 @@ test('academic evidence can move a reference job from conditional to fits while 
   await page.getByRole('checkbox', { name: /أوافق صراحةً/ }).check()
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
   await page.getByRole('button', { name: /الإدارة والمشاريع/ }).click()
-  await page.getByRole('button', { name: /اهتماماتي وهدفي/ }).first().click()
+  await openView(page,'اهتماماتي وهدفي')
   await page.getByRole('checkbox', { name: /أوافق على بناء ملف Person 360/ }).check()
   await page.getByRole('button', { name: /ابدأ بصمتي/ }).click()
   await page.locator('input[type="radio"][name="careerInterest"][value="enterprising"]').check()
-  await page.getByRole('button', { name: /فرصي/ }).first().click()
+  await openView(page,'فرصي')
   const card=page.locator('.match-card').filter({hasText:'منسق مشاريع تقنية'})
   await expect(card).toContainText(/تناسبك/)
   await expect(card).toContainText(/مسار دليل صالح|هدفك المصرح به/)
@@ -328,7 +328,7 @@ test('encrypted local backup survives session loss and restores source-of-truth 
   await page.getByRole('dialog').getByRole('button', { name: /جرّب المثال التوضيحي/ }).click()
   await page.getByRole('checkbox', { name: /أوافق صراحةً/ }).check()
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
-  await page.getByRole('button', { name: /الخصوصية/ }).first().click()
+  await openView(page,'الخصوصية')
 
   const pass='correct horse battery staple'
   await page.getByLabel('عبارة المرور', { exact:true }).fill(pass)
@@ -371,7 +371,7 @@ test('national positioning is complementary and makes no government integration 
 test('psychometric instruments are visibly research-only until Saudi validation', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
-  await page.getByRole('button', { name: 'اهتماماتي وهدفي' }).first().click()
+  await openView(page,'اهتماماتي وهدفي')
   await page.getByRole('checkbox', { name: /أوافق على بناء ملف Person 360/ }).check()
   await page.getByRole('button', { name: /ابدأ بصمتي/ }).click()
   await page.getByText('المقاييس النفسية والبحثية وحدود استخدامها',{exact:true}).click()
@@ -432,7 +432,7 @@ test('clear my data removes session and IndexedDB profile residue', async ({ pag
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
   await page.getByRole('button', { name:/نعم، احتفظ بملفي/ }).click()
 
-  await page.getByRole('button', { name:/الخصوصية/ }).first().click()
+  await openView(page,'الخصوصية')
   await expect(page.getByText(/ما المخزن عنك الآن؟/)).toBeVisible()
   await page.getByRole('button', { name:/حذف بياناتي/ }).click()
   await page.getByRole('button', { name:/نعم، احذف/ }).click()
@@ -461,7 +461,7 @@ test('Matches exposes Person360 semantic evidence paths', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: /جرّب المثال التوضيحي/ }).click()
   await page.getByRole('checkbox', { name: /أوافق صراحةً/ }).check()
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
-  await page.getByRole('button', { name: /فرصي/ }).first().click()
+  await openView(page,'فرصي')
 
   const dataCard=page.locator('article.match-card').filter({hasText:'محلل بيانات'})
   await expect(dataCard).toBeVisible()
@@ -484,7 +484,7 @@ test('Data Analyst golden path exposes external knowledge and learning bridges',
   await page.getByRole('dialog').getByRole('button', { name: /جرّب المثال التوضيحي/ }).click()
   await page.getByRole('checkbox', { name: /أوافق صراحةً/ }).check()
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
-  await page.getByRole('button', { name: /فرصي/ }).first().click()
+  await openView(page,'فرصي')
 
   const card=page.locator('article.match-card').filter({hasText:'محلل بيانات'})
   await expect(card).toBeVisible()
@@ -570,14 +570,17 @@ test('zero-evidence approved profile does not receive a next-decision judgment',
   await expect(page.locator('.metrics')).toContainText(/أضف دليلًا معتمدًا أولًا/)
 })
 
-test('locked navigation explains how to unlock protected sections', async ({ page }) => {
+// Task 09: no menu item is disabled any more; a section that needs a record explains what is
+// missing and offers one action instead.
+test('sections that need a record explain how to add one instead of being locked', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
-  await openMoreTools(page)
-  const dashboard=page.locator('button[title*="اعتمد سجلًا أولًا"]:visible').first()
-  await expect(dashboard).toBeVisible()
-  await expect(dashboard).toBeDisabled()
-  await expect(dashboard).toHaveAttribute('title',/اعتمد سجلًا أولًا/)
+  await expect(page.locator('nav button:visible:disabled')).toHaveCount(0)
+  await openView(page,'الدورات')
+  const empty=page.getByTestId('needs-record')
+  await expect(empty).toContainText('يحتاج هذا القسم إلى سجلك الدراسي')
+  await empty.getByRole('button',{name:'أضف سجلك الدراسي'}).click()
+  await expect(page.locator('.onboarding-upload')).toBeVisible()
 })
 
 test('next decision excludes courses that only repeat already evidenced capability', async ({ page }) => {
@@ -595,7 +598,7 @@ test('next decision excludes courses that only repeat already evidenced capabili
 test('gap copy uses human capability labels and never leaks the raw cyber token', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
-  await page.getByRole('button',{name:/فرصي/}).first().click()
+  await openView(page,'فرصي')
   const card=page.locator('.match-card').filter({hasText:'محلل أمن سيبراني مبتدئ'})
   await expect(card).toContainText('أساسيات الأمن السيبراني')
   await expect(card).not.toContainText(/إلى:\s*cyber\b/)
@@ -620,8 +623,7 @@ test('mapping coverage and governed adapter artefacts are public and consistent'
 test('Arabic audit timestamps use Arabic locale formatting', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
-  await openMoreTools(page)
-  await page.getByRole('button',{name:/سجل الاستخدام/}).first().click()
+  await openView(page,'سجل الاستخدام')
   const timestamp=page.locator('.audit-item small').first()
   if(await timestamp.count()) await expect(timestamp).toContainText(/[٠-٩]/)
 })
@@ -688,7 +690,7 @@ test('FR-09 what-changed message appears after transcript consent withdrawal', a
   await page.getByRole('dialog').getByRole('button',{name:/جرّب المثال التوضيحي/}).click()
   await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
   await page.getByRole('button',{name:/أعتمد السجل/}).click()
-  await page.getByRole('button',{name:/الخصوصية/}).first().click()
+  await openView(page,'الخصوصية')
   const analyze=page.getByRole('checkbox',{name:/تحليل السجل وبناء ملف المهارات/})
   await expect(analyze).toBeChecked()
   await analyze.uncheck()
@@ -703,8 +705,7 @@ test('skill cards surface governed evidence level beside evidence strength', asy
   await page.getByRole('dialog').getByRole('button',{name:/جرّب المثال التوضيحي/}).click()
   await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
   await page.getByRole('button',{name:/أعتمد السجل/}).click()
-  await openMoreTools(page)
-  await page.getByRole('button',{name:/مهاراتي/}).first().click()
+  await openView(page,'مهاراتي')
   const card=page.locator('.skill-card').first()
   // Task 02: the card names the ordinal evidence level and, in its reason, the mapping status.
   await expect(card).toContainText('مستوى الدليل')

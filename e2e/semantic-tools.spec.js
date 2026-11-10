@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import { openView } from './nav.js'
 import oxigraph from 'oxigraph'
 import AxeBuilder from '@axe-core/playwright'
 async function profile(page){
@@ -115,7 +116,7 @@ test('multilingual WASM recall loads only after opt-in, keeps text local and del
  const target=await section.locator('.recall-results h4').first().innerText()
  await section.getByRole('button',{name:'Inspect pathway and evidence',exact:true}).first().click()
  await expect(page.getByLabel('Pathway to explore')).toContainText(target)
- await page.getByRole('button',{name:'Interests & goal',exact:true}).first().click()
+ await openView(page,'Interests & goal')
  await page.locator('.semantic-recall').getByText('Enable local exploration — optional',{exact:true}).click()
  await page.getByRole('button',{name:'Stop and delete model files',exact:true}).click()
  expect(await page.evaluate(()=>caches.keys())).not.toContain('kamin-embedding-model-v1')

@@ -446,3 +446,10 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 /* Task 06: delete everything preview and the verified deletion confirmation */
 .delete-confirm ul{margin:6px 0;padding-inline-start:18px}.delete-outside{color:#7a2a1f;font-weight:700}
 .deleted-confirmation{margin:0 0 15px;padding:12px 14px;border-radius:12px;border:1px solid #9fd5c4;background:#effaf5;color:#1d4d3f}.deleted-confirmation.incomplete{border-color:#e4b1a8;background:#fff3f0;color:#7a2a1f}.deleted-confirmation p{margin:4px 0 0;line-height:1.6}
+/* Task 09: four sections, the same on desktop and mobile; tabs inside sections; empty states */
+@media(max-width:900px){.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.bottom-nav button span{max-width:none}}
+.sidebar-tool-link{margin-top:auto;background:none;border:0;color:#b9d3dc;font-size:.78rem;text-align:start;padding:8px 10px;cursor:pointer;text-decoration:underline}
+.section-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:18px 32px 0}.section-tabs [role=tab]{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;cursor:pointer}.section-tabs [role=tab][aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+@media(max-width:900px){.section-tabs{padding:14px 18px 0}}
+.needs-record{display:flex;gap:14px;align-items:flex-start}.needs-record h3{margin:0 0 6px}.needs-record p{margin:0 0 12px;color:var(--muted);line-height:1.6}
+.section-footer-link{padding:0 32px 24px}

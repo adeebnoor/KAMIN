@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { openView } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 
 async function start(page,lang='ar'){
@@ -44,7 +45,7 @@ test('review and a separate purpose permission gate semantic inference without p
   expect(requests.some(request=>request.includes('SYNTHETIC-PRIVATE')||request.startsWith('POST'))).toBe(false)
   await page.getByRole('button',{name:'استكشف شبكتي',exact:true}).click()
   await expect(page.locator('.decision-studio .inference-proof')).not.toContainText('R4')
-  await page.getByRole('button',{name:'اهتماماتي وهدفي',exact:true}).first().click()
+  await openView(page,'اهتماماتي وهدفي')
   await page.getByRole('button',{name:'استكشف هذا المصدر',exact:true}).click()
   await page.getByRole('checkbox',{name:/أسمح باستخدام اهتماماتي المؤكدة/}).check()
   await page.getByRole('button',{name:'استكشف شبكتي',exact:true}).click()
@@ -58,7 +59,7 @@ test('privacy withdrawal removes confirmed topics from persistent storage and th
   await page.getByRole('button',{name:'اقترح اهتمامات لأراجعها',exact:true}).click()
   await page.getByRole('button',{name:'يمثلني — أضفه',exact:true}).click()
   await page.getByRole('checkbox',{name:/أسمح باستخدام اهتماماتي المؤكدة/}).check()
-  await page.getByRole('button',{name:/الخصوصية/}).first().click()
+  await openView(page,'الخصوصية')
   await page.getByRole('button',{name:'الاحتفاظ بملفي على هذا الجهاز',exact:true}).click()
   await page.getByRole('button',{name:'اسحب الموافقة واحذف الاهتمامات الرقمية',exact:true}).click()
   await expect(page.locator('.digital-privacy-control')).toContainText('التحليل: غير مفعّل')

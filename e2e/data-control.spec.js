@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import { openView } from './nav.js'
 
 // Task 06: deletion and consent withdrawal say exactly what was removed, and the deleted data is
 // gone from sessionStorage, localStorage and IndexedDB.
@@ -25,11 +26,6 @@ const storage=page=>page.evaluate(async()=>{
  }
  return {session,local,idb,all:`${session}\n${local}\n${idb}`,hasDb:names.includes('kamin-local-profile-v1')}
 })
-async function openView(page,name){
- const direct=page.getByRole('button',{name,exact:true}).first()
- if(!(await direct.isVisible())){const more=page.getByRole('button',{name:/^(المزيد|More)$/}).first();if(await more.isVisible())await more.click()}
- await page.getByRole('button',{name,exact:true}).first().click()
-}
 
 test('deleting one course names it, drops only its capability and removes it from every store',async({page})=>{
  await approveAndKeep(page)

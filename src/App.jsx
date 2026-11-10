@@ -27,6 +27,8 @@ import { editCourseRow, rowProvenance, skillProvenance, provenanceLabel } from '
 import { courseSkillMap, demoCourses, skills as skillsCatalog } from './data.js'
 import { profileSkills, judgeOpportunities, awaitingEvidence } from './utils/engine.js'
 import { mergeNeedsReview } from './evidence/needsReview.js'
+import AppNav, { SectionTabs, NeedsRecord } from './components/AppNav.jsx'
+import { resolveView, sectionOf } from './navigation.js'
 import { normalizeCollege, collegeHasMap } from './catalog/colleges.js'
 import { levelLabel, basisLabel, evidenceSentence } from './evidence/levels.js'
 import { inferTranscriptSsces, ssceForCourse, ssceReference } from './reference/ssce.js'
@@ -266,7 +268,7 @@ function SkillCard({ skill, lang, projects=[], verified=false }) {
     <div className="skill-top"><div><small>{lang==='ar'?'مستوى الدليل — قرينة لا ضمان':'Evidence level — a clue, not a guarantee'}</small><h3>{skill.labels[lang]}</h3></div><strong>{strength}</strong></div>
     <div className="evidence-level-row"><span>{basisLabel('academic',lang)}</span><b>{skill.evidence.length?levelLabel(skill.academicLevel,lang):(lang==='ar'?'لا يوجد':'None')} · {provenanceLabel(provenance.level,lang)}</b>{applied&&<em>{lang==='ar'?'يتضمن مشروعًا تطبيقيًا':'includes a project course'}</em>}{provenance.gradeRaised&&<em className="provenance-warning">{lang==='ar'?'تتضمن درجة رُفعت يدويًا بعد الاستخراج':'includes a grade raised by hand after extraction'}</em>}{verified&&<em className="verified-badge" data-testid="verified-badge">{lang==='ar'?'موثّق من جهة إصدار معتمدة':'verified by a trusted issuer'}</em>}</div>
     <div className="evidence-level-row" data-testid="practical-basis"><span>{basisLabel('practical',lang)}</span><b>{practical.length?levelLabel(skill.practicalLevel,lang):(lang==='ar'?'لا دليل عملي مُراجَع بعد':'No reviewed practical evidence yet')}</b></div>
-    <div className="meter categorical" aria-label={`${lang==='ar'?'مستوى الدليل':'Evidence level'}: ${strength}`}><i className={level}/></div>
+    <div className="meter categorical" role="img" aria-label={`${lang==='ar'?'مستوى الدليل':'Evidence level'}: ${strength}`}><i className={level}/></div>
     <div className="evidence"><small>{t.evidence}</small>{skill.evidence.map((e,i)=>{const p=rowProvenance(e);return <div key={i} className="evidence-item"><p><BookOpen size={15}/><span>{e.code} · {localized(e.name,lang)}{p.level!=='document'&&p.level!=='synthetic'&&<i className="evidence-origin"> — {provenanceLabel(p.level,lang)}</i>}</span><b>{e.grade}</b></p>{e.reasons&&<small className="evidence-why">{evidenceSentence({level:e.evidenceLevel,reasons:e.reasons},lang)}</small>}</div>})}{practical.map((e,i)=><div key={`p${i}`} className="evidence-item"><p><ShieldCheck size={15}/><span>{e.name||e.credentialId} · {e.issuerName||''}</span></p><small className="evidence-why">{evidenceSentence({level:e.evidenceLevel,reasons:e.reasons},lang)}</small></div>)}</div>
     {skill.evidence.length>0&&<small className="evidence-principle" data-testid="course-evidence-principle">{courseEvidencePrinciple(lang)}</small>}
     {projects.length>0&&<div className="skill-projects"><small>{lang==='ar'?'أدلة تطبيقية مصرّح بها — بانتظار مراجعة، لا تغيّر قوة الدليل':'Self-declared applied evidence — awaiting review, does not change evidence strength'}</small>{projects.map(p=><p key={p.id}><FolderGit2 size={14}/><span>{p.title}</span></p>)}</div>}
@@ -414,10 +416,9 @@ function Compare({ lang, items, onChoose, onSuggest }) {
 function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
   const t = copy[lang]
   const [state,setState] = useState(getSaved)
-  const [view,setView] = useState(entry==='sample'?'review':entry!=='default'?entry:state.approved?'dashboard':state.consents.insight?'insight':'start')
+  const [view,setView] = useState(entry==='sample'?'review':entry!=='default'?resolveView(entry,state):state.approved?'dashboard':state.consents.insight?'insight':'start')
   const [draft,setDraft] = useState(entry==='sample'?demoCourses:[])
   const [draftCollege,setDraftCollege] = useState(entry==='sample'?'FCIT':state.college)
-  const [moreTools,setMoreTools] = useState(false)
   const [processing,setProcessing] = useState(false)
   const [progress,setProgress] = useState(0)
   const [compareIds,setCompareIds] = useState([])
@@ -461,7 +462,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
       const next=normalizeState(saved)
       setState(next)
       if(entry!=='sample'){setDraft(next.courses||[]);setDraftCollege(next.college)}
-      setView(entry==='sample'?'review':entry!=='default'?entry:next.approved?'dashboard':next.consents.insight?'insight':'start')
+      setView(entry==='sample'?'review':entry!=='default'?resolveView(entry,next):next.approved?'dashboard':next.consents.insight?'insight':'start')
       setPersistenceDismissed(true)
       trackPilotEvent('profile_returned_to')
       setNotice(lang==='ar'?'أعدنا ملفك المحفوظ محليًا على هذا الجهاز.':'Your locally saved profile was restored on this device.')
@@ -689,36 +690,26 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
     setState(normalizeState(blankState)); setUndoSnapshot(null); setDraft([]); setValidation(null); setCompareIds([]); setReviewConsent(false); setPersistenceDismissed(false); setView('start')
   }
 
-  const nav = [
-    ['insight',Fingerprint,t.app.insight],
-    ['studio',SearchCheck,lang==='ar'?'شبكتي ومساعدي':'My network & guide'],
-    ['matches',SearchCheck,t.app.matches],
-    ['privacy',ShieldCheck,t.app.privacy],
-    ['dashboard',LayoutDashboard,t.app.dashboard],
-    ['skills',GraduationCap,t.app.skills],
-    ['courses',BookOpen,t.app.courses],
-    ['compare',SearchCheck,t.app.compare],
-    ['audit',ClipboardCheck,t.app.audit],
-    ['knowledge',BookOpen,lang==='ar'?'مستكشف المعرفة':'Knowledge explorer'],
-  ]
-  const isLocked=id=>!state.approved&&!['studio','insight','matches','privacy','audit','knowledge'].includes(id)
-  const navigate=id=>{setView(id);setMoreTools(false)}
+  // Task 09: four sections; any older view id still resolves to its section and tab.
+  const navigate=id=>setView(resolveView(id,state))
+  // The old "skills" page is now the lower half of "My capabilities".
+  useEffect(()=>{if(view==='skills')document.getElementById('my-skills')?.scrollIntoView({block:'start'})},[view])
 
 
   return <div className="app-overlay" role="dialog" aria-modal="true" aria-label={t.app.title} ref={dialogRef}>
     <div className="app-shell">
       <aside className="app-sidebar">
         <div className="app-brand"><BrandMark/><div><strong>{t.name}</strong><small>{t.tagline}</small></div></div>
-        <nav>{nav.map(([id,Icon,label])=>{const locked=isLocked(id);return <button key={id} disabled={locked} title={locked?(lang==='ar'?'اعتمد سجلًا أولًا لفتح هذا القسم':'Approve a transcript first to unlock this section'):undefined} className={view===id?'active':''} onClick={()=>navigate(id)}><Icon size={18}/><span className="nav-copy"><span>{label}</span>{locked&&<small>{lang==='ar'?'اعتمد سجلًا للفتح':'Approve a transcript to unlock'}</small>}</span></button>})}</nav>
+        <AppNav lang={lang} view={view} onNavigate={navigate}/>
+        <button type="button" className="sidebar-tool-link" data-testid="open-knowledge" onClick={()=>setView('knowledge')}>{lang==='ar'?'مستكشف المعرفة — أداة للمراجعين':'Knowledge explorer — reviewer tool'}</button>
         <div className="sidebar-trust"><ShieldCheck/><span>{lang==='ar'?'المعالجة محلية في النسخة العامة':'Local processing in public release'}</span></div>
       </aside>
       <div className="app-main">
         <header className="app-topbar"><div><small>{t.app.title}</small><strong>{state.approved?(lang==='ar'?'ملف راجعته أنت':'Student-reviewed profile'):(lang==='ar'?'إصدار عام':'Public release')}</strong></div><div><button ref={closeButtonRef} className="icon-button" onClick={onClose} aria-label={lang==='ar'?'إغلاق':'Close'}><X/></button></div></header>
         {notice&&<div className="toast" role="status" aria-live="polite"><Check size={18}/><span>{notice}</span></div>}
         {storageError&&<div className="storage-recovery" role="alert"><strong>{lang==='ar'?(storageError==='delete'?'تعذر إكمال حذف النسخة المحلية':'تعذر الوصول إلى التخزين أو حفظ آخر التغييرات'):(storageError==='delete'?'Could not finish deleting the local copy':'Storage is unavailable or recent changes could not be saved')}</strong><p>{lang==='ar'?'أبقِ الصفحة مفتوحة. راجع إعدادات المتصفح، وصدّر نسخة مشفّرة قبل المغادرة.':'Keep this page open. Check browser settings and export an encrypted backup before leaving.'}</p><button className="text-button" onClick={()=>setView('privacy')}>{lang==='ar'?'افتح خيارات الحفظ والنسخ':'Open saving & backup options'}</button><a href={pageHref('guide.html#recovery',lang)} target="_blank" rel="noreferrer">{lang==='ar'?'خطوات حل المشكلة':'Recovery steps'}</a></div>}
-        {moreTools&&<nav className="mobile-more-tools" aria-label={lang==='ar'?'أدوات إضافية':'More tools'}>{nav.slice(4).map(([id,Icon,label])=><button key={id} disabled={isLocked(id)} title={isLocked(id)?(lang==='ar'?'اعتمد سجلًا أولًا لفتح هذا القسم':'Approve a transcript first to unlock this section'):undefined} onClick={()=>navigate(id)}><Icon size={18}/><span>{label}{isLocked(id)&&<small>{lang==='ar'?'اعتمد سجلًا للفتح':'Approve a transcript to unlock'}</small>}</span></button>)}</nav>}
         <div className="app-content-wrap" role="main">
-          {!['knowledge','privacy','audit'].includes(view)&&<nav className="student-journey" aria-label={lang==='ar'?'رحلتي في كامن':'My Kamin journey'}>{[['insight',Fingerprint,lang==='ar'?'اهتماماتي':'My interests'],['start',UploadCloud,lang==='ar'?'أدلتي — اختياري':'Evidence — optional'],['studio',SearchCheck,lang==='ar'?'شبكتي وخطوتي':'Connections & next step']].map(([id,Icon,label],i)=><button key={id} aria-current={(view===id&&id!=='start')||(id==='start'&&view==='review')?'step':undefined} onClick={()=>navigate(id)}><span>{i+1}</span><Icon size={18}/>{label}</button>)}</nav>}
+          <SectionTabs lang={lang} view={view} onNavigate={navigate}/>
           {view==='knowledge'&&<section className="app-content"><Suspense fallback={<p role="status">{lang==='ar'?'جارٍ فتح مستكشف المعرفة…':'Opening knowledge explorer…'}</p>}><KnowledgeWorkspace initialSearch={knowledgeSearch} lang={lang} personalGraph={personGraph} hasProfile={!!(state.approved||state.consents.insight)} onStudent={()=>navigate('insight')}/></Suspense></section>}
           {view==='start' && <section className="app-content onboarding">
             <div className="app-title"><small>01</small><h2>{t.app.title}</h2><p>{t.app.intro}</p></div>
@@ -741,7 +732,8 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
             {processing&&<div className="processing" role="status" aria-live="polite"><div className="processing-row"><div className="spinner"/><strong>{t.app.processing}</strong><b>{progress}%</b></div><div className="progress" aria-label={lang==='ar'?'تقدم قراءة الملف':'File reading progress'}><i style={{width:`${progress}%`}}/></div><small>{trustMicrocopy('transcript',lang)}</small></div>}
           </section>}
           {view==='review' && <section className="app-content"><div className="app-title"><small>02</small><h2>{t.app.review}</h2><p>{lang==='ar'?'التقنية تستخرج؛ أنت تعتمد. صحح أي سطر قبل أن يصبح دليلًا.':'Technology extracts; you approve. Correct any line before it becomes evidence.'}</p></div>{fileError&&<div className="error-banner" role="alert">{fileError}</div>}{validation?.mode==='demo'&&<p className="pilot-sample-note" role="status">{lang==='ar'?'هذه بيانات وهمية. لن تستبدل سجلك الحالي إلا عند اعتمادها. يمكنك الإغلاق للاحتفاظ بملفك.':'These are synthetic data. They replace your current record only if you approve them. Close to keep your profile.'}</p>}<ValidationSummary lang={lang} validation={validation}/><Suspense fallback={null}><WhatChanged change={changeSummary?.type==='upload'?changeSummary:null} lang={lang}/></Suspense><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent} college={draftCollege} setCollege={setDraftCollege}/></section>}
-          {state.approved && view==='dashboard' && <section className="app-content">
+          {['dashboard','skills'].includes(view) && !state.approved && <section className="app-content"><NeedsRecord lang={lang} onAdd={()=>setView('start')}/></section>}
+          {state.approved && ['dashboard','skills'].includes(view) && <section className="app-content">
             <div className="app-title"><small>{t.app.dashboard}</small><h2>{lang==='ar'?'هذه قدراتك كما نراها الآن':'This is how your capabilities look now'}</h2><p>{lang==='ar'?'كل مؤشر هنا مبدئي وقابل للرجوع إلى دليل في سجلك المعتمد.':'Every indicator here is preliminary and traceable to evidence in your approved record.'}</p></div>
             <Suspense fallback={null}><WhatChanged change={['approve','recompute'].includes(changeSummary?.type)?changeSummary:null} lang={lang}/></Suspense>
             {!collegeHasMap(state.college)&&<div className="panel college-prompt" data-testid="college-prompt" role="note"><Suspense fallback={null}><CollegePicker lang={lang} college={state.college} onChange={changeCollege} testId="college-picker-dashboard"/></Suspense></div>}
@@ -763,14 +755,16 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
           {view==='studio' && <section className="app-content"><DecisionStudio onSaveReview={saveRecommendationReview} projects={state.projects||[]} onSaveProject={saveProject} onRemoveProject={removeProject} initialTarget={selectedMatch} lang={lang} matches={matches} state={state} graph={personGraph} onReview={()=>{if(!state.approved){setView('start');return}setDraft(state.courses.map(row=>({...row})));setReviewConsent(false);setValidation(null);setView('review')}} onGoal={()=>setView('insight')}/></section>}
           {view==='insight' && <section className="app-content"><StudentInsight matches={matches} onInspect={id=>{setSelectedMatch(id);setView('studio')}} lang={lang} state={state} setState={setState} log={log} onGoal={chooseGoal} onExplore={()=>setView('studio')} onRecord={()=>setView('start')} onSave={()=>setView('privacy')}/></section>}
           {view==='matches' && <section className="app-content"><MatchExplorer state={state} onSaveReview={saveRecommendationReview} lang={lang} profile={matchProfile} matches={matches} onPlan={id=>{setSelectedMatch(id);setView('studio')}}/></section>}
-          {state.approved && view==='skills' && <section className="app-content"><div className="app-title"><small>{t.app.skills}</small><h2>{lang==='ar'?'كل مهارة مرتبطة بدليل':'Every skill is tied to evidence'}</h2><p>{lang==='ar'?'نعرض قوة الدليل فئياً في الإصدار العام، ولا نعرض نسبة رقمية حتى تتم معايرتها بالدراسة.':'The public release shows categorical evidence strength and withholds numeric percentages until research calibration.'}</p></div><AwaitingEvidence lang={lang} rows={awaitingEvidence(state.courses,{college:state.college})}/><div className="skills-grid">{skills.map(s=><SkillCard key={s.id} skill={s} lang={lang} projects={projectsForSkill(state.projects,s.id)} verified={verifiedSkillIds(state.credentials).has(s.id)}/>)}</div><ProjectEvidencePanel lang={lang} projects={state.projects||[]} onSave={saveProject} onRemove={removeProject}/></section>}
+          {state.approved && ['dashboard','skills'].includes(view) && <section className="app-content" id="my-skills"><div className="app-title"><small>{t.app.skills}</small><h2>{lang==='ar'?'كل مهارة مرتبطة بدليل':'Every skill is tied to evidence'}</h2><p>{lang==='ar'?'نعرض قوة الدليل فئياً في الإصدار العام، ولا نعرض نسبة رقمية حتى تتم معايرتها بالدراسة.':'The public release shows categorical evidence strength and withholds numeric percentages until research calibration.'}</p></div><div className="skills-grid">{skills.map(s=><SkillCard key={s.id} skill={s} lang={lang} projects={projectsForSkill(state.projects,s.id)} verified={verifiedSkillIds(state.credentials).has(s.id)}/>)}</div><ProjectEvidencePanel lang={lang} projects={state.projects||[]} onSave={saveProject} onRemove={removeProject}/></section>}
+          {!state.approved && ['courses','compare','mydata'].includes(view) && <section className="app-content"><NeedsRecord lang={lang} onAdd={()=>setView('start')}/></section>}
           {state.approved && view==='courses' && <section className="app-content"><div className="app-title app-title-row"><div><small>{t.app.courses}</small><h2>{lang==='ar'?'لا نرتب الدورات فقط؛ نشرح القرار':'We do not just rank courses; we explain the decision'}</h2></div><select value={state.goal||''} onChange={e=>chooseGoal(e.target.value||null)} aria-label={t.app.goal}><option value="">{lang==='ar'?'اختر هدفًا أولًا':'Choose a goal first'}</option>{Object.entries(t.app.goals).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div><div className="fit-grid">{recs.map(r=><FitCard state={state} onSaveReview={saveRecommendationReview} key={r.id} item={r} lang={lang} compared={compareIds.includes(r.id)} toggle={toggleCompare}/>)}</div></section>}
           {state.approved && view==='compare' && <section className="app-content"><div className="app-title"><small>{t.app.compare}</small><h2>{lang==='ar'?'نفس الأبعاد. قرار أسهل.':'Same dimensions. Easier decision.'}</h2><p>{lang==='ar'?'اختر حتى ثلاث دورات من صفحة الدورات.':'Choose up to three courses from the courses page.'}</p></div><Compare lang={lang} items={compared} onChoose={()=>setView('courses')} onSuggest={()=>setCompareIds(recs.slice(0,2).map(item=>item.id))}/></section>}
           {state.approved && view==='mydata' && <section className="app-content"><Suspense fallback={<p role="status">{lang==='ar'?'جارٍ التحميل…':'Loading…'}</p>}><MyData key={myDataVersion} lang={lang} state={state} change={['recompute','delete-item'].includes(changeSummary?.type)?changeSummary:null} onApplyDelete={applyDataControl} canUndo={!!undoSnapshot} onSave={saveMyData} onUndo={undoMyData} onEditInsight={()=>setView('insight')} onFullReview={openFullReview}/></Suspense></section>}
           {view==='privacy' && <section className="app-content"><div className="app-title"><small>{t.app.privacy}</small><h2>{lang==='ar'?'أنت صاحب القرار على بياناتك':'You control your data'}</h2><p>{lang==='ar'?'كل غرض له موافقته، والسحب واضح بقدر المنح.':'Each purpose has its own consent, and withdrawal is as clear as granting it.'}</p>{state.approved&&<button className="button secondary" data-testid="open-my-data-privacy" onClick={()=>setView('mydata')}>{lang==='ar'?'بياناتي: مراجعة وتصحيح':'My data: review and correct'}</button>}</div><><Suspense fallback={null}><WhatChanged change={/^(withdraw-|grant$|delete-item$)/.test(changeSummary?.type||'')?changeSummary:null} lang={lang}/></Suspense><Suspense fallback={<p role="status">{lang==='ar'?'جارٍ التحميل…':'Loading…'}</p>}><Privacy lang={lang} state={state} setState={setState} log={log} onExport={exportProfile} onImport={importProfile} onDelete={deleteAll} onPersistenceChange={changePersistence} onChangeSummary={summary=>{setChangeSummary(summary);if(/^withdraw-/.test(summary?.type||''))setUndoSnapshot(null)}} onClearReviews={clearRecommendationReviews} onExportClr={exportClr} onSaveCredential={saveCredential} onRemoveCredential={removeCredential}/></Suspense></></section>}
           {view==='audit' && <section className="app-content"><div className="app-title"><small>{t.app.audit}</small><h2>{lang==='ar'?'كشف حساب بياناتك':'Your data statement'}</h2><p>{lang==='ar'?'كل تغيير في ملف النسخة العامة يظهر هنا.':'Every change to your public-release profile appears here.'}</p></div><Audit lang={lang} entries={state.audit}/><RecommendationReviewHistory records={state.recommendationReviews} lang={lang}/></section>}
+          {sectionOf(view)==='my-data' && <div className="section-footer-link"><button type="button" className="text-button" data-testid="open-knowledge-data" onClick={()=>setView('knowledge')}>{lang==='ar'?'مستكشف المعرفة — أداة للمراجعين':'Knowledge explorer — reviewer tool'}</button></div>}
         </div>
-        <nav className="bottom-nav" aria-label={lang==='ar'?'تنقل التطبيق على الجوال':'Mobile app navigation'}>{nav.slice(0,4).map(([id,Icon,label])=><button key={id} className={view===id?'active':''} onClick={()=>navigate(id)}><Icon size={18}/><span>{label}</span></button>)}<button aria-expanded={moreTools} onClick={()=>setMoreTools(v=>!v)}><Menu size={18}/><span>{lang==='ar'?'المزيد':'More'}</span></button></nav>
+        <AppNav lang={lang} view={view} onNavigate={navigate} variant="bottom"/>
       </div>
     </div>
   </div>
