@@ -169,3 +169,16 @@
   .k-network-stage{min-height:360px;overflow:hidden}.k-network-node{width:112px}.k-network-node.person{left:2%}.k-network-node.course{left:34%}.k-network-node.interest{left:34%}.k-network-node.capability{left:63%}.k-network-node.opportunity,.k-network-node.project{right:0}
   .k-network-legend{justify-content:flex-start}.k-advantage-grid{grid-template-columns:1fr}.k-advantage-grid article{border-inline-end:0;border-bottom:1px solid #ded3b8}.k-advantage-grid article:last-child{border-bottom:0}
 }
+/* Task 14: five home sections — how it works, why you can trust it */
+.landing-v3 .k-how,.landing-v3 .k-trust{padding-block:var(--space-6)}
+.landing-v3 .k-how-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--space-5);align-items:start}
+.landing-v3 .k-steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3)}
+.landing-v3 .k-steps li{display:grid;grid-template-columns:auto auto 1fr;gap:var(--space-3);align-items:start;padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--paper)}
+.landing-v3 .k-step-number{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--radius-pill);background:var(--navy);color:#fff;font-weight:800}
+.landing-v3 .k-steps h3,.landing-v3 .k-trust-grid h3{margin:0 0 var(--space-1);font-size:var(--text-lg)}.landing-v3 .k-steps p,.landing-v3 .k-trust-grid p{margin:0;color:var(--muted);line-height:1.7}
+.landing-v3 .k-trust-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+.landing-v3 .k-trust-grid article{display:grid;gap:var(--space-2);align-content:start;padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--paper)}
+.landing-v3 .k-trust-grid svg{color:var(--teal)}
+.landing-v3 .k-learn-more{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);align-items:center;margin-top:var(--space-4)}.landing-v3 .k-learn-more a{color:#076b64;font-weight:700}
+.landing-v3 .k-more-link{margin:var(--space-3) 0 0}
+@media(max-width:900px){.landing-v3 .k-how-grid,.landing-v3 .k-trust-grid{grid-template-columns:1fr}}

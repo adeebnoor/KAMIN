@@ -70,15 +70,18 @@ test('approved Kamin session gives explicit local-save confirmation', async ({ p
 })
 
 test('proof-first landing exposes fictional evidence and transparent boundaries', async ({ page, request }) => {
+  // Task 14: the service overview moved to services.html; the home page links to it.
+  await page.goto('/ar/services.html')
+  await expect(page.locator('#services-proof')).toContainText('ملف واحد. علاقات تكشف أكثر.')
+  await expect(page.locator('#services-proof')).toContainText('المسارات أمثلة مرجعية')
   await page.goto('/')
-  await expect(page.locator('#proof')).toContainText('ملف واحد. علاقات تكشف أكثر.')
-  await expect(page.locator('#proof')).toContainText('المسارات أمثلة مرجعية')
   await page.locator('.quick-tour').scrollIntoViewIfNeeded()
   await expect(page.locator('.quick-tour')).toBeVisible()
   await expect(page.locator('.quick-tour')).toContainText('مثال توضيحي · دون بيانات شخصية')
   await expect(page.locator('.quick-tour')).toContainText('طالبة افتراضية')
-  await page.locator('.pilot-advanced > summary').click()
-  await expect(page.locator('#person360')).toContainText('صلاحية التوصيات هنا تحتاج تحققًا مستقلًا')
+  // Task 14: the idea behind Kamin moved to about.html#idea.
+  await page.goto('/ar/about.html')
+  await expect(page.locator('#idea')).toContainText('صلاحية التوصيات هنا تحتاج تحققًا مستقلًا')
 
   for (const path of ['/sample-report.html','/methodology.html','/trust.html','/interoperability.html']) {
     const response = await request.get(path)

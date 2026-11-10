@@ -1,3 +1,4 @@
+import {aboutIdea,servicesWhoFor,servicesProof,trustHonest} from './landing-moved.mjs'
 import {governanceSection,reviewMetricsSection,reviewHelpSection,reviewPrivacySection} from './review-governance.mjs'
 import {universityPage} from './university-page.mjs'
 import {validationRoadmap} from './validation-roadmap.mjs'
@@ -156,4 +157,12 @@ for(const lang of ['ar','en']){
   `<li>${ar?'استيراد اعتماد موقّع والتحقق منه محليًا (بنية، جهة إصدار، توقيع eddsa-jcs-2022، صلاحية، حالة). سجل الجهات المعتمدة فارغ عمدًا.':'Signed-credential import verified locally (structure, issuer, eddsa-jcs-2022 signature, validity, status). The trusted-issuer registry is intentionally empty.'}</li>`+
   `<li>${ar?'تصميم مراجعة المستشار القابلة للتشغيل منشور في المستودع مع اختبارات الفصل؛ ليست ميزة عاملة.':'The operable advisor-review design is published in the repository with separation tests; it is not a working feature.'}</li></ul>`)
   +pages['changelog.html'][lang][2]
+}
+
+// Task 14: content moved off the home page (11 sections → 5); the home page links here.
+for(const lang of ['ar','en']){
+ for(const file of ['about.html','services.html','trust.html'])additions[file]??={ar:'',en:''}
+ additions['about.html'][lang]+=aboutIdea(lang)
+ additions['services.html'][lang]+=servicesWhoFor(lang)+servicesProof(lang)
+ additions['trust.html'][lang]+=trustHonest(lang)
 }

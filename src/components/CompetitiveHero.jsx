@@ -18,8 +18,8 @@ export default function CompetitiveHero({lang, onSample, onProfile, reportHref})
           <span className="k-network-overline">{tr(lang,'كامن · شبكة قدرات مدعومة بالدليل','KAMIN · EVIDENCE-BACKED CAPABILITY NETWORK')}</span>
           <h1>{tr(lang,<>أشخاص. اهتمامات.<br/>قدرات. <em>فرص.</em></>,<>People. Interests.<br/>Capabilities. <em>Opportunities.</em></>)}</h1>
           <p>{tr(lang,
-            'بدل نسبة توافق غامضة، يربط كامن مقرراتك ومشاريعك واهتماماتك بقدرات ومسارات يمكن تتبعها. ترى أين يوجد الدليل، وأين توجد الفجوة، ولماذا ظهرت التوصية.',
-            'Instead of an opaque fit score, Kamin connects your coursework, projects and interests to traceable capabilities and pathways. You can see the evidence, the gap and why a recommendation appeared.'
+            'يربط كامن مقرراتك ومشاريعك واهتماماتك بقدرات ومسارات يمكن تتبعها، فترى الدليل والفجوة وسبب كل توصية.',
+            'Kamin connects your coursework, projects and interests to traceable capabilities and pathways, so you see the evidence, the gap and why each recommendation appears.'
           )}</p>
           <div className="k-network-actions">
             <button className="button primary" onClick={onSample}><Compass size={19}/>{tr(lang,'جرّب مثالًا حيًا','Try a live example')}</button>

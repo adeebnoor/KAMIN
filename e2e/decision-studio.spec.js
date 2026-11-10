@@ -3,8 +3,8 @@ import { openDashboardMore } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 async function openProfile(page) {
  await page.goto('/?lang=ar')
- await page.locator('.hero-other-start summary').click()
- await page.getByRole('button',{name:'ابدأ برفع سجلك'}).first().click()
+ // Task 14: the home page opens the workspace from its closing section.
+ await page.getByRole('button',{name:'افتح مساحة العمل'}).first().click()
  await page.getByRole('dialog').getByRole('button',{name:'جرّب المثال التوضيحي'}).click()
  await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
  await page.getByRole('button',{name:/أعتمد السجل/}).click()
