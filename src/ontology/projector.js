@@ -1,4 +1,4 @@
-import { addClaim, addEntity, createClaim, emptyPerson360 } from '../person360.js'
+import { addClaim, addEntity, createClaim, emptyPerson360, sweepOrphans } from '../person360.js'
 import { DIGITAL_METHOD, DIGITAL_NOTICE, DIGITAL_PURPOSE, digitalInterestClaims } from '../digitalInterests.js'
 import { rowProvenance, provenanceStrength } from '../utils/provenance.js'
 import { taskById } from '../tasks/catalog.js'
@@ -244,5 +244,6 @@ export function projectStateToPerson360({state,skills=[],educationClassification
     }
   }
 
-  return graph
+  // Task 04: no evidence claim may outlive its evidence (e.g. skills computed before an edit).
+  return sweepOrphans(graph).graph
 }

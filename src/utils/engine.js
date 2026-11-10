@@ -4,6 +4,7 @@ import { catalogCourse, mappingReviewStatus } from '../catalog/fcit.js'
 import { normalizeGrade } from './grades.js'
 import { rowProvenance } from './provenance.js'
 import { evidenceLevel, strongest, compareLevels, EVIDENCE_LEVELS_VERSION } from '../evidence/levels.js'
+import { collegeHasMap, normalizeCollege } from '../catalog/colleges.js'
 
 export { normalizeGrade }
 const normalizeCode = canonicalCourseCode
@@ -46,10 +47,14 @@ function practicalEvidence(credentials) {
  * capability shows its academic and practical levels separately (strongest supporting row of
  * each kind). A row whose level is 'none' — failed/withdrawn, typed by hand, unmapped — creates
  * nothing. No numeric confidence is produced.
+ *
+ * `college` selects the approved course map (Task 04). Library callers that omit it get the FCIT
+ * map; the app always passes the student's choice, and `null` (not chosen) or a college without
+ * an approved map gives no academic evidence. Verified credentials do not depend on the college.
  */
-export function inferSkills(courses, { credentials = [] } = {}) {
+export function inferSkills(courses, { credentials = [], college = 'FCIT' } = {}) {
   const academic = new Map()
-  for (const course of courses || []) {
+  for (const course of collegeHasMap(college) ? courses || [] : []) {
     const mapping = courseSkillMap[normalizeCode(course?.code)]
     if (!mapping) continue
     const result = rowEvidence(course)
@@ -86,12 +91,19 @@ export function inferSkills(courses, { credentials = [] } = {}) {
 
 // Rows typed by hand that would map to a capability: shown as "waiting for a document or
 // review" and never counted as evidence.
-export function awaitingEvidence(courses) {
-  return (courses || []).flatMap(course => {
+export function awaitingEvidence(courses, { college = 'FCIT' } = {}) {
+  return (collegeHasMap(college) ? courses || [] : []).flatMap(course => {
     const mapping = courseSkillMap[normalizeCode(course?.code)]
     if (!mapping || rowProvenance(course).level !== 'declared') return []
     return [{ code: normalizeCode(course.code), name: course.name, grade: course.grade, skills: mapping.skills.filter(skillEntry), reasons: rowEvidence(course).reasons }]
   })
+}
+
+// The capabilities of a saved profile: only after approval, using the
+// student's own college (null until chosen). App surfaces use this, never inferSkills(state.courses).
+export function profileSkills(state) {
+  if (!state?.approved) return []
+  return inferSkills(state.courses, { credentials: state.credentials, college: normalizeCollege(state.college) })
 }
 
 const statusRank={yes:0,conditional:1,no:2}

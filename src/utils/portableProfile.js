@@ -3,6 +3,8 @@ import { normalizeDigitalInterests } from '../digitalInterests.js'
 import { normalizeProjectEvidence } from './projectEvidence.js'
 import { normalizeTaskProgress } from '../tasks/progress.js'
 import { normalizeCredentialRecords } from '../credentials/records.js'
+import { normalizeCollege } from '../catalog/colleges.js'
+import { mergeNeedsReview } from '../evidence/needsReview.js'
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
 
@@ -84,6 +86,8 @@ export function buildPortableProfile({state,person360,appVersion='1.0.0'}={}){
       projects:normalizeProjectEvidence(state.projects),
       tasks:normalizeTaskProgress(state.tasks),
       credentials:normalizeCredentialRecords(state.credentials),
+      college:normalizeCollege(state.college),
+      needsReview:mergeNeedsReview(state.needsReview,[],[]),
     },
     person360:person360 && typeof person360==='object' ? person360 : null,
   }
@@ -113,6 +117,9 @@ export function normalizePortableState(payload){
     projects:normalizeProjectEvidence(source.projects),
     tasks:normalizeTaskProgress(source.tasks),
     credentials:normalizeCredentialRecords(source.credentials),
+    // Task 04: backups made before the college field restore as "not chosen"; never assume FCIT.
+    college:normalizeCollege(source.college),
+    needsReview:mergeNeedsReview(source.needsReview,[],[]),
   }
 }
 

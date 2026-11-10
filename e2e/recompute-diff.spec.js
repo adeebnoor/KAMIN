@@ -1,0 +1,71 @@
+import {test,expect} from '@playwright/test'
+
+// Task 04: after the record or the college changes, capabilities are recomputed and the student
+// sees which capability was added, dropped or changed, and why.
+
+async function approveDemo(page){
+ await page.goto('/ar/')
+ await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
+ await page.getByRole('dialog').getByRole('button',{name:/جرّب المثال التوضيحي/}).click()
+ await expect(page.getByTestId('college-picker').getByRole('combobox')).toHaveValue('FCIT')
+ await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
+ await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
+ await expect(page.getByRole('button',{name:'راجع وصحح بيانات سجلي'})).toBeVisible()
+}
+async function reapprove(page){
+ await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
+ await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
+}
+const row=(page,code)=>page.locator('tbody tr').filter({has:page.locator(`input[value="${code}"]`)})
+
+test('editing a grade in an approved record names the dropped capability and the reason',async({page})=>{
+ await approveDemo(page)
+ await page.getByRole('button',{name:'راجع وصحح بيانات سجلي'}).click()
+ await row(page,'CPIT-240').getByLabel(/^الدرجة/).fill('F')
+ await reapprove(page)
+ const panel=page.getByTestId('what-changed')
+ await expect(panel).toContainText('ما الذي تغيّر بعد التعديل؟')
+ await expect(panel).toContainText('أُزيلت قدرة «قواعد البيانات»')
+ await expect(panel).toContainText('أصبحت الدرجة لا تُعد دليلًا')
+ await expect(panel).not.toContainText('urn:kamin')
+ // the capability is gone from the profile and the audit log records the recompute
+ const more=page.getByRole('button',{name:'المزيد',exact:true})
+ if(await more.isVisible())await more.click()
+ await page.getByRole('button',{name:/مهاراتي/}).first().click()
+ await expect(page.locator('.skill-card')).not.toContainText(['قواعد البيانات'])
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+})
+
+test('switching college to one without an approved map drops capabilities; switching back restores them',async({page})=>{
+ await approveDemo(page)
+ await page.getByRole('button',{name:'راجع وصحح بيانات سجلي'}).click()
+ await page.getByTestId('college-picker').getByRole('combobox').selectOption('SCI')
+ await expect(page.locator('.mapping-badge.unmapped').first()).toContainText('لا خريطة معتمدة لكليتك بعد')
+ await reapprove(page)
+ const panel=page.getByTestId('what-changed')
+ await expect(panel).toContainText('أُزيلت قدرة «قواعد البيانات»')
+ await expect(panel).toContainText('لا توجد خريطة مقررات معتمدة لكليتك بعد')
+ // the dashboard asks for the college again and switching back recomputes
+ const picker=page.getByTestId('college-picker-dashboard').getByRole('combobox')
+ await expect(picker).toHaveValue('SCI')
+ await picker.selectOption('FCIT')
+ await expect(panel).toContainText('أُضيفت قدرة «قواعد البيانات»')
+ await expect(panel).toContainText('تغيّرت كليتك')
+ await expect(page.getByTestId('college-prompt')).toHaveCount(0)
+})
+
+test('an English student sees the change and its reason in English',async({page})=>{
+ await page.goto('/en/')
+ await page.getByRole('button',{name:/Open workspace/i}).first().click()
+ await page.getByRole('dialog').getByRole('button',{name:'Try synthetic demo',exact:true}).click()
+ await page.getByRole('checkbox',{name:/explicitly consent/i}).check()
+ await page.getByRole('button',{name:/Approve/}).last().click()
+ await page.getByRole('button',{name:'Review and correct my record'}).click()
+ await row(page,'STAT-110').getByRole('button').last().click()
+ await page.getByRole('checkbox',{name:/explicitly consent/i}).check()
+ await page.getByRole('button',{name:/Approve/}).last().click()
+ const panel=page.getByTestId('what-changed')
+ await expect(panel).toContainText('What changed after your edit?')
+ await expect(panel).toContainText('Removed “Quantitative analysis”')
+ await expect(panel).toContainText('the course was removed from your record')
+})

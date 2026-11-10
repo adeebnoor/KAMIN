@@ -8,7 +8,7 @@ import {
   strongestCapabilityPath,
 } from './graph.js'
 import { deriveKnowledgeInsights } from '../knowledge/query.js'
-import { inferRelations } from './inference.js'
+import { inferRelations, sweepOrphanInferences } from './inference.js'
 
 const text=(ar,en,lang)=>lang==='ar'?ar:en
 const pref=(profile,key)=>profile?.preferences?.[key]||null
@@ -213,7 +213,7 @@ function judgeGraphTarget(profile,target,lang='ar'){
     limitingMechanisms:limits,
     missingSkills:missing,
     semanticPaths,
-    inferences:inferRelations(profile.graph['@id'],semanticPaths),
+    inferences:sweepOrphanInferences(inferRelations(profile.graph['@id'],semanticPaths),profile.graph),
     knowledgeInsights,
     graphTrace:{
       personGraphId:profile.graph?.['@id']||null,

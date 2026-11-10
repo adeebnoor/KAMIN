@@ -3,7 +3,7 @@ import { UserRound, UsersRound, Compass, Target, GraduationCap, BriefcaseBusines
 import { buildRelationshipNetwork } from '../network/relationships.js'
 import { projectStateToPerson360 } from '../ontology/projector.js'
 import { buildMatchingProfile, matchTargets } from '../matching/engine.js'
-import { inferSkills } from '../utils/engine.js'
+import { inferSkills, profileSkills } from '../utils/engine.js'
 import { demoCourses } from '../data.js'
 const tr=(lang,ar,en)=>lang==='ar'?ar:en
 const icons={person:UserRound,peer:UsersRound,interest:Compass,goal:Target,evidence:BookOpen,skill:GraduationCap,job:BriefcaseBusiness,training:Route,project:FolderKanban}
@@ -28,7 +28,7 @@ export default function RelationshipNetwork({lang,state,match,demo=false,onKnowl
  const steps=[['person','job','ابدأ بالطالب','Start with the student','كل عقدة تمثل معلومة أو جهة مرتبطة. اختر الطالب لرؤية علاقاته.','Each node is information or a connected entity. Select the student to inspect links.'],['evidence','job','تتبّع الدليل','Trace the evidence','المقرر يربط الدراسة بقدرة وفق خريطة محددة؛ لا يكفي الاهتمام لإثبات المهارة.','A course connects to a capability through a defined mapping; an interest alone is not skill evidence.'],['job','job','افهم المسار','Understand the pathway','متطلبات المسار ترتبط بالقدرات، ويظهر ما تدعمه الأدلة وما يحتاج مراجعة.','Pathway requirements connect to capabilities, showing what evidence supports and what needs review.'],['training','learning','اختر خطوة تالية','Choose a next step','استكشف التعلم الذي يطوّر القدرة الناقصة، وافحص مصدر العلاقة قبل القرار.','Explore learning linked to missing capabilities and inspect the relationship source before deciding.']]
  const moveTour=i=>{setTour(i);if(i>=0){setSelected(steps[i][0]);setQuestion(steps[i][1])}}
  const context=useMemo(()=>demo?{...DEMO_STATE,approved:academic,courses:academic?demoCourses:[]}:state||fallbackState,[demo,academic,state])
- const matches=useMemo(()=>{if(match)return [match];const graph=projectStateToPerson360({state:context,skills:inferSkills(context.approved?context.courses:[])});return matchTargets(buildMatchingProfile({graph}),{type:'job',lang})},[context,match,lang])
+ const matches=useMemo(()=>{if(match)return [match];const graph=projectStateToPerson360({state:context,skills:demo?inferSkills(context.approved?context.courses:[]):profileSkills(context)});return matchTargets(buildMatchingProfile({graph}),{type:'job',lang})},[context,match,lang])
  const current=match||matches.find(m=>m.id===target)||matches[0]
  const graph=useMemo(()=>buildRelationshipNetwork({state:context,match:current,demo}),[context,current,demo])
  const route=graph.routes[question],active=graph.nodes.find(n=>n.id===selected)||graph.nodes[0]

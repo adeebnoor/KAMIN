@@ -117,6 +117,8 @@ test.describe('field-level provenance',()=>{
   await grade.fill('B')
   await expect(page.getByTestId('provenance-signals')).toHaveCount(0)
   await grade.fill('A')
+  // Task 04: the college is never assumed; an uploaded record needs the student's choice.
+  await page.getByTestId('college-picker').getByRole('combobox').selectOption('FCIT')
   await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
   await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
   await expect(page.getByText(/هذه قدراتك/)).toBeVisible()

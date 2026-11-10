@@ -430,3 +430,11 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 .evidence-principle{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--navy-3);color:var(--ink);font-size:.82rem;line-height:1.6}
 .evidence-principle svg{flex:0 0 auto;color:var(--navy);margin-top:3px}
 .skill-card .evidence-principle{display:block;margin:10px 0 0;padding:8px 10px;font-size:.76rem}
+/* Task 04: college choice, recompute diff and "needs review" flags */
+.college-picker{display:grid;gap:6px;margin:12px 0 0;max-width:520px}
+.college-picker label{font-weight:800;color:var(--navy)}
+.college-picker select{width:100%;max-width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+.college-picker small{color:var(--muted);line-height:1.55}
+.college-prompt,.needs-review{margin:0 0 15px}
+.needs-review ul,.awaiting-evidence ul{margin:6px 0 0;padding-inline-start:18px}
+.what-changed p{overflow-wrap:anywhere}

@@ -49,6 +49,8 @@ test('a hand-typed mapped course creates no capability and waits for a document'
  await page.getByLabel('الدرجة').fill('A')
  await page.getByRole('button',{name:'حفظ'}).click()
  await expect(page.locator('.mapping-badge.pending')).toContainText('بانتظار مستند أو مراجعة')
+ // Task 04: the college is never assumed; the student chooses it before approval.
+ await page.getByTestId('college-picker').getByRole('combobox').selectOption('FCIT')
  await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
  await page.getByRole('button',{name:/أعتمد السجل/}).click()
  await expect(page.getByTestId('awaiting-evidence').first()).toContainText('CPIT-240')

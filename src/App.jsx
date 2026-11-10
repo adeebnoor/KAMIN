@@ -25,7 +25,9 @@ import StudentInsight from './components/StudentInsight.jsx'
 import { canonicalCourseCode, reviewProfileQuality } from './utils/profileQuality.js'
 import { editCourseRow, rowProvenance, skillProvenance, provenanceLabel } from './utils/provenance.js'
 import { courseSkillMap, demoCourses, skills as skillsCatalog } from './data.js'
-import { inferSkills, judgeOpportunities, awaitingEvidence } from './utils/engine.js'
+import { profileSkills, judgeOpportunities, awaitingEvidence } from './utils/engine.js'
+import { mergeNeedsReview } from './evidence/needsReview.js'
+import { normalizeCollege, collegeHasMap } from './catalog/colleges.js'
 import { levelLabel, basisLabel, evidenceSentence } from './evidence/levels.js'
 import { inferTranscriptSsces, ssceForCourse, ssceReference } from './reference/ssce.js'
 import { emptyInsightState } from './insight.js'
@@ -38,6 +40,8 @@ import {parseSnapshotFragment} from './utils/capabilitySnapshot.js'
 import { PILOT_ANALYTICS_ENABLED, clearPilotLocalData, submitPilotFeedback, trackPilotEvent } from './utils/pilotAnalytics.js'
 
 const KnowledgeWorkspace = lazy(()=>import('./components/KnowledgeWorkspace.jsx'))
+const CollegePicker = lazy(()=>import('./components/CollegePicker.jsx'))
+const NeedsReview = lazy(()=>import('./components/NeedsReview.jsx'))
 const CapabilitySnapshot = lazy(()=>import('./components/CapabilitySnapshot.jsx'))
 const SnapshotReceiver = lazy(()=>import('./components/CapabilitySnapshot.jsx').then(m=>({default:m.SnapshotReceiver})))
 
@@ -55,6 +59,8 @@ const blankState = {
   projects: [],
   tasks: [],
   credentials: [],
+  college: null,
+  needsReview: [],
   localPersistence: false,
 }
 
@@ -71,6 +77,9 @@ const normalizeState = parsed => {
     projects:normalizeProjectEvidence(parsed.projects),
     tasks:normalizeTaskProgress(parsed.tasks),
     credentials:normalizeCredentialRecords(parsed.credentials),
+    // Task 04: old profiles have no college; null means "not chosen" (ask, never assume FCIT).
+    college:normalizeCollege(parsed.college),
+    needsReview:mergeNeedsReview(parsed.needsReview,[],[]),
   }
 }
 
@@ -191,8 +200,11 @@ function DocumentSignals({lang,document:doc}){
   </div>
 }
 
-function CourseReview({ lang, rows, setRows, onApprove, consent, setConsent }) {
+
+function CourseReview({ lang, rows, setRows, onApprove, consent, setConsent, college, setCollege }) {
   const t = copy[lang].app
+  const noMap = !!college && !collegeHasMap(college)
+  const mapped = code => !noMap && isMappedCourse(code)
   const [formOpen, setFormOpen] = useState(false)
   const [form, setForm] = useState({ code:'', name:'', grade:'' })
   const quality = reviewProfileQuality(rows)
@@ -208,12 +220,13 @@ function CourseReview({ lang, rows, setRows, onApprove, consent, setConsent }) {
     <div className="panel-head"><div><small>{t.review}</small><h3>{lang === 'ar' ? `${rows.length} مقررات مستخرجة` : `${rows.length} extracted courses`}</h3></div><button className="text-button" onClick={() => setFormOpen(v => !v)}><Plus size={17}/>{t.addRow}</button></div>
     <div className={`quality-review ${quality.issues.length?'has-issues':''}`} role="status"><h4>{lang==='ar'?'معلومات صحيحة، مسار أنسب لك':'Accurate information, more relevant guidance'}</h4><p>{lang==='ar'?'طابق الرمز والدرجة مع سجلك الأصلي. لا ترفع الدرجة لتحسين النتيجة؛ نقطة البداية الصادقة تساعدك على اختيار تدريب يناسب استعدادك.':'Match codes and grades to your original record. Do not raise a grade to improve a result; an honest starting point helps you choose suitable training.'}</p>{quality.issues.length>0&&<ul>{quality.issues.map((issue,i)=><li key={i}>{lang==='ar'?`السطر ${issue.index+1}: `:`Row ${issue.index+1}: `}{issue.kind==='duplicate'?(lang==='ar'?'رمز مقرر مكرر؛ احتفظ بالمحاولة التي تريد اعتمادها.':'Duplicate course code; keep the attempt you intend to use.'):issue.kind==='grade'?(lang==='ar'?'صيغة درجة غير معروفة؛ استخدم A أو B+ أو درجة من 0 إلى 100.':'Unrecognized grade; use A, B+, or a score from 0 to 100.'):(lang==='ar'?'أكمل رمز المقرر واسمه ودرجته من المصدر.':'Complete the code, name and grade from the source.')}</li>)}</ul>}{quality.signals?.length>0&&<ul className="provenance-signals" data-testid="provenance-signals">{quality.signals.map((signal,i)=><li key={i}>{signalText(signal)}</li>)}</ul>}<p>{lang==='ar'?'هذا فحص اتساق فقط؛ مراجعتك لا تعني توثيقًا من الجامعة.':'This is a consistency check; your review is not university verification.'}</p></div>
     <p className="evidence-principle" data-testid="course-evidence-principle"><Info size={16} aria-hidden="true"/><span>{courseEvidencePrinciple(lang)}</span></p>
-    <div className="mapping-coverage" role="status"><strong>{rows.filter(row=>isMappedCourse(row.code)).length}/{rows.length||0}</strong><span>{lang==='ar'?'مقررات لها ربط قدرات محكوم حاليًا':'courses currently have governed capability mappings'}</span><a href={pageHref('mapping.html',lang)} target="_blank" rel="noreferrer">{lang==='ar'?'منهجية الربط':'Mapping methodology'}</a></div>
+    <Suspense fallback={null}><CollegePicker lang={lang} college={college} onChange={setCollege}/></Suspense>
+    <div className="mapping-coverage" role="status"><strong>{rows.filter(row=>mapped(row.code)).length}/{rows.length||0}</strong><span>{lang==='ar'?'مقررات لها ربط قدرات محكوم حاليًا':'courses currently have governed capability mappings'}</span><a href={pageHref('mapping.html',lang)} target="_blank" rel="noreferrer">{lang==='ar'?'منهجية الربط':'Mapping methodology'}</a></div>
     {formOpen && <div className="manual-row"><input aria-label={t.courseCode} placeholder="CPIT-251" value={form.code} onChange={e=>setForm({...form,code:e.target.value})}/><input aria-label={t.courseName} placeholder={t.courseName} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/><input aria-label={t.grade} placeholder="A / B+" value={form.grade} onChange={e=>setForm({...form,grade:e.target.value})}/><button onClick={add}>{t.save}</button></div>}
     <div className="table-scroll"><table><thead><tr><th>{t.courseCode}</th><th>{t.courseName}</th><th>{t.grade}</th><th>{lang==='ar'?'المصدر':'Provenance'}</th><th>{lang==='ar'?'حالة الربط':'Mapping'}</th><th>{lang==='ar'?'سياق البرنامج الوطني':'National programme context'}</th><th><span className="sr-only">remove</span></th></tr></thead><tbody>
-      {rows.map((r,i)=>{const national=ssceForCourse(r);const provenance=rowProvenance(r);return <tr key={i}><td><input value={r.code} aria-label={`${t.courseCode} ${i+1}`} onChange={e=>update(i,'code',e.target.value)}/></td><td><input value={localized(r.name,lang)} aria-label={`${t.courseName} ${i+1}`} onChange={e=>update(i,'name',e.target.value)}/></td><td><input value={r.grade} aria-label={`${t.grade} ${i+1}`} onChange={e=>update(i,'grade',e.target.value)}/></td><td><span className={`provenance-badge ${provenance.level}`} title={provenance.edits.length?(lang==='ar'?`القيم المستخرجة: ${provenance.edits.map(f=>`${f}=${r.edits[f]}`).join('، ')}`:`Extracted values: ${provenance.edits.map(f=>`${f}=${r.edits[f]}`).join(', ')}`):undefined}>{provenanceLabel(provenance.level,lang)}{provenance.gradeRaised&&<> · {lang==='ar'?'درجة مرفوعة':'grade raised'}</>}</span></td><td>{isMappedCourse(r.code)&&provenance.level==='declared'?<span className="mapping-badge pending">{lang==='ar'?'مربوط · بانتظار مستند أو مراجعة':'Mapped · waiting for a document or review'}</span>:<span className={isMappedCourse(r.code)?'mapping-badge mapped':'mapping-badge unmapped'}>{isMappedCourse(r.code)?(lang==='ar'?'ربط مهارة معتمد حاليًا':'Current governed skill mapping'):(lang==='ar'?'غير مربوط بمهارة بعد':'Not skill-mapped yet')}</span>}</td><td>{national?<span className="ssce-inline"><b>{national.code}</b><small>{national.labels[lang]}</small></span>:<span className="ssce-none">{lang==='ar'?'غير مستدل من رمز المقرر':'Not inferred from course namespace'}</span>}</td><td><button className="icon-danger" onClick={()=>setRows(rows.filter((_,idx)=>idx!==i))} aria-label={lang==='ar'?`حذف ${r.code}`:`Delete ${r.code}`}><Trash2 size={16}/></button></td></tr>})}
+      {rows.map((r,i)=>{const national=ssceForCourse(r);const provenance=rowProvenance(r);return <tr key={i}><td><input value={r.code} aria-label={`${t.courseCode} ${i+1}`} onChange={e=>update(i,'code',e.target.value)}/></td><td><input value={localized(r.name,lang)} aria-label={`${t.courseName} ${i+1}`} onChange={e=>update(i,'name',e.target.value)}/></td><td><input value={r.grade} aria-label={`${t.grade} ${i+1}`} onChange={e=>update(i,'grade',e.target.value)}/></td><td><span className={`provenance-badge ${provenance.level}`} title={provenance.edits.length?(lang==='ar'?`القيم المستخرجة: ${provenance.edits.map(f=>`${f}=${r.edits[f]}`).join('، ')}`:`Extracted values: ${provenance.edits.map(f=>`${f}=${r.edits[f]}`).join(', ')}`):undefined}>{provenanceLabel(provenance.level,lang)}{provenance.gradeRaised&&<> · {lang==='ar'?'درجة مرفوعة':'grade raised'}</>}</span></td><td>{noMap?<span className="mapping-badge unmapped">{lang==='ar'?'لا خريطة معتمدة لكليتك بعد':'No approved map for your college yet'}</span>:isMappedCourse(r.code)&&provenance.level==='declared'?<span className="mapping-badge pending">{lang==='ar'?'مربوط · بانتظار مستند أو مراجعة':'Mapped · waiting for a document or review'}</span>:<span className={isMappedCourse(r.code)?'mapping-badge mapped':'mapping-badge unmapped'}>{isMappedCourse(r.code)?(lang==='ar'?'ربط مهارة معتمد حاليًا':'Current governed skill mapping'):(lang==='ar'?'غير مربوط بمهارة بعد':'Not skill-mapped yet')}</span>}</td><td>{national?<span className="ssce-inline"><b>{national.code}</b><small>{national.labels[lang]}</small></span>:<span className="ssce-none">{lang==='ar'?'غير مستدل من رمز المقرر':'Not inferred from course namespace'}</span>}</td><td><button className="icon-danger" onClick={()=>setRows(rows.filter((_,idx)=>idx!==i))} aria-label={lang==='ar'?`حذف ${r.code}`:`Delete ${r.code}`}><Trash2 size={16}/></button></td></tr>})}
     </tbody></table></div>
-    {rows.some(r=>!isMappedCourse(r.code))&&<div className="mapping-note"><SearchCheck size={17}/><span>{lang==='ar'?'المقرر غير المربوط يبقى في سجلك لكنه لا ينتج مهارة أو يؤثر في الحكم حتى يعتمد القسم ربطه بمخرج تعلم ومهارة.':'An unmapped course stays in your record but creates no skill and affects no judgment until the department approves a learning-outcome-to-skill mapping.'}</span></div>}
+    {rows.some(r=>!mapped(r.code))&&<div className="mapping-note"><SearchCheck size={17}/><span>{lang==='ar'?'المقرر غير المربوط يبقى في سجلك لكنه لا ينتج مهارة أو يؤثر في الحكم حتى يعتمد القسم ربطه بمخرج تعلم ومهارة.':'An unmapped course stays in your record but creates no skill and affects no judgment until the department approves a learning-outcome-to-skill mapping.'}</span></div>}
     <div className="approval approval-consent"><label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{lang === 'ar' ? 'أوافق صراحةً على تحليل هذا السجل لبناء ملف مهاراتي بعد مراجعتي له.' : 'I explicitly consent to analyzing this record to build my skills profile after reviewing it.'}</span></label><button className="button primary" disabled={!quality.canApprove || !consent} onClick={onApprove}><Check size={17}/>{t.approve}</button></div>
   </div>
 }
@@ -370,9 +383,11 @@ function PilotFeedback({lang}) {
   </div>
 }
 
+
 function WhatChanged({change,lang}){
   if(!change) return null
   const title={
+    recompute:{ar:'ما الذي تغيّر بعد التعديل؟',en:'What changed after your edit?'},
     upload:{ar:'ما الذي تغيّر بعد الإيداع؟',en:'What changed after deposit?'},
     approve:{ar:'ما الذي تغيّر بعد الاعتماد؟',en:'What changed after approval?'},
     'withdraw-analyze':{ar:'ما الذي تغيّر بعد سحب موافقة السجل؟',en:'What changed after transcript-consent withdrawal?'},
@@ -391,11 +406,13 @@ function WhatChanged({change,lang}){
     items.push(lang==='ar'? `أزيل ${change.courses} مقررًا و${change.skills} قدرة مشتقة من السجل من الحساب الحالي.` : `${change.courses} course(s) and ${change.skills} derived capability/capabilities were removed from the current calculation.`)
     items.push(lang==='ar'?'أحكام الملاءمة التي تعتمد على هذه الأدلة أُعيد حسابها فورًا.':'Judgments that depended on that evidence were immediately recomputed.')
   }
+  // Sentences are written by the lazily loaded recompute module (Task 04), in both languages.
+  if(['recompute','withdraw-analyze'].includes(change.type)) items.push(...(change.sentences?.[lang]||[]))
   if(change.type==='withdraw-insight'){
     items.push(lang==='ar'? `أزيلت ${change.preferences} تفضيلات مصرح بها وأُلغي الهدف المختار من ملفك.` : `${change.preferences} declared preference(s) and the selected goal were removed from your profile.`)
     items.push(lang==='ar'?'الأدلة الأكاديمية بقيت كما هي؛ الذي تغير هو سياق التخصيص فقط.':'Academic evidence remains unchanged; only personalization context changed.')
   }
-  return <div className="what-changed" role="region" aria-label={title[lang]} aria-live="polite"><div><Sparkles size={18}/><strong>{title[lang]}</strong></div>{items.map((item,i)=><p key={i}><Check size={15}/>{item}</p>)}</div>
+  return <div className="what-changed" data-testid="what-changed" role="region" aria-label={title[lang]} aria-live="polite"><div><Sparkles size={18}/><strong>{title[lang]}</strong></div>{items.map((item,i)=><p key={i}><Check size={15}/>{item}</p>)}</div>
 }
 
 function Privacy({ lang, state, setState, log, onExport, onImport, onDelete, onPersistenceChange, onChangeSummary, onClearReviews, onExportClr, onSaveCredential, onRemoveCredential }) {
@@ -413,9 +430,15 @@ function Privacy({ lang, state, setState, log, onExport, onImport, onDelete, onP
   const toggle = (key) => {
     if (key === 'analyze' && state.approved) {
       const coursesRemoved=state.courses?.length||0
-      const skillsRemoved=inferSkills(state.courses||[]).length
-      onChangeSummary?.({type:'withdraw-analyze',courses:coursesRemoved,skills:skillsRemoved,ts:Date.now()})
-      setState(s => ({...s,courses:[],approved:false,recommendationReviews:[],projects:[],tasks:[],credentials:[],consents:{...s.consents,analyze:false},audit:[{label:lang==='ar'?'سحب موافقة تحليل السجل ومحو أثره':'Transcript-analysis consent withdrawn and derived effects removed',ts:Date.now()},...s.audit]}))
+      const prev=state
+      onChangeSummary?.({type:'withdraw-analyze',courses:coursesRemoved,skills:profileSkills(prev).length,ts:Date.now()})
+      // Task 04: name each removed capability (consent-withdrawn); recompute.js loads on demand.
+      void import('./evidence/recompute.js').then(({recomputeProfile,describeDiff})=>{
+        const result=recomputeProfile(prev,{...prev,approved:false,consents:{...prev.consents,analyze:false}})
+        const removedOnly={...result.diff,droppedEvidence:[]}
+        onChangeSummary?.({type:'withdraw-analyze',courses:coursesRemoved,skills:result.diff.removed.length,diff:result.diff,sentences:{ar:describeDiff(removedOnly,'ar'),en:describeDiff(removedOnly,'en')},ts:Date.now()})
+      })
+      setState(s => ({...s,courses:[],approved:false,needsReview:[],recommendationReviews:[],projects:[],tasks:[],credentials:[],consents:{...s.consents,analyze:false},audit:[{label:lang==='ar'?'سحب موافقة تحليل السجل ومحو أثره':'Transcript-analysis consent withdrawn and derived effects removed',ts:Date.now()},...s.audit]}))
       return
     }
     if (key === 'insight' && state.consents.insight) {
@@ -508,7 +531,7 @@ function Privacy({ lang, state, setState, log, onExport, onImport, onDelete, onP
       {backupStatus&&<div className="portable-status" role="status" aria-live="polite">{backupStatus}</div>}
     </div>
 
-    <Suspense fallback={<p role="status">{lang==='ar'?'جارٍ تحميل خيارات المشاركة…':'Loading sharing options…'}</p>}><CapabilitySnapshot key={JSON.stringify([state.approved,state.courses,state.goal])} lang={lang} skills={state.approved?inferSkills(state.courses,{credentials:state.credentials}):[]} goal={state.consents.insight?state.goal:null}/></Suspense>
+    <Suspense fallback={<p role="status">{lang==='ar'?'جارٍ تحميل خيارات المشاركة…':'Loading sharing options…'}</p>}><CapabilitySnapshot key={JSON.stringify([state.approved,state.courses,state.goal])} lang={lang} skills={profileSkills(state)} goal={state.consents.insight?state.goal:null}/></Suspense>
     <div className="panel privacy-actions"><ShieldCheck size={30}/><h3>{lang==='ar'?'ملفك تحت سيطرتك':'Your profile stays under your control'}</h3><p>{t.privacyNote}</p>{confirmDelete ? <div className="delete-confirm"><p>{t.deleteConfirm}</p><div><button className="button danger" onClick={onDelete}><Trash2 size={17}/>{lang==='ar'?'نعم، احذف':'Yes, delete'}</button><button className="button secondary" onClick={()=>setConfirmDelete(false)}>{t.cancel}</button></div></div> : <button className="button danger" onClick={()=>setConfirmDelete(true)}><Trash2 size={17}/>{t.delete}</button>}</div>
   </div>
 }
@@ -540,6 +563,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
   const [state,setState] = useState(getSaved)
   const [view,setView] = useState(entry==='sample'?'review':entry!=='default'?entry:state.approved?'dashboard':state.consents.insight?'insight':'start')
   const [draft,setDraft] = useState(entry==='sample'?demoCourses:[])
+  const [draftCollege,setDraftCollege] = useState(entry==='sample'?'FCIT':state.college)
   const [moreTools,setMoreTools] = useState(false)
   const [processing,setProcessing] = useState(false)
   const [progress,setProgress] = useState(0)
@@ -557,7 +581,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
   const initialSessionRef = useRef((()=>{try{return Boolean(sessionStorage.getItem(STORAGE_KEY)||sessionStorage.getItem(LEGACY_SESSION_KEY))}catch{return false}})())
   const dialogRef = useRef(null)
   const closeButtonRef = useRef(null)
-  const skills = useMemo(()=>state.approved?inferSkills(state.courses,{credentials:state.credentials}):[],[state])
+  const skills = useMemo(()=>profileSkills(state),[state])
   const recs = useMemo(()=>judgeOpportunities(skills,state.goal,lang),[skills,state.goal,lang])
   const nextDecision = useMemo(()=>{
     if(!state.approved || skills.length===0) return null
@@ -576,7 +600,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
       if(cancelled || !saved?.localPersistence) return
       const next=normalizeState(saved)
       setState(next)
-      if(entry!=='sample')setDraft(next.courses||[])
+      if(entry!=='sample'){setDraft(next.courses||[]);setDraftCollege(next.college)}
       setView(entry==='sample'?'review':entry!=='default'?entry:next.approved?'dashboard':next.consents.insight?'insight':'start')
       setPersistenceDismissed(true)
       trackPilotEvent('profile_returned_to')
@@ -614,6 +638,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
   const log = (label) => setState(s=>({...s,audit:[{label,ts:Date.now()},...s.audit].slice(0,100)}))
   const loadDemo = () => {
     setDraft(demoCourses)
+    setDraftCollege('FCIT') // the synthetic demo record is an FCIT record
     setValidation({recognized:demoCourses.length,rejected:[],usedOcr:false,mode:'demo'})
     setChangeSummary({
       type:'upload',
@@ -627,7 +652,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
     setView('review')
     log(lang==='ar'?'تحميل إيداع تجريبي توضيحي':'Synthetic demonstration deposit loaded')
   }
-  const startManual = () => { setDraft([]); setValidation({recognized:0,rejected:[],usedOcr:false,mode:'manual'}); setChangeSummary(null); setReviewConsent(false); setFileError(''); setView('review') }
+  const startManual = () => { setDraft([]); setDraftCollege(state.college); setValidation({recognized:0,rejected:[],usedOcr:false,mode:'manual'}); setChangeSummary(null); setReviewConsent(false); setFileError(''); setView('review') }
   const upload = async (file) => {
     if (!file) return
     trackPilotEvent('upload_started')
@@ -636,6 +661,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
       const { extractTranscript } = await import('./utils/transcript.js')
       const result = await extractTranscript(file,setProgress)
       setDraft(result.courses)
+      setDraftCollege(state.college)
       setValidation(result.validation||null)
       setChangeSummary({
         type:'upload',
@@ -664,14 +690,34 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
       setView('review')
     } finally { setProcessing(false); setProgress(0) }
   }
+  // Task 04: every change to an approved record or college goes through recomputeProfile. The
+  // module loads on demand (initial-bundle budget); the screen updates at once and the
+  // "what changed" details follow when the diff is ready.
+  const applyRecompute = (prev, next, college) => import('./evidence/recompute.js').then(({recomputeProfile,describeDiff,recomputeAuditLabel})=>{
+    const result=recomputeProfile(prev,next)
+    setChangeSummary({type:'recompute',diff:result.diff,sentences:{ar:describeDiff(result.diff,'ar'),en:describeDiff(result.diff,'en')},ts:Date.now()})
+    setState(s=>({...s,needsReview:mergeNeedsReview(s.needsReview,result.diff.staleDerived,result.skills),audit:[{label:recomputeAuditLabel(result.diff,lang,college),ts:Date.now()},...s.audit].slice(0,100)}))
+  })
   const approve = () => {
     if (!reviewConsent || !reviewProfileQuality(draft).canApprove) return
-    const approvedSkills=inferSkills(draft)
-    setChangeSummary({type:'approve',courses:draft.length,skills:approvedSkills.length,ts:Date.now()})
-    setState(s=>({...s,courses:draft.map(row=>({...row,code:canonicalCourseCode(row.code),source:row.source||'manual'})),approved:true,consents:{...s.consents,analyze:true},audit:[{label:lang==='ar'?'منح موافقة تحليل السجل واعتماده':'Transcript analysis consent granted and record approved',ts:Date.now()},...s.audit]}))
+    const courses=draft.map(row=>({...row,code:canonicalCourseCode(row.code),source:row.source||'manual'}))
+    const college=normalizeCollege(draftCollege)
+    const prev=state, next={...state,courses,college,approved:true,consents:{...state.consents,analyze:true}}
+    const reapproval=state.approved
+    if(!reapproval) setChangeSummary({type:'approve',courses:draft.length,skills:profileSkills(next).length,college,ts:Date.now()})
+    setState(s=>({...s,courses,college,approved:true,consents:{...s.consents,analyze:true},audit:reapproval?s.audit:[{label:lang==='ar'?'منح موافقة تحليل السجل واعتماده':'Transcript analysis consent granted and record approved',ts:Date.now()},...s.audit].slice(0,100)}))
+    if(reapproval) void applyRecompute(prev,next)
     setView('dashboard')
     trackPilotEvent('profile_completed')
     setNotice(lang==='ar' ? 'تم اعتماد السجل. اختر “الاحتفاظ بملفي على هذا الجهاز” إذا أردت العودة إليه بعد إغلاق المتصفح.' : 'Transcript approved. Choose “Keep my profile on this device” if you want it available after closing the browser.')
+  }
+  const changeCollege = value => {
+    const college=normalizeCollege(value)
+    if(college===state.college) return
+    const prev=state
+    setDraftCollege(college)
+    setState(s=>({...s,college}))
+    void applyRecompute(prev,{...prev,college},college)
   }
   const chooseGoal = goal => { setState(s=>({...s,goal})); log(lang==='ar'?'تغيير الهدف':'Goal changed') }
   const exportClr = () => {
@@ -720,6 +766,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
     }
     setState(next)
     setDraft(next.courses)
+    setDraftCollege(next.college)
     setValidation(null)
     setCompareIds([])
     setReviewConsent(false)
@@ -805,28 +852,30 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
             <label className="sr-only" htmlFor="kamin-transcript-camera">{lang==='ar'?'صوّر كشف الدرجات بالكاميرا':'Photograph transcript with camera'}</label><input id="kamin-transcript-camera" className="sr-only" ref={cameraRef} type="file" accept="image/*" capture="environment" onChange={e=>upload(e.target.files?.[0])}/>
             {processing&&<div className="processing" role="status" aria-live="polite"><div className="processing-row"><div className="spinner"/><strong>{t.app.processing}</strong><b>{progress}%</b></div><div className="progress" aria-label={lang==='ar'?'تقدم قراءة الملف':'File reading progress'}><i style={{width:`${progress}%`}}/></div><small>{trustMicrocopy('transcript',lang)}</small></div>}
           </section>}
-          {view==='review' && <section className="app-content"><div className="app-title"><small>02</small><h2>{t.app.review}</h2><p>{lang==='ar'?'التقنية تستخرج؛ أنت تعتمد. صحح أي سطر قبل أن يصبح دليلًا.':'Technology extracts; you approve. Correct any line before it becomes evidence.'}</p></div>{fileError&&<div className="error-banner" role="alert">{fileError}</div>}{validation?.mode==='demo'&&<p className="pilot-sample-note" role="status">{lang==='ar'?'هذه بيانات وهمية. لن تستبدل سجلك الحالي إلا عند اعتمادها. يمكنك الإغلاق للاحتفاظ بملفك.':'These are synthetic data. They replace your current record only if you approve them. Close to keep your profile.'}</p>}<ValidationSummary lang={lang} validation={validation}/><WhatChanged change={changeSummary?.type==='upload'?changeSummary:null} lang={lang}/><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent}/></section>}
+          {view==='review' && <section className="app-content"><div className="app-title"><small>02</small><h2>{t.app.review}</h2><p>{lang==='ar'?'التقنية تستخرج؛ أنت تعتمد. صحح أي سطر قبل أن يصبح دليلًا.':'Technology extracts; you approve. Correct any line before it becomes evidence.'}</p></div>{fileError&&<div className="error-banner" role="alert">{fileError}</div>}{validation?.mode==='demo'&&<p className="pilot-sample-note" role="status">{lang==='ar'?'هذه بيانات وهمية. لن تستبدل سجلك الحالي إلا عند اعتمادها. يمكنك الإغلاق للاحتفاظ بملفك.':'These are synthetic data. They replace your current record only if you approve them. Close to keep your profile.'}</p>}<ValidationSummary lang={lang} validation={validation}/><WhatChanged change={changeSummary?.type==='upload'?changeSummary:null} lang={lang}/><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent} college={draftCollege} setCollege={setDraftCollege}/></section>}
           {state.approved && view==='dashboard' && <section className="app-content">
             <div className="app-title"><small>{t.app.dashboard}</small><h2>{lang==='ar'?'هذه قدراتك كما نراها الآن':'This is how your capabilities look now'}</h2><p>{lang==='ar'?'كل مؤشر هنا مبدئي وقابل للرجوع إلى دليل في سجلك المعتمد.':'Every indicator here is preliminary and traceable to evidence in your approved record.'}</p></div>
-            <WhatChanged change={changeSummary?.type==='approve'?changeSummary:null} lang={lang}/>
+            <WhatChanged change={['approve','recompute'].includes(changeSummary?.type)?changeSummary:null} lang={lang}/>
+            {!collegeHasMap(state.college)&&<div className="panel college-prompt" data-testid="college-prompt" role="note"><Suspense fallback={null}><CollegePicker lang={lang} college={state.college} onChange={changeCollege} testId="college-picker-dashboard"/></Suspense></div>}
+            {state.needsReview?.length>0&&<Suspense fallback={null}><NeedsReview lang={lang} items={state.needsReview}/></Suspense>}
             <TodayStrip lang={lang} state={state} matches={matches} onGoal={()=>setView('insight')} onOpenTask={id=>{setFocusTaskId(id);document.getElementById('task-loop-anchor')?.scrollIntoView({behavior:'smooth',block:'start'})}}/>
             <div className="session-banner"><ShieldCheck size={17}/><span>{state.localPersistence
               ? (lang==='ar'?'ملفك محفوظ محليًا على هذا الجهاز بموافقتك. لا توجد نسخة مركزية لدى كامن.':'Your profile is persistently saved on this device with your consent. Kamin keeps no central copy.')
               : (lang==='ar'?'ملفك مؤقت في جلسة المتصفح الحالية فقط. فعّل الحفظ المحلي أدناه إذا أردت العودة إليه لاحقًا.':'Your profile is session-only right now. Enable local device saving below if you want to return later.')}</span></div>
             {!state.localPersistence&&!persistenceDismissed&&<div className="local-save-prompt"><div><LockKeyhole size={20}/><span><strong>{lang==='ar'?'هل تريد الاحتفاظ بملفك على هذا الجهاز؟':'Keep your profile on this device?'}</strong><small>{lang==='ar'?'يُحفظ محليًا عبر IndexedDB بعد موافقتك، ويمكنك حذفه بالكامل في أي وقت.':'With your consent it is stored locally in IndexedDB and can be fully deleted at any time.'}</small></span></div><div><button className="button primary" onClick={()=>changePersistence(true)}>{lang==='ar'?'نعم، احتفظ بملفي':'Yes, keep my profile'}</button><button className="button secondary" onClick={()=>setPersistenceDismissed(true)}>{lang==='ar'?'ليس الآن':'Not now'}</button></div></div>}
             <div className="dashboard-studio-prompt"><div><h3>{lang==='ar'?'شاهد الروابط التي صنعت هذه النتيجة':'See the connections behind your result'}</h3><p>{lang==='ar'?'شبكة قدرات تفاعلية، إجابات مستندة إلى ملفك، وخطة للخطوة التالية.':'An interactive capability network, grounded answers, and a plan for your next step.'}</p></div><button className="button primary" onClick={()=>setView('studio')}>{lang==='ar'?'افتح شبكتي ومساعدي':'Open my network & guide'}</button></div>
-            <button className="text-button record-review-button" onClick={()=>{setDraft(state.courses.map(row=>({...row})));setReviewConsent(false);setValidation(null);setView('review')}}>{lang==='ar'?'راجع وصحح بيانات سجلي':'Review and correct my record'}</button>
+            <button className="text-button record-review-button" onClick={()=>{setDraft(state.courses.map(row=>({...row})));setDraftCollege(state.college);setReviewConsent(false);setValidation(null);setView('review')}}>{lang==='ar'?'راجع وصحح بيانات سجلي':'Review and correct my record'}</button>
             <div className="metrics"><article><span>{lang==='ar'?'مهارات مدعومة بالدليل':'Evidence-backed skills'}</span><strong>{skills.length}</strong><small>{lang==='ar'?'من السجل المعتمد':'from approved record'}</small></article><article><span>{lang==='ar'?'أعلى مستوى دليل':'Highest evidence level'}</span><strong>{skills[0]?levelLabel(skills[0].evidenceLevel,lang):'—'}</strong><small>{skills[0]?.labels[lang]||'—'}</small></article><article><span>{lang==='ar'?'الحكم الأعلى حاليًا':'Current top judgment'}</span><strong>{nextDecision?t.app.fit[nextDecision.status]:'—'}</strong><small>{nextDecision?.title[lang]||(lang==='ar'?'أضف دليلًا معتمدًا أولًا':'Add approved evidence first')}</small></article></div>
             <div id="task-loop-anchor"/><TaskLoop key={focusTaskId||'tasks'} lang={lang} state={state} matches={matches} onUpdate={updateTasks} focusTaskId={focusTaskId}/>
             <EducationClassificationCard lang={lang} classification={educationClassification}/>
-            <AwaitingEvidence lang={lang} rows={state.approved?awaitingEvidence(state.courses):[]}/><div className="dashboard-grid"><div className="panel"><div className="panel-head"><div><small>{t.app.skills}</small><h3>{lang==='ar'?'الأدلة قبل الادعاء':'Evidence before claims'}</h3></div><button className="text-button" onClick={()=>setView('skills')}>{lang==='ar'?'كل المهارات':'All skills'}</button></div>{skills.slice(0,4).map(s=>{const level=skillProvenance(s).level;return <div className="skill-row" key={s.id}><span>{s.labels[lang]}{level!=='document'&&level!=='synthetic'&&<span className={`provenance-badge ${level}`}>{provenanceLabel(level,lang)}</span>}</span><div><i className={s.evidenceLevel||'limited'}/></div><b>{levelLabel(s.evidenceLevel,lang)}</b></div>})}</div>
+            <AwaitingEvidence lang={lang} rows={state.approved?awaitingEvidence(state.courses,{college:state.college}):[]}/><div className="dashboard-grid"><div className="panel"><div className="panel-head"><div><small>{t.app.skills}</small><h3>{lang==='ar'?'الأدلة قبل الادعاء':'Evidence before claims'}</h3></div><button className="text-button" onClick={()=>setView('skills')}>{lang==='ar'?'كل المهارات':'All skills'}</button></div>{skills.slice(0,4).map(s=>{const level=skillProvenance(s).level;return <div className="skill-row" key={s.id}><span>{s.labels[lang]}{level!=='document'&&level!=='synthetic'&&<span className={`provenance-badge ${level}`}>{provenanceLabel(level,lang)}</span>}</span><div><i className={s.evidenceLevel||'limited'}/></div><b>{levelLabel(s.evidenceLevel,lang)}</b></div>})}</div>
             <div className="panel"><div className="panel-head"><div><small>{t.app.goal}</small><h3>{lang==='ar'?'ما الذي تريد الوصول إليه؟':'Where do you want to go?'}</h3></div></div><div className="goal-options">{Object.entries(t.app.goals).map(([id,label])=><button key={id} className={state.goal===id?'active':''} onClick={()=>chooseGoal(id)}><Target size={16}/>{label}</button>)}</div></div></div>
             {nextDecision?<div className="panel decision"><div className="decision-head"><div><small>{lang==='ar'?'القرار التالي':'Next decision'}</small><h3>{nextDecision.title[lang]}</h3></div><span className={`status ${nextDecision.status}`}>{t.app.fit[nextDecision.status]}</span></div><div className="decision-body"><div className="decision-score"><strong>{t.app.fit[nextDecision.status]}</strong><small>{lang==='ar'?'حكم مفسّر — بلا نسبة غير معايرة':'explained judgment — no uncalibrated percentage'}</small></div><div>{nextDecision.reasons.map((reason,i)=><p key={i}><Check size={15}/>{reason}</p>)}<p className="becomes"><strong>{t.app.becomes}</strong> {nextDecision.becomes}</p></div></div><button className="button primary" onClick={()=>setView('courses')}>{lang==='ar'?'استكشف كل الدورات':'Explore all courses'}</button><RecommendationReview item={nextDecision} kind="course" state={state} lang={lang} onSave={saveRecommendationReview}/></div>:<div className="panel decision decision-locked"><LockKeyhole size={28}/><div><small>{lang==='ar'?'القرار التالي':'Next decision'}</small><h3>{lang==='ar'?'أضف أو اعتمد مقررًا مرتبطًا بقدرة لفتح أول توصية':'Add or approve capability-linked coursework to unlock your first recommendation'}</h3><p>{lang==='ar'?'لا يعرض كامن حكم دورة عندما لا توجد أي مهارة مدعومة بالدليل. يمكنك مراجعة السجل أو إضافة مقرر يدويًا.':'Kamin does not render a course judgment when the profile has zero evidence-backed skills. Review your transcript or add a course manually.'}</p></div></div>}<PilotFeedback lang={lang}/>
           </section>}
           {view==='studio' && <section className="app-content"><DecisionStudio onSaveReview={saveRecommendationReview} projects={state.projects||[]} onSaveProject={saveProject} onRemoveProject={removeProject} initialTarget={selectedMatch} lang={lang} matches={matches} state={state} graph={personGraph} onReview={()=>{if(!state.approved){setView('start');return}setDraft(state.courses.map(row=>({...row})));setReviewConsent(false);setValidation(null);setView('review')}} onGoal={()=>setView('insight')}/></section>}
           {view==='insight' && <section className="app-content"><StudentInsight matches={matches} onInspect={id=>{setSelectedMatch(id);setView('studio')}} lang={lang} state={state} setState={setState} log={log} onGoal={chooseGoal} onExplore={()=>setView('studio')} onRecord={()=>setView('start')} onSave={()=>setView('privacy')}/></section>}
           {view==='matches' && <section className="app-content"><MatchExplorer state={state} onSaveReview={saveRecommendationReview} lang={lang} profile={matchProfile} matches={matches} onPlan={id=>{setSelectedMatch(id);setView('studio')}}/></section>}
-          {state.approved && view==='skills' && <section className="app-content"><div className="app-title"><small>{t.app.skills}</small><h2>{lang==='ar'?'كل مهارة مرتبطة بدليل':'Every skill is tied to evidence'}</h2><p>{lang==='ar'?'نعرض قوة الدليل فئياً في الإصدار العام، ولا نعرض نسبة رقمية حتى تتم معايرتها بالدراسة.':'The public release shows categorical evidence strength and withholds numeric percentages until research calibration.'}</p></div><AwaitingEvidence lang={lang} rows={awaitingEvidence(state.courses)}/><div className="skills-grid">{skills.map(s=><SkillCard key={s.id} skill={s} lang={lang} projects={projectsForSkill(state.projects,s.id)} verified={verifiedSkillIds(state.credentials).has(s.id)}/>)}</div><ProjectEvidencePanel lang={lang} projects={state.projects||[]} onSave={saveProject} onRemove={removeProject}/></section>}
+          {state.approved && view==='skills' && <section className="app-content"><div className="app-title"><small>{t.app.skills}</small><h2>{lang==='ar'?'كل مهارة مرتبطة بدليل':'Every skill is tied to evidence'}</h2><p>{lang==='ar'?'نعرض قوة الدليل فئياً في الإصدار العام، ولا نعرض نسبة رقمية حتى تتم معايرتها بالدراسة.':'The public release shows categorical evidence strength and withholds numeric percentages until research calibration.'}</p></div><AwaitingEvidence lang={lang} rows={awaitingEvidence(state.courses,{college:state.college})}/><div className="skills-grid">{skills.map(s=><SkillCard key={s.id} skill={s} lang={lang} projects={projectsForSkill(state.projects,s.id)} verified={verifiedSkillIds(state.credentials).has(s.id)}/>)}</div><ProjectEvidencePanel lang={lang} projects={state.projects||[]} onSave={saveProject} onRemove={removeProject}/></section>}
           {state.approved && view==='courses' && <section className="app-content"><div className="app-title app-title-row"><div><small>{t.app.courses}</small><h2>{lang==='ar'?'لا نرتب الدورات فقط؛ نشرح القرار':'We do not just rank courses; we explain the decision'}</h2></div><select value={state.goal||''} onChange={e=>chooseGoal(e.target.value||null)} aria-label={t.app.goal}><option value="">{lang==='ar'?'اختر هدفًا أولًا':'Choose a goal first'}</option>{Object.entries(t.app.goals).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div><div className="fit-grid">{recs.map(r=><FitCard state={state} onSaveReview={saveRecommendationReview} key={r.id} item={r} lang={lang} compared={compareIds.includes(r.id)} toggle={toggleCompare}/>)}</div></section>}
           {state.approved && view==='compare' && <section className="app-content"><div className="app-title"><small>{t.app.compare}</small><h2>{lang==='ar'?'نفس الأبعاد. قرار أسهل.':'Same dimensions. Easier decision.'}</h2><p>{lang==='ar'?'اختر حتى ثلاث دورات من صفحة الدورات.':'Choose up to three courses from the courses page.'}</p></div><Compare lang={lang} items={compared} onChoose={()=>setView('courses')} onSuggest={()=>setCompareIds(recs.slice(0,2).map(item=>item.id))}/></section>}
           {view==='privacy' && <section className="app-content"><div className="app-title"><small>{t.app.privacy}</small><h2>{lang==='ar'?'أنت صاحب القرار على بياناتك':'You control your data'}</h2><p>{lang==='ar'?'كل غرض له موافقته، والسحب واضح بقدر المنح.':'Each purpose has its own consent, and withdrawal is as clear as granting it.'}</p></div><><WhatChanged change={['withdraw-analyze','withdraw-insight'].includes(changeSummary?.type)?changeSummary:null} lang={lang}/><Privacy lang={lang} state={state} setState={setState} log={log} onExport={exportProfile} onImport={importProfile} onDelete={deleteAll} onPersistenceChange={changePersistence} onChangeSummary={setChangeSummary} onClearReviews={clearRecommendationReviews} onExportClr={exportClr} onSaveCredential={saveCredential} onRemoveCredential={removeCredential}/></></section>}
