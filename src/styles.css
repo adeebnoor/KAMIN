@@ -20,7 +20,7 @@ button{cursor:pointer}
 .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#fbfdff 0%,#fff 100%);padding:90px 0 110px}
 .hero:before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(201,154,61,.14),rgba(201,154,61,0) 68%);inset-inline-end:-160px;top:-180px;pointer-events:none}
 .eyebrow{display:inline-flex;align-items:center;gap:var(--space-2);color:#8a6418;background:#fff8e8;border:1px solid #f0ddb1;border-radius:999px;padding:var(--space-2) var(--space-3);font-weight:800;font-size:.86rem}
-.hero h1{margin:var(--space-5) 0}.button{border:0;border-radius:13px;min-height:var(--control-h);padding:var(--space-3) var(--space-4);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);transition:.18s ease}.button:hover{transform:translateY(-1px)}
+.hero h1{margin:var(--space-5) 0}.button{border:0;border-radius:13px;min-height:var(--control-h);padding:var(--space-3) var(--space-4);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);transition:transform .18s ease,box-shadow .18s ease}.button:hover{transform:translateY(-1px)}
 .button.primary{background:var(--navy);color:#fff;box-shadow:0 10px 25px rgba(11,47,91,.18)}.button.secondary{background:#fff;color:var(--navy);border:1px solid var(--line)}.button.light{background:#fff;color:var(--navy)}.button.danger{background:var(--danger-bg);color:var(--danger);border:1px solid #f1caca}
 .section{padding:90px 0}.icon-box{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--navy-3);color:var(--navy)}
 .trust{background:var(--navy);color:#fff}
@@ -173,14 +173,14 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 
 
 /* Trust-first onboarding, local ownership and pilot validation */
-.onboarding-upload{display:grid;grid-template-columns:auto 1fr;gap:var(--space-4);align-items:center;width:100%;text-align:start;border:2px solid var(--navy);background:#fff;border-radius:22px;padding:var(--space-5);box-shadow:0 14px 36px rgba(11,47,91,.09);transition:.18s ease}
+.onboarding-upload{display:grid;grid-template-columns:auto 1fr;gap:var(--space-4);align-items:center;width:100%;text-align:start;border:2px solid var(--navy);background:#fff;border-radius:22px;padding:var(--space-5);box-shadow:0 14px 36px rgba(11,47,91,.09);transition:transform .18s ease,box-shadow .18s ease}
 .onboarding-upload:hover,.onboarding-upload:focus-visible{transform:translateY(-2px);box-shadow:0 18px 42px rgba(11,47,91,.14)}
 .onboarding-upload small{color:#7a5512;font-weight:900}.onboarding-upload h3{color:var(--navy);font-size:1.55rem;margin:var(--space-1) 0 var(--space-1)}.onboarding-upload p{margin:0;color:var(--muted)}
 .inline-trust{display:flex;align-items:flex-start;gap:var(--space-2);background:#edf8f4;border:1px solid #c7e7db;border-radius:14px;padding:var(--space-3) var(--space-4);color:#275c4e}
 .inline-trust svg{flex:0 0 auto;margin-top:2px}
 .ownership-panel{grid-column:1/-1}.ownership-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);margin:var(--space-3) 0}.ownership-grid>div{display:grid;gap:3px;background:var(--soft);border-radius:12px;padding:var(--space-3)}.ownership-grid strong{font-size:1.7rem;color:var(--navy)}.ownership-grid span{color:var(--muted);font-size:.8rem}.ownership-panel>p{color:var(--muted);font-size:.88rem}
 .feedback-panel{margin-top:var(--space-4);display:grid;gap:var(--space-3)}.feedback-panel>p{margin:0;color:var(--muted)}.feedback-panel textarea{width:100%;min-height:110px;resize:vertical;border:1px solid #cad6e1;background:#fff;border-radius:11px;padding:var(--space-3);color:var(--ink);font:inherit}.feedback-consent{display:flex;align-items:flex-start;gap:var(--space-2);color:var(--muted);font-size:.84rem}.feedback-consent input{width:20px;height:20px;flex:0 0 auto}
-@media(max-width:700px){.onboarding-upload{grid-template-columns:1fr}.ownership-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.onboarding-upload{grid-template-columns:1fr}.ownership-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ownership-grid strong{font-size:1.3rem}}
 
 
 .semantic-path-block{display:grid;gap:var(--space-2);padding:var(--space-3);border-radius:12px;background:var(--navy-3);border:1px solid #d6e2ee}
