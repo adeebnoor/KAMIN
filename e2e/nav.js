@@ -34,10 +34,22 @@ export async function openView(page, oldName) {
   if (!place) throw new Error(`e2e/nav.js: unknown place "${oldName}"`)
   await openSection(page, place[0])
   if (place[1]) await openTab(page, place[1])
+  // Task 11: "My skills" is the capability list with every capability's evidence open.
+  if (/^(مهاراتي|My skills)$/.test(oldName)) {
+    const all = page.getByTestId('expand-all-capabilities')
+    if (await all.count() && (await all.getAttribute('aria-expanded')) !== 'true') await all.click()
+  }
 }
 
 // Task 10: manual entry, interests, restore, camera and the sample report sit under "Other options".
 export async function openOtherOptions(page) {
   const more = page.getByTestId('start-more')
+  if (!(await more.evaluate(el => el.open))) await more.locator('summary').click()
+}
+
+// Task 11: tasks, the full next decision, the network link and the national classification are
+// folded under "More" on the dashboard.
+export async function openDashboardMore(page) {
+  const more = page.getByTestId('dashboard-more')
   if (!(await more.evaluate(el => el.open))) await more.locator('summary').click()
 }

@@ -32,7 +32,7 @@ test('capability cards show level and why, academic and practical separately, an
   // The demo course map is still proposed, so the reason names it.
   await expect(card.locator('.evidence-why').first()).toContainText('ربط المقرر مقترح ولم يعتمده القسم بعد')
  }
- const text=await page.locator('.skills-grid').innerText()
+ const text=await page.locator('.capability-list').innerText()
  expect(text).not.toMatch(/\d\s*%|٪/)
  expect(text).not.toMatch(/urn:kamin:/)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)

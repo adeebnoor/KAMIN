@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openView, openOtherOptions } from './nav.js'
+import { openView, openOtherOptions, openDashboardMore } from './nav.js'
 
 import AxeBuilder from '@axe-core/playwright'
 
@@ -146,7 +146,7 @@ test('Kamin does not present heuristic mastery or fit percentages as calibrated 
   await page.getByRole('checkbox', { name: /أوافق صراحةً/ }).check()
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
   await expect(page.locator('.skill-row').first()).toContainText(/مرتفعة|متوسطة|محدودة|مبدئية/)
-  await expect(page.locator('.metrics')).not.toContainText(/\d+%/)
+  await expect(page.locator('.capability-list')).not.toContainText(/\d+%/)
   await openView(page,'الدورات')
   await expect(page.locator('.fit-card').first()).toContainText(/النسبة مخفية حتى المعايرة البحثية/)
   expect((await page.locator('.fit-card').allTextContents()).join('\n')).not.toMatch(/\d+%/)
@@ -174,6 +174,7 @@ test('approved demo surfaces Saudi national classification context without turni
   await page.getByRole('dialog').getByRole('button', { name: /جرّب المثال التوضيحي/ }).click()
   await page.getByRole('checkbox', { name: /أوافق صراحةً/ }).check()
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
+  await openDashboardMore(page)
   await expect(page.getByText(/التصنيف السعودي الموحد/)).toBeVisible()
   await expect(page.getByText('061303').first()).toBeVisible()
   await expect(page.getByText(/لا ينتج هذا التصنيف مهارة بحد ذاته/)).toBeVisible()
@@ -569,9 +570,10 @@ test('zero-evidence approved profile does not receive a next-decision judgment',
   await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
   await page.getByRole('button',{name:/أعتمد السجل/}).click()
 
+  await openDashboardMore(page)
   await expect(page.locator('.decision-locked')).toContainText(/أضف أو اعتمد مقررًا مرتبطًا بقدرة/)
   await expect(page.locator('.decision-locked')).not.toContainText(/تناسبك بشروط|لا تناسبك الآن/)
-  await expect(page.locator('.metrics')).toContainText(/أضف دليلًا معتمدًا أولًا/)
+  await expect(page.locator('.decision-locked')).toContainText(/أضف دليلًا معتمدًا أولًا/)
 })
 
 // Task 09: no menu item is disabled any more; a section that needs a record explains what is
@@ -594,6 +596,7 @@ test('next decision excludes courses that only repeat already evidenced capabili
   await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
   await page.getByRole('button',{name:/أعتمد السجل/}).click()
   await page.getByRole('button',{name:/تحليل البيانات/}).click()
+  await openDashboardMore(page)
   const decision=page.locator('.decision').filter({hasText:'القرار التالي'})
   await expect(decision).toBeVisible()
   await expect(decision).not.toContainText('SQL للمحللين')

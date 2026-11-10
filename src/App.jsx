@@ -13,7 +13,7 @@ import RecommendationReview, {RecommendationReviewHistory} from './components/Re
 import ProjectEvidencePanel from './components/ProjectEvidence.jsx'
 import { normalizeProjectEvidence, projectsForSkill } from './utils/projectEvidence.js'
 import { buildClrExport, clrExportFilename } from './utils/clrExport.js'
-import TaskLoop, { TodayStrip } from './components/TaskLoop.jsx'
+import Dashboard from './components/Dashboard.jsx'
 import PathwayCompare from './components/PathwayCompare.jsx'
 import { relationGovernance, governanceLine } from './catalog/governance.js'
 import { normalizeCredentialRecords, verifiedSkillIds } from './credentials/records.js'
@@ -235,52 +235,6 @@ function CourseReview({ lang, rows, setRows, onApprove, consent, setConsent, col
     {rows.some(r=>!mapped(r.code))&&<div className="mapping-note"><SearchCheck size={17}/><span>{lang==='ar'?'المقرر غير المربوط يبقى في سجلك لكنه لا ينتج مهارة أو يؤثر في الحكم حتى يعتمد القسم ربطه بمخرج تعلم ومهارة.':'An unmapped course stays in your record but creates no skill and affects no judgment until the department approves a learning-outcome-to-skill mapping.'}</span></div>}
     <div className="approval approval-consent"><label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{lang === 'ar' ? 'أوافق صراحةً على تحليل هذا السجل لبناء ملف مهاراتي بعد مراجعتي له.' : 'I explicitly consent to analyzing this record to build my skills profile after reviewing it.'}</span></label><button className="button primary" disabled={!quality.canApprove || !consent} onClick={onApprove}><Check size={17}/>{t.approve}</button></div>
   </div>
-}
-
-function EducationClassificationCard({lang,classification}) {
-  const primary=classification?.primary
-  if(!primary) return null
-  const label=primary.labels[lang]
-  const detailed=primary.detailed?.labels?.[lang]
-  return <div className="panel ssce-card">
-    <div className="panel-head"><div><small>{lang==='ar'?'مرجع وطني للتخصص':'National education reference'}</small><h3>{ssceReference.name[lang]}</h3></div><span className="ssce-code">{primary.code}</span></div>
-    <div className="ssce-hierarchy">
-      <span><b>06</b>{primary.broad.labels[lang]}</span>
-      <span><b>061</b>{primary.narrow.labels[lang]}</span>
-      {primary.detailed&&<span><b>{primary.detailed.code}</b>{detailed}</span>}
-      <span className="current"><b>{primary.code}</b>{label}</span>
-    </div>
-    <p>{lang==='ar'
-      ? `سياق أكاديمي مستدل من namespace مقررات KAU-FCIT: ${primary.count} من ${classification.totalCourses} مقررات. لا ينتج هذا التصنيف مهارة بحد ذاته.`
-      : `Academic context inferred from the KAU-FCIT course namespace: ${primary.count} of ${classification.totalCourses} courses. This classification does not create skill evidence by itself.`}</p>
-    {classification.isMixed&&<p className="ssce-warning">{lang==='ar'?'السجل يحتوي أكثر من سياق تخصصي؛ اعتمد التصنيف المؤسسي قبل الاستخدام الرسمي.':'The record contains more than one programme context; confirm the institutional classification before formal use.'}</p>}
-    <div className="ssce-links"><a href={ssceReference.sourceUrl} target="_blank" rel="noreferrer">{lang==='ar'?'دليل التصنيف الوطني':'National classification guide'}</a><a href={primary.mappingSourceUrl} target="_blank" rel="noreferrer">{lang==='ar'?'مصدر ربط رمز البرنامج':'Programme-code mapping source'}</a></div>
-  </div>
-}
-
-function SkillCard({ skill, lang, projects=[], verified=false }) {
-  const t = copy[lang].app
-  const level=skill.evidenceLevel||'limited'
-  const strength=levelLabel(level,lang)
-  const applied=skill.evidence?.some(e=>e.evidenceType==='applied')
-  const provenance=skillProvenance(skill)
-  const practical=skill.practicalEvidence||[]
-  return <article className="skill-card" data-provenance={provenance.level} data-evidence-level={level}>
-    <div className="skill-top"><div><small>{lang==='ar'?'مستوى الدليل — قرينة لا ضمان':'Evidence level — a clue, not a guarantee'}</small><h3>{skill.labels[lang]}</h3></div><strong>{strength}</strong></div>
-    <div className="evidence-level-row"><span>{basisLabel('academic',lang)}</span><b>{skill.evidence.length?levelLabel(skill.academicLevel,lang):(lang==='ar'?'لا يوجد':'None')} · {provenanceLabel(provenance.level,lang)}</b>{applied&&<em>{lang==='ar'?'يتضمن مشروعًا تطبيقيًا':'includes a project course'}</em>}{provenance.gradeRaised&&<em className="provenance-warning">{lang==='ar'?'تتضمن درجة رُفعت يدويًا بعد الاستخراج':'includes a grade raised by hand after extraction'}</em>}{verified&&<em className="verified-badge" data-testid="verified-badge">{lang==='ar'?'موثّق من جهة إصدار معتمدة':'verified by a trusted issuer'}</em>}</div>
-    <div className="evidence-level-row" data-testid="practical-basis"><span>{basisLabel('practical',lang)}</span><b>{practical.length?levelLabel(skill.practicalLevel,lang):(lang==='ar'?'لا دليل عملي مُراجَع بعد':'No reviewed practical evidence yet')}</b></div>
-    <div className="meter categorical" role="img" aria-label={`${lang==='ar'?'مستوى الدليل':'Evidence level'}: ${strength}`}><i className={level}/></div>
-    <div className="evidence"><small>{t.evidence}</small>{skill.evidence.map((e,i)=>{const p=rowProvenance(e);return <div key={i} className="evidence-item"><p><BookOpen size={15}/><span>{e.code} · {localized(e.name,lang)}{p.level!=='document'&&p.level!=='synthetic'&&<i className="evidence-origin"> — {provenanceLabel(p.level,lang)}</i>}</span><b>{e.grade}</b></p>{e.reasons&&<small className="evidence-why">{evidenceSentence({level:e.evidenceLevel,reasons:e.reasons},lang)}</small>}</div>})}{practical.map((e,i)=><div key={`p${i}`} className="evidence-item"><p><ShieldCheck size={15}/><span>{e.name||e.credentialId} · {e.issuerName||''}</span></p><small className="evidence-why">{evidenceSentence({level:e.evidenceLevel,reasons:e.reasons},lang)}</small></div>)}</div>
-    {skill.evidence.length>0&&<small className="evidence-principle" data-testid="course-evidence-principle">{courseEvidencePrinciple(lang)}</small>}
-    {projects.length>0&&<div className="skill-projects"><small>{lang==='ar'?'أدلة تطبيقية مصرّح بها — بانتظار مراجعة، لا تغيّر قوة الدليل':'Self-declared applied evidence — awaiting review, does not change evidence strength'}</small>{projects.map(p=><p key={p.id}><FolderGit2 size={14}/><span>{p.title}</span></p>)}</div>}
-  </article>
-}
-
-// Hand-typed rows that match a mapped course: visible, but never counted as evidence.
-function AwaitingEvidence({ lang, rows }) {
-  if(!rows.length) return null
-  const names=id=>localized(skillsCatalog[id]?.labels,lang)||id
-  return <div className="mapping-note awaiting-evidence" data-testid="awaiting-evidence" role="note"><SearchCheck size={17}/><div><strong>{lang==='ar'?'دليل بانتظار مستند أو مراجعة':'Evidence waiting for a document or review'}</strong><p>{lang==='ar'?'هذه المقررات أُدخلت يدويًا، لذلك لا تُنشئ قدرة حتى ترفع سجلًا رسميًا يتضمنها أو تُراجَع:':'These courses were typed by hand, so they create no capability until an official record containing them is uploaded or they are reviewed:'}</p><ul>{rows.map(r=><li key={r.code}>{r.code} · {localized(r.name,lang)} → {r.skills.map(names).join(lang==='ar'?'، ':', ')}</li>)}</ul></div></div>
 }
 
 function FitCard({ item, lang, compared, toggle, state, onSaveReview }) {
@@ -693,8 +647,11 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
 
   // Task 09: four sections; any older view id still resolves to its section and tab.
   const navigate=id=>setView(resolveView(id,state))
+  // Each page opens at its top (the content area kept the previous page's scroll position).
+  const contentRef = useRef(null)
+  useEffect(()=>{if(view!=='skills')contentRef.current?.scrollTo?.(0,0)},[view])
   // The old "skills" page is now the lower half of "My capabilities".
-  useEffect(()=>{if(view==='skills')document.getElementById('my-skills')?.scrollIntoView({block:'start'})},[view])
+  useEffect(()=>{if(view==='skills')requestAnimationFrame(()=>document.getElementById('my-skills')?.scrollIntoView({block:'start'}))},[view])
 
 
   return <div className="app-overlay" role="dialog" aria-modal="true" aria-label={t.app.title} ref={dialogRef}>
@@ -709,7 +666,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
         <header className="app-topbar"><div><small>{t.app.title}</small><strong>{state.approved?(lang==='ar'?'ملف راجعته أنت':'Student-reviewed profile'):(lang==='ar'?'إصدار عام':'Public release')}</strong></div><div><button ref={closeButtonRef} className="icon-button" onClick={onClose} aria-label={lang==='ar'?'إغلاق':'Close'}><X/></button></div></header>
         {notice&&<div className="toast" role="status" aria-live="polite"><Check size={18}/><span>{notice}</span></div>}
         {storageError&&<div className="storage-recovery" role="alert"><strong>{lang==='ar'?(storageError==='delete'?'تعذر إكمال حذف النسخة المحلية':'تعذر الوصول إلى التخزين أو حفظ آخر التغييرات'):(storageError==='delete'?'Could not finish deleting the local copy':'Storage is unavailable or recent changes could not be saved')}</strong><p>{lang==='ar'?'أبقِ الصفحة مفتوحة. راجع إعدادات المتصفح، وصدّر نسخة مشفّرة قبل المغادرة.':'Keep this page open. Check browser settings and export an encrypted backup before leaving.'}</p><button className="text-button" onClick={()=>setView('privacy')}>{lang==='ar'?'افتح خيارات الحفظ والنسخ':'Open saving & backup options'}</button><a href={pageHref('guide.html#recovery',lang)} target="_blank" rel="noreferrer">{lang==='ar'?'خطوات حل المشكلة':'Recovery steps'}</a></div>}
-        <div className="app-content-wrap" role="main">
+        <div className="app-content-wrap" role="main" ref={contentRef}>
           <SectionTabs lang={lang} view={view} onNavigate={navigate}/>
           {view==='knowledge'&&<section className="app-content"><Suspense fallback={<p role="status">{lang==='ar'?'جارٍ فتح مستكشف المعرفة…':'Opening knowledge explorer…'}</p>}><KnowledgeWorkspace initialSearch={knowledgeSearch} lang={lang} personalGraph={personGraph} hasProfile={!!(state.approved||state.consents.insight)} onStudent={()=>navigate('insight')}/></Suspense></section>}
           {view==='start' && <section className="app-content onboarding">
@@ -718,29 +675,19 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
           </section>}
           {view==='review' && <section className="app-content"><div className="app-title"><small>02</small><h2>{t.app.review}</h2><p>{lang==='ar'?'التقنية تستخرج؛ أنت تعتمد. صحح أي سطر قبل أن يصبح دليلًا.':'Technology extracts; you approve. Correct any line before it becomes evidence.'}</p></div>{fileError&&<div className="error-banner" role="alert">{fileError}</div>}{validation?.mode==='demo'&&<p className="pilot-sample-note" role="status">{lang==='ar'?'هذه بيانات وهمية. لن تستبدل سجلك الحالي إلا عند اعتمادها. يمكنك الإغلاق للاحتفاظ بملفك.':'These are synthetic data. They replace your current record only if you approve them. Close to keep your profile.'}</p>}<ValidationSummary lang={lang} validation={validation}/><Suspense fallback={null}><WhatChanged change={changeSummary?.type==='upload'?changeSummary:null} lang={lang}/></Suspense><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent} college={draftCollege} setCollege={setDraftCollege}/></section>}
           {['dashboard','skills'].includes(view) && !state.approved && <section className="app-content"><NeedsRecord lang={lang} onAdd={()=>setView('start')}/></section>}
-          {state.approved && ['dashboard','skills'].includes(view) && <section className="app-content">
-            <div className="app-title"><small>{t.app.dashboard}</small><h2>{lang==='ar'?'هذه قدراتك كما نراها الآن':'This is how your capabilities look now'}</h2><p>{lang==='ar'?'كل مؤشر هنا مبدئي وقابل للرجوع إلى دليل في سجلك المعتمد.':'Every indicator here is preliminary and traceable to evidence in your approved record.'}</p></div>
-            <Suspense fallback={null}><WhatChanged change={['approve','recompute'].includes(changeSummary?.type)?changeSummary:null} lang={lang}/></Suspense>
-            {!collegeHasMap(state.college)&&<div className="panel college-prompt" data-testid="college-prompt" role="note"><Suspense fallback={null}><CollegePicker lang={lang} college={state.college} onChange={changeCollege} testId="college-picker-dashboard"/></Suspense></div>}
-            {state.needsReview?.length>0&&<Suspense fallback={null}><NeedsReview lang={lang} items={state.needsReview}/></Suspense>}
-            <TodayStrip lang={lang} state={state} matches={matches} onGoal={()=>setView('insight')} onOpenTask={id=>{setFocusTaskId(id);document.getElementById('task-loop-anchor')?.scrollIntoView({behavior:'smooth',block:'start'})}}/>
-            <div className="session-banner"><ShieldCheck size={17}/><span>{state.localPersistence
-              ? (lang==='ar'?'ملفك محفوظ محليًا على هذا الجهاز بموافقتك. لا توجد نسخة مركزية لدى كامن.':'Your profile is persistently saved on this device with your consent. Kamin keeps no central copy.')
-              : (lang==='ar'?'ملفك مؤقت في جلسة المتصفح الحالية فقط. فعّل الحفظ المحلي أدناه إذا أردت العودة إليه لاحقًا.':'Your profile is session-only right now. Enable local device saving below if you want to return later.')}</span></div>
-            {!state.localPersistence&&!persistenceDismissed&&<div className="local-save-prompt"><div><LockKeyhole size={20}/><span><strong>{lang==='ar'?'هل تريد الاحتفاظ بملفك على هذا الجهاز؟':'Keep your profile on this device?'}</strong><small>{lang==='ar'?'يُحفظ محليًا عبر IndexedDB بعد موافقتك، ويمكنك حذفه بالكامل في أي وقت.':'With your consent it is stored locally in IndexedDB and can be fully deleted at any time.'}</small></span></div><div><button className="button primary" onClick={()=>changePersistence(true)}>{lang==='ar'?'نعم، احتفظ بملفي':'Yes, keep my profile'}</button><button className="button secondary" onClick={()=>setPersistenceDismissed(true)}>{lang==='ar'?'ليس الآن':'Not now'}</button></div></div>}
-            <div className="dashboard-studio-prompt"><div><h3>{lang==='ar'?'شاهد الروابط التي صنعت هذه النتيجة':'See the connections behind your result'}</h3><p>{lang==='ar'?'شبكة قدرات تفاعلية، إجابات مستندة إلى ملفك، وخطة للخطوة التالية.':'An interactive capability network, grounded answers, and a plan for your next step.'}</p></div><button className="button primary" onClick={()=>setView('studio')}>{lang==='ar'?'افتح شبكتي ومساعدي':'Open my network & guide'}</button></div>
-            <button className="button secondary record-review-button" data-testid="open-my-data" onClick={()=>setView('mydata')}>{lang==='ar'?'بياناتي: مراجعة وتصحيح':'My data: review and correct'}</button>
-            <div className="metrics"><article><span>{lang==='ar'?'مهارات مدعومة بالدليل':'Evidence-backed skills'}</span><strong>{skills.length}</strong><small>{lang==='ar'?'من السجل المعتمد':'from approved record'}</small></article><article><span>{lang==='ar'?'أعلى مستوى دليل':'Highest evidence level'}</span><strong>{skills[0]?levelLabel(skills[0].evidenceLevel,lang):'—'}</strong><small>{skills[0]?.labels[lang]||'—'}</small></article><article><span>{lang==='ar'?'الحكم الأعلى حاليًا':'Current top judgment'}</span><strong>{nextDecision?t.app.fit[nextDecision.status]:'—'}</strong><small>{nextDecision?.title[lang]||(lang==='ar'?'أضف دليلًا معتمدًا أولًا':'Add approved evidence first')}</small></article></div>
-            <div id="task-loop-anchor"/><TaskLoop key={focusTaskId||'tasks'} lang={lang} state={state} matches={matches} onUpdate={updateTasks} focusTaskId={focusTaskId}/>
-            <EducationClassificationCard lang={lang} classification={educationClassification}/>
-            <AwaitingEvidence lang={lang} rows={state.approved?awaitingEvidence(state.courses,{college:state.college}):[]}/><div className="dashboard-grid"><div className="panel"><div className="panel-head"><div><small>{t.app.skills}</small><h3>{lang==='ar'?'الأدلة قبل الادعاء':'Evidence before claims'}</h3></div><button className="text-button" onClick={()=>setView('skills')}>{lang==='ar'?'كل المهارات':'All skills'}</button></div>{skills.slice(0,4).map(s=>{const level=skillProvenance(s).level;return <div className="skill-row" key={s.id}><span>{s.labels[lang]}{level!=='document'&&level!=='synthetic'&&<span className={`provenance-badge ${level}`}>{provenanceLabel(level,lang)}</span>}</span><div><i className={s.evidenceLevel||'limited'}/></div><b>{levelLabel(s.evidenceLevel,lang)}</b></div>})}</div>
-            <div className="panel"><div className="panel-head"><div><small>{t.app.goal}</small><h3>{lang==='ar'?'ما الذي تريد الوصول إليه؟':'Where do you want to go?'}</h3></div></div><div className="goal-options">{Object.entries(t.app.goals).map(([id,label])=><button key={id} className={state.goal===id?'active':''} onClick={()=>chooseGoal(id)}><Target size={16}/>{label}</button>)}</div></div></div>
-            {nextDecision?<div className="panel decision"><div className="decision-head"><div><small>{lang==='ar'?'القرار التالي':'Next decision'}</small><h3>{nextDecision.title[lang]}</h3></div><span className={`status ${nextDecision.status}`}>{t.app.fit[nextDecision.status]}</span></div><div className="decision-body"><div className="decision-score"><strong>{t.app.fit[nextDecision.status]}</strong><small>{lang==='ar'?'حكم مفسّر — بلا نسبة غير معايرة':'explained judgment — no uncalibrated percentage'}</small></div><div>{nextDecision.reasons.map((reason,i)=><p key={i}><Check size={15}/>{reason}</p>)}<p className="becomes"><strong>{t.app.becomes}</strong> {nextDecision.becomes}</p></div></div><button className="button primary" onClick={()=>setView('courses')}>{lang==='ar'?'استكشف كل الدورات':'Explore all courses'}</button><RecommendationReview item={nextDecision} kind="course" state={state} lang={lang} onSave={saveRecommendationReview}/></div>:<div className="panel decision decision-locked"><LockKeyhole size={28}/><div><small>{lang==='ar'?'القرار التالي':'Next decision'}</small><h3>{lang==='ar'?'أضف أو اعتمد مقررًا مرتبطًا بقدرة لفتح أول توصية':'Add or approve capability-linked coursework to unlock your first recommendation'}</h3><p>{lang==='ar'?'لا يعرض كامن حكم دورة عندما لا توجد أي مهارة مدعومة بالدليل. يمكنك مراجعة السجل أو إضافة مقرر يدويًا.':'Kamin does not render a course judgment when the profile has zero evidence-backed skills. Review your transcript or add a course manually.'}</p></div></div>}<PilotFeedback lang={lang}/>
+          {state.approved && ['dashboard','skills'].includes(view) && <section className="app-content dashboard">
+            <Dashboard lang={lang} state={state} skills={skills} matches={matches}
+              change={['approve','recompute'].includes(changeSummary?.type)?changeSummary:null} onDismissChange={()=>setChangeSummary(null)}
+              offerSave={!state.localPersistence&&!persistenceDismissed} onKeep={()=>changePersistence(true)} onNotNow={()=>setPersistenceDismissed(true)}
+              expandAll={view==='skills'} onOpenMyData={()=>setView('mydata')} onCollege={changeCollege} onChooseGoal={chooseGoal} onOpenNext={()=>navigate('next')}
+              projectsFor={id=>projectsForSkill(state.projects,id)} verifiedIds={verifiedSkillIds(state.credentials)}
+              awaiting={awaitingEvidence(state.courses,{college:state.college})}
+              projectPanel={<ProjectEvidencePanel lang={lang} projects={state.projects||[]} onSave={saveProject} onRemove={removeProject}/>}
+              moreProps={{lang,state,matches,nextDecision,focusTaskId,onFocusTask:setFocusTaskId,onUpdateTasks:updateTasks,onGoal:()=>setView('insight'),onOpenNetwork:()=>setView('studio'),onExploreCourses:()=>setView('courses'),onSaveReview:saveRecommendationReview,classification:educationClassification}}/>
           </section>}
           {view==='studio' && <section className="app-content"><DecisionStudio onSaveReview={saveRecommendationReview} projects={state.projects||[]} onSaveProject={saveProject} onRemoveProject={removeProject} initialTarget={selectedMatch} lang={lang} matches={matches} state={state} graph={personGraph} onReview={()=>{if(!state.approved){setView('start');return}setDraft(state.courses.map(row=>({...row})));setReviewConsent(false);setValidation(null);setView('review')}} onGoal={()=>setView('insight')}/></section>}
           {view==='insight' && <section className="app-content"><StudentInsight matches={matches} onInspect={id=>{setSelectedMatch(id);setView('studio')}} lang={lang} state={state} setState={setState} log={log} onGoal={chooseGoal} onExplore={()=>setView('studio')} onRecord={()=>setView('start')} onSave={()=>setView('privacy')}/></section>}
           {view==='matches' && <section className="app-content"><MatchExplorer state={state} onSaveReview={saveRecommendationReview} lang={lang} profile={matchProfile} matches={matches} onPlan={id=>{setSelectedMatch(id);setView('studio')}}/></section>}
-          {state.approved && ['dashboard','skills'].includes(view) && <section className="app-content" id="my-skills"><div className="app-title"><small>{t.app.skills}</small><h2>{lang==='ar'?'كل مهارة مرتبطة بدليل':'Every skill is tied to evidence'}</h2><p>{lang==='ar'?'نعرض قوة الدليل فئياً في الإصدار العام، ولا نعرض نسبة رقمية حتى تتم معايرتها بالدراسة.':'The public release shows categorical evidence strength and withholds numeric percentages until research calibration.'}</p></div><div className="skills-grid">{skills.map(s=><SkillCard key={s.id} skill={s} lang={lang} projects={projectsForSkill(state.projects,s.id)} verified={verifiedSkillIds(state.credentials).has(s.id)}/>)}</div><ProjectEvidencePanel lang={lang} projects={state.projects||[]} onSave={saveProject} onRemove={removeProject}/></section>}
           {!state.approved && ['courses','compare','mydata'].includes(view) && <section className="app-content"><NeedsRecord lang={lang} onAdd={()=>setView('start')}/></section>}
           {state.approved && view==='courses' && <section className="app-content"><div className="app-title app-title-row"><div><small>{t.app.courses}</small><h2>{lang==='ar'?'لا نرتب الدورات فقط؛ نشرح القرار':'We do not just rank courses; we explain the decision'}</h2></div><select value={state.goal||''} onChange={e=>chooseGoal(e.target.value||null)} aria-label={t.app.goal}><option value="">{lang==='ar'?'اختر هدفًا أولًا':'Choose a goal first'}</option>{Object.entries(t.app.goals).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div><div className="fit-grid">{recs.map(r=><FitCard state={state} onSaveReview={saveRecommendationReview} key={r.id} item={r} lang={lang} compared={compareIds.includes(r.id)} toggle={toggleCompare}/>)}</div></section>}
           {state.approved && view==='compare' && <section className="app-content"><div className="app-title"><small>{t.app.compare}</small><h2>{lang==='ar'?'نفس الأبعاد. قرار أسهل.':'Same dimensions. Easier decision.'}</h2><p>{lang==='ar'?'اختر حتى ثلاث دورات من صفحة الدورات.':'Choose up to three courses from the courses page.'}</p></div><Compare lang={lang} items={compared} onChoose={()=>setView('courses')} onSuggest={()=>setCompareIds(recs.slice(0,2).map(item=>item.id))}/></section>}

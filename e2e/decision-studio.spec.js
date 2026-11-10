@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { openDashboardMore } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 async function openProfile(page) {
  await page.goto('/?lang=ar')
@@ -21,6 +22,7 @@ test('network connections explain a source and layout fits mobile',async({page})
 })
 test('guide and plan use selected target without creating new evidence',async({page})=>{
  await openProfile(page)
+ await openDashboardMore(page)
  await page.getByRole('button',{name:'افتح شبكتي ومساعدي'}).click()
  await page.getByLabel('المسار الذي أريد استكشافه').selectOption('job-cyber-analyst')
  await page.getByText('مسار الدليل الأكاديمي إلى الفرصة',{exact:true}).click()

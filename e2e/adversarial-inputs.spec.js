@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import { openView } from './nav.js'
+import { openView, openDashboardMore } from './nav.js'
 
 // Red-team inputs for the two places a student can feed the app arbitrary text:
 // transcript upload and the SPARQL lab. Each case states the behaviour a reviewer
@@ -157,7 +157,8 @@ test.describe('from gap to evidence',()=>{
   await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
   await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
   await expect(page.getByText(/هذه قدراتك/)).toBeVisible()
-  const judgmentBefore=await page.locator('.metrics article').nth(2).innerText()
+  await openDashboardMore(page)
+  const judgmentBefore=await page.locator('.decision').first().innerText()
   await openView(page,'شبكتي ومساعدي')
   await page.getByRole('tab',{name:'مساعد القرار',exact:true}).click()
   await page.getByLabel('اختر سؤالك').selectOption('missing')
@@ -175,7 +176,8 @@ test.describe('from gap to evidence',()=>{
   await expect(panel.locator('.project-evidence-list')).toContainText('بانتظار مراجعة')
   await expect(panel.locator('.project-evidence-list a')).toHaveAttribute('rel',/noopener/)
   await openView(page,'لوحة قدراتي')
-  expect(await page.locator('.metrics article').nth(2).innerText()).toBe(judgmentBefore)
+  await openDashboardMore(page)
+  expect(await page.locator('.decision').first().innerText()).toBe(judgmentBefore)
   await openView(page,'مهاراتي')
   await expect(page.locator('.skill-projects')).toContainText('مختبر Python لتحليل البيانات')
   const session=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('kamin-session-v3')||'{}'))
@@ -212,6 +214,7 @@ test.describe('task → evidence → review loop',()=>{
   await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
   await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
   await expect(page.getByText(/هذه قدراتك/)).toBeVisible()
+  await openDashboardMore(page)
   const strip=page.getByTestId('today-strip')
   await expect(strip).toContainText('هدفي الحالي')
   await expect(strip).toContainText('أهم دليل ناقص')
@@ -236,6 +239,7 @@ test.describe('task → evidence → review loop',()=>{
   // Reload: progress is reopened, and the record still carries only the declared level.
   await page.reload()
   await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
+  await openDashboardMore(page)
   const again=page.getByTestId('task-loop').locator('[data-task="task-backup-restore"]')
   await expect(again).toHaveAttribute('data-status','reviewed')
   const session=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('kamin-session-v3')||'{}'))

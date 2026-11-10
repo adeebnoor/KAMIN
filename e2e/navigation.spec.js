@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import { openDashboardMore } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 
 // Task 09: four sections, the same on desktop and mobile, nothing disabled, and every old
@@ -52,6 +53,8 @@ test('every old function is within two clicks',async({page})=>{
  // see a capability and its evidence: 1 click
  await section(page,'خطوتي التالية')
  await section(page,'قدراتي')
+ // Task 11: one click opens a capability's evidence inline
+ await page.locator('.capability-row').first().click()
  const card=page.locator('.skill-card').first()
  await expect(card).toBeVisible()
  await expect(card.locator('.evidence-item').first()).toBeVisible()
@@ -77,6 +80,7 @@ test('every old function is within two clicks',async({page})=>{
 test('an old view opens "My next step" on the right tab, and tabs work with the keyboard',async({page})=>{
  await approveDemo(page)
  // the dashboard still calls the old "studio" view
+ await openDashboardMore(page)
  await page.getByRole('button',{name:'افتح شبكتي ومساعدي'}).click()
  await expect(menu(page).getByRole('button',{name:'خطوتي التالية'})).toHaveAttribute('aria-current','page')
  const studio=page.getByRole('tab',{name:'اعرض الروابط'})
