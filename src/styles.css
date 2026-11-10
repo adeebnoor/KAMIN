@@ -468,3 +468,5 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 .next-step-goal,.next-step-gap{margin:0;line-height:1.6}.next-step-gap{font-weight:700;color:var(--navy)}.next-step-card .button{justify-self:start}
 .dashboard-more{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}.dashboard-more summary{cursor:pointer;font-weight:800;color:var(--navy);min-height:28px}.dashboard-more-body{display:grid;gap:14px;margin-top:12px}
 .saved-note{display:flex;gap:6px;align-items:center;margin:10px 0 0;color:#275c4e;font-size:.82rem}
+/* Task 12: technical terms live only in a closed "Technical details" block */
+.tech-details{margin:6px 0 0;font-size:.8rem;color:var(--muted)}.tech-details summary{cursor:pointer;font-weight:700;color:var(--navy);width:max-content;max-width:100%}.tech-details>div{margin-top:4px;line-height:1.6;overflow-wrap:anywhere}

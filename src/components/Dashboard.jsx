@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { BookOpen, ChevronDown, FolderGit2, LockKeyhole, PencilLine, SearchCheck, ShieldCheck, Target, X } from 'lucide-react'
-import { copy } from '../i18n.js'
+import { copy, fill } from '../i18n.js'
+import TechDetails from './TechDetails.jsx'
 import { levelLabel, basisLabel, evidenceSentence } from '../evidence/levels.js'
 import { rowProvenance, skillProvenance, provenanceLabel } from '../utils/provenance.js'
 import { courseEvidencePrinciple } from '../content/trustCopy.js'
@@ -54,7 +55,7 @@ export function EducationClassificationCard({ lang, classification }) {
       {primary.detailed && <span><b>{primary.detailed.code}</b>{primary.detailed.labels?.[lang]}</span>}
       <span className="current"><b>{primary.code}</b>{primary.labels[lang]}</span>
     </div>
-    <p>{tr(lang, `سياق أكاديمي مستدل من namespace مقررات KAU-FCIT: ${primary.count} من ${classification.totalCourses} مقررات. لا ينتج هذا التصنيف مهارة بحد ذاته.`, `Academic context inferred from the KAU-FCIT course namespace: ${primary.count} of ${classification.totalCourses} courses. This classification does not create skill evidence by itself.`)}</p>
+    <p>{fill(copy[lang].screens.dashboard.nationalNote,{n:primary.count,total:classification.totalCourses})}</p><TechDetails lang={lang}>{copy[lang].screens.dashboard.technical.national}</TechDetails>
     {classification.isMixed && <p className="ssce-warning">{tr(lang, 'السجل يحتوي أكثر من سياق تخصصي؛ اعتمد التصنيف المؤسسي قبل الاستخدام الرسمي.', 'The record contains more than one programme context; confirm the institutional classification before formal use.')}</p>}
     <div className="ssce-links"><a href={ssceReference.sourceUrl} target="_blank" rel="noreferrer">{tr(lang, 'دليل التصنيف الوطني', 'National classification guide')}</a><a href={primary.mappingSourceUrl} target="_blank" rel="noreferrer">{tr(lang, 'مصدر ربط رمز البرنامج', 'Programme-code mapping source')}</a></div>
   </div>
@@ -127,7 +128,7 @@ export default function Dashboard(props) {
   const { lang, state, skills, matches, change, offerSave, onKeep, onNotNow, onDismissChange, expandAll, onOpenMyData, onCollege, onChooseGoal, onOpenNext, projectsFor, verifiedIds, awaiting, projectPanel, moreProps } = props
   const [moreOpen, setMoreOpen] = useState(false)
   return <>
-    <div className="app-title dashboard-title"><small>{tr(lang, 'قدراتي', 'My capabilities')}</small><h2>{tr(lang, 'هذه قدراتك كما نراها الآن', 'This is how your capabilities look now')}</h2></div>
+    <div className="app-title dashboard-title"><small>{tr(lang, 'قدراتي', 'My capabilities')}</small><h2>{copy[lang].screens.dashboard.title}</h2></div>
     <AlertSlot lang={lang} change={change} needsReview={state.needsReview} offerSave={offerSave} onKeep={onKeep} onNotNow={onNotNow} onDismissChange={onDismissChange}/>
     <div className="dashboard-main">
       <CapabilityList lang={lang} state={state} skills={skills} expandAll={expandAll} onOpenMyData={onOpenMyData} onCollege={onCollege} projectsFor={projectsFor} verifiedIds={verifiedIds}/>

@@ -162,9 +162,13 @@ test('upload validation surfaces a non-binding SASCED academic context candidate
     mimeType:'text/plain',
     buffer:Buffer.from('بكالوريوس تقنية المعلومات\nCPIT 251 Systems Analysis and Design 3 A 15.00')
   })
-  await expect(page.getByText(/SASCED-20/)).toBeVisible()
+  // Task 12: plain wording on screen; the SASCED-20 name is under "Technical details".
+  await expect(page.getByText('تخصصك الأكاديمي المقترح')).toBeVisible()
   await expect(page.getByText(/061303/).first()).toBeVisible()
-  await expect(page.getByText(/لا يصبح تصنيفًا معتمدًا/)).toBeVisible()
+  await expect(page.getByText(/لا يؤثر في النتيجة حتى تؤكده/)).toBeVisible()
+  const technical=page.locator('.sasced-candidate .tech-details')
+  await technical.locator('summary').click()
+  await expect(technical).toContainText('SASCED-20')
 })
 
 
@@ -177,7 +181,7 @@ test('approved demo surfaces Saudi national classification context without turni
   await openDashboardMore(page)
   await expect(page.getByText(/التصنيف السعودي الموحد/)).toBeVisible()
   await expect(page.getByText('061303').first()).toBeVisible()
-  await expect(page.getByText(/لا ينتج هذا التصنيف مهارة بحد ذاته/)).toBeVisible()
+  await expect(page.getByText(/لا ينتج هذا التصنيف قدرة/)).toBeVisible()
 })
 
 

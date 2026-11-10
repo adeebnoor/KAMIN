@@ -1,5 +1,6 @@
 import { Camera, FileText, Fingerprint, LockKeyhole, Plus, ShieldCheck, Sparkles, UploadCloud } from 'lucide-react'
 import { pageHref } from '../../public/site-content.js'
+import { copy } from '../i18n.js'
 
 // Task 10 · a start screen with one clear decision: one primary action (upload your transcript),
 // one secondary action (try the synthetic example), and everything else under "Other options".
@@ -10,8 +11,8 @@ const tr = (lang, ar, en) => lang === 'ar' ? ar : en
 export default function StartScreen({ lang, fileRef, cameraRef, onFile, onDemo, onManual, onInterests, onRestore, onSampleReport, processing, progress }) {
   return <>
     <div className="app-title start-title"><small>01</small>
-      <h2>{tr(lang, 'ابدأ ملف قدراتك', 'Start your capability profile')}</h2>
-      <p>{tr(lang, 'ارفع كشف درجاتك؛ نقرؤه على جهازك ونقترح قدراتك مع مصدر كل قدرة، وأنت تراجع وتعتمد.', 'Upload your transcript; we read it on your device and suggest your capabilities with the source of each, and you review and approve.')}</p>
+      <h2>{copy[lang].screens.start.title}</h2>
+      <p>{copy[lang].screens.start.intro}</p>
     </div>
 
     <div className="start-actions">

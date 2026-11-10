@@ -1,4 +1,5 @@
 import { Check, Sparkles } from 'lucide-react'
+import { copy, fill } from '../i18n.js'
 
 // Plain-language summary after an upload, approval, edit (Task 04 recompute) or consent
 // withdrawal. Moved out of App.jsx (Task 05) and loaded lazily: it only renders after a change.
@@ -17,13 +18,14 @@ export default function WhatChanged({change,lang}){
     grant:{ar:'مُنحت الموافقة',en:'Consent granted'},
   }[change.type]||{ar:'ما الذي تغيّر؟',en:'What changed?'}
   const items=[]
+  const S=copy[lang].screens.dashboard
   if(change.type==='upload'){
-    items.push(lang==='ar'? `${change.recognized} مقرر تم التعرف عليه؛ ${change.mapped} منها لها ربط قدرات محكوم حاليًا.` : `${change.recognized} courses were recognized; ${change.mapped} currently have governed capability mappings.`)
-    if(change.rejected) items.push(lang==='ar'? `${change.rejected} سطر بقي للمراجعة ولم يدخل الحكم.` : `${change.rejected} row(s) remain for review and do not enter judgment.`)
+    items.push(fill(S.uploadRecognized,{n:change.recognized,m:change.mapped}))
+    if(change.rejected) items.push(fill(S.uploadRejected,{n:change.rejected}))
   }
   if(change.type==='approve'){
-    items.push(lang==='ar'? `أصبح ${change.courses} مقررًا جزءًا من سجل الأدلة المعتمد.` : `${change.courses} course(s) are now part of the approved evidence record.`)
-    items.push(lang==='ar'? `أُنشئت ${change.skills} قدرة مدعومة بالدليل من الروابط المحكومة فقط.` : `${change.skills} evidence-backed capability/capabilities were created from governed mappings only.`)
+    items.push(fill(S.approvedCourses,{n:change.courses}))
+    items.push(fill(S.approvedSkills,{n:change.skills}))
   }
   // Recompute (Task 04) and data-control (Task 06) operations carry their own bilingual sentences:
   // what was deleted, which capabilities dropped, which judgments were recomputed, what stayed.

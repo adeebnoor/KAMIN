@@ -81,7 +81,7 @@ export default function MyData({ lang, state, change, canUndo, onSave, onUndo, o
   }
 
   return <div className="my-data" data-testid="my-data">
-    <div className="app-title"><small>{tr(lang, 'بياناتي', 'My data')}</small><h2>{tr(lang, 'بياناتي: مراجعة وتصحيح', 'My data: review and correct')}</h2><p>{tr(lang, 'كل ما أدخلته في مكان واحد. صحّح أي معلومة؛ سنعيد حساب قدراتك ونريك ما تغيّر.', 'Everything you entered, in one place. Correct anything; we recompute your capabilities and show you what changed.')}</p><button className="text-button" onClick={onFullReview}>{tr(lang, 'أعد مراجعة السجل كاملًا', 'Re-review the whole record')}</button></div>
+    <div className="app-title"><small>{tr(lang, 'بياناتي', 'My data')}</small><h2>{copy[lang].screens.myData.title}</h2><p>{copy[lang].screens.myData.intro}</p><button className="text-button" onClick={onFullReview}>{tr(lang, 'أعد مراجعة السجل كاملًا', 'Re-review the whole record')}</button></div>
     {change && <WhatChanged change={change} lang={lang}/>}
     {canUndo && <div className="my-data-undo"><button className="button secondary" onClick={onUndo} data-testid="undo-last-change"><RotateCcw size={16}/>{tr(lang, 'تراجع عن آخر تغيير', 'Undo last change')}</button></div>}
 
