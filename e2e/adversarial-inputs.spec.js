@@ -105,12 +105,12 @@ test.describe('SPARQL lab under hostile queries',()=>{
 test.describe('field-level provenance',()=>{
  test('a grade raised by hand is named on review and travels with the capability',async({page})=>{
   await openWorkspace(page)
-  await upload(page,'honest.txt','CPIT-260 Database Systems B\nSTAT-201 Applied Statistics B+')
+  await upload(page,'honest.txt','CPIT-240 Database Systems B\nSTAT-110 General Statistics B+')
   await expect(page.getByText(/2 مقررات مستخرجة/)).toBeVisible()
   await expect(page.locator('.provenance-badge.document')).toHaveCount(2)
   const grade=page.getByLabel(/^الدرجة 1$/)
   await grade.fill('A+')
-  await expect(page.getByTestId('provenance-signals')).toContainText('رفعت درجة CPIT-260 من B إلى A+')
+  await expect(page.getByTestId('provenance-signals')).toContainText('رفعت درجة CPIT-240 من B إلى A+')
   await expect(page.locator('.provenance-badge.edited')).toHaveCount(1)
   await expect(page.locator('.provenance-badge.edited')).toContainText('درجة مرفوعة')
   // Restoring the extracted value clears the signal: provenance follows the value, not the click.

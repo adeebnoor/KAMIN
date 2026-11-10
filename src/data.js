@@ -1,10 +1,16 @@
+import { deriveCourseSkillMap } from './catalog/fcit.js'
+
+// Official FCIT Catalog 2024-25 codes. CPIT-260 (Operating Systems) is included on
+// purpose: it is a real course with no capability mapping, so the demo shows the
+// "insufficient evidence → infer nothing" case next to the mapped ones.
 export const demoCourses = [
-  { code: 'CPIT-251', name: { ar: 'تحليل وتصميم النظم', en: 'Systems Analysis & Design' }, grade: 'A', source: 'demo' },
-  { code: 'CPIT-252', name: { ar: 'هندسة البرمجيات', en: 'Software Engineering' }, grade: 'B+', source: 'demo' },
-  { code: 'CPIT-260', name: { ar: 'قواعد البيانات', en: 'Database Systems' }, grade: 'B', source: 'demo' },
-  { code: 'CPIT-305', name: { ar: 'إدارة المشاريع التقنية', en: 'IT Project Management' }, grade: 'A-', source: 'demo' },
-  { code: 'STAT-201', name: { ar: 'الإحصاء التطبيقي', en: 'Applied Statistics' }, grade: 'B+', source: 'demo' },
-  { code: 'CPIT-499', name: { ar: 'مشروع التخرج', en: 'Graduation Project' }, grade: 'A', source: 'demo' },
+  { code: 'CPIT-250', name: { ar: 'تحليل وتصميم النظم', en: 'System Analysis & Design' }, grade: 'A', source: 'demo' },
+  { code: 'CPIT-251', name: { ar: 'هندسة البرمجيات (1)', en: 'Software Engineering (I)' }, grade: 'B+', source: 'demo' },
+  { code: 'CPIT-240', name: { ar: 'قواعد البيانات (1)', en: 'Databases (I)' }, grade: 'B', source: 'demo' },
+  { code: 'CPIS-334', name: { ar: 'مقدمة في إدارة مشاريع البرمجيات', en: 'Introduction to Software Project Management' }, grade: 'A-', source: 'demo' },
+  { code: 'STAT-110', name: { ar: 'الإحصاء العام (1)', en: 'General Statistics (1)' }, grade: 'B+', source: 'demo' },
+  { code: 'CPIT-499', name: { ar: 'مشروع التخرج (2)', en: 'Senior Project (II)' }, grade: 'A', source: 'demo' },
+  { code: 'CPIT-260', name: { ar: 'أنظمة التشغيل', en: 'Operating Systems' }, grade: 'B+', source: 'demo' },
 ]
 
 export const skills = {
@@ -22,17 +28,12 @@ export const skills = {
 }
 
 /*
- * Pilot mapping only. Production use requires the department-approved course-to-learning-
- * outcome mapping required by BRD FR-14/FR-15. Unknown course titles never create skills.
+ * Derived from src/catalog/fcit-2024-25.json (official FCIT Catalog 2024-25). Edit the
+ * catalog file, not this export. Production use still requires the department-approved
+ * course-to-learning-outcome mapping (BRD FR-14/FR-15): every outcome is 'proposed' until
+ * reviewed. Unknown codes and official courses with no capability never create skills.
  */
-export const courseSkillMap = {
-  'CPIT-251': { evidenceType: 'knowledge', skills: ['requirements'], learningOutcome: { ar: 'تحليل احتياجات أصحاب المصلحة وصياغة المتطلبات', en: 'Analyze stakeholder needs and specify requirements' } },
-  'CPIT-252': { evidenceType: 'knowledge', skills: ['software'], learningOutcome: { ar: 'تطبيق مبادئ هندسة البرمجيات', en: 'Apply software engineering principles' } },
-  'CPIT-260': { evidenceType: 'knowledge', skills: ['database'], learningOutcome: { ar: 'تصميم واستخدام قواعد البيانات', en: 'Design and use database systems' } },
-  'CPIT-305': { evidenceType: 'knowledge', skills: ['project'], learningOutcome: { ar: 'تطبيق مبادئ إدارة المشاريع التقنية', en: 'Apply IT project management principles' } },
-  'STAT-201': { evidenceType: 'knowledge', skills: ['statistics'], learningOutcome: { ar: 'تطبيق الأساليب الإحصائية في التحليل', en: 'Apply statistical methods in analysis' } },
-  'CPIT-499': { evidenceType: 'applied', skills: ['requirements','project'], learningOutcome: { ar: 'تطبيق مهارات التخصص في مشروع متكامل', en: 'Apply disciplinary skills in an integrated project' } },
-}
+export const courseSkillMap = deriveCourseSkillMap()
 
 export const opportunities = [
   {

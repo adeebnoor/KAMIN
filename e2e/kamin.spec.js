@@ -465,8 +465,8 @@ test('Matches exposes Person360 semantic evidence paths', async ({ page }) => {
   const dataCard=page.locator('article.match-card').filter({hasText:'محلل بيانات'})
   await expect(dataCard).toBeVisible()
   await expect(dataCard).toContainText('مسار الدليل في الشبكة')
-  await expect(dataCard).toContainText('CPIT-260')
-  await expect(dataCard).toContainText('STAT-201')
+  await expect(dataCard).toContainText('CPIT-240')
+  await expect(dataCard).toContainText('STAT-110')
   await expect(dataCard).toContainText('kamin-graph-fit-v1')
 })
 
@@ -487,8 +487,8 @@ test('Data Analyst golden path exposes external knowledge and learning bridges',
 
   const card=page.locator('article.match-card').filter({hasText:'محلل بيانات'})
   await expect(card).toBeVisible()
-  await expect(card).toContainText('CPIT-260')
-  await expect(card).toContainText('STAT-201')
+  await expect(card).toContainText('CPIT-240')
+  await expect(card).toContainText('STAT-110')
   await expect(card).toContainText('ESCO 2511.3')
   await expect(card).toContainText('O*NET-SOC 15-2051.01')
   await expect(card).toContainText('إشارات تطويرية — لا تغيّر حكم الملاءمة')
@@ -607,12 +607,12 @@ test('mapping coverage and governed adapter artefacts are public and consistent'
   expect(schemaResponse.ok()).toBeTruthy()
   const catalogue=await catalogueResponse.json()
   expect(catalogue.version).toBe('kamin-course-skill-map-v1')
-  expect(Object.keys(catalogue.mappings)).toEqual(expect.arrayContaining(['CPIT-251','CPIT-260','CPIT-499']))
+  expect(Object.keys(catalogue.mappings)).toEqual(expect.arrayContaining(['CPIT-251','CPIT-240','CPIT-499']))
 
   await page.goto('/')
   await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
   await page.getByRole('dialog').getByRole('button',{name:/جرّب المثال التوضيحي/}).click()
-  await expect(page.locator('.mapping-coverage')).toContainText('6/6')
+  await expect(page.locator('.mapping-coverage')).toContainText('6/7')
   await expect(page.getByRole('link',{name:'منهجية الربط'})).toHaveAttribute('href',/\/ar\/mapping\.html/)
 })
 
@@ -673,7 +673,7 @@ test('FR-09 what-changed message appears after deposit and approval', async ({ p
   await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
   await page.getByRole('dialog').getByRole('button',{name:/جرّب المثال التوضيحي/}).click()
   await expect(page.locator('.what-changed')).toContainText(/ما الذي تغيّر بعد الإيداع/)
-  await expect(page.locator('.what-changed')).toContainText(/6 مقرر/)
+  await expect(page.locator('.what-changed')).toContainText(/7 مقرر/)
 
   await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
   await page.getByRole('button',{name:/أعتمد السجل/}).click()
@@ -692,7 +692,7 @@ test('FR-09 what-changed message appears after transcript consent withdrawal', a
   await expect(analyze).toBeChecked()
   await analyze.uncheck()
   await expect(page.locator('.what-changed')).toContainText(/ما الذي تغيّر بعد سحب موافقة السجل/)
-  await expect(page.locator('.what-changed')).toContainText(/6 مقرر/)
+  await expect(page.locator('.what-changed')).toContainText(/7 مقرر/)
   await expect(page.locator('.what-changed')).toContainText(/5 قدرة/)
 })
 

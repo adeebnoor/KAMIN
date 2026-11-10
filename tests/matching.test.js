@@ -59,15 +59,15 @@ describe('Person360 graph-native matching', () => {
     insight=setDeclaredPreference(insight,'workStructure','structured')
     const state={
       courses:[
-        {code:'CPIT-260',name:'Database Systems',grade:'A',source:'pdf'},
-        {code:'STAT-201',name:'Applied Statistics',grade:'B+',source:'pdf'},
+        {code:'CPIT-240',name:'Database (I)',grade:'A',source:'pdf'},
+        {code:'STAT-110',name:'Statistics',grade:'B+',source:'pdf'},
       ],
       goal:'data',
       insight,
     }
     const skills=[
-      {id:'database',labels:{ar:'قواعد البيانات',en:'Databases'},confidenceLabel:'high',evidence:[{code:'CPIT-260'}]},
-      {id:'statistics',labels:{ar:'التحليل الكمي',en:'Quantitative analysis'},confidenceLabel:'medium',evidence:[{code:'STAT-201'}]},
+      {id:'database',labels:{ar:'قواعد البيانات',en:'Databases'},confidenceLabel:'high',evidence:[{code:'CPIT-240'}]},
+      {id:'statistics',labels:{ar:'التحليل الكمي',en:'Quantitative analysis'},confidenceLabel:'medium',evidence:[{code:'STAT-110'}]},
     ]
     const graph=projectStateToPerson360({state,skills,educationClassification:{primary:null}})
     const profile=buildMatchingProfile({graph})
@@ -79,7 +79,7 @@ describe('Person360 graph-native matching', () => {
     expect(data.ruleVersion).toBe('kamin-graph-fit-v1')
     expect(data.graphTrace.evidencePathCount).toBe(2)
     expect(data.semanticPaths.filter(path=>path.kind==='capability-match').map(path=>path.courseCode))
-      .toEqual(expect.arrayContaining(['CPIT-260','STAT-201']))
+      .toEqual(expect.arrayContaining(['CPIT-240','STAT-110']))
     expect(data.semanticPaths.some(path=>path.relationChain.some(edge=>edge.predicate==='kamin:requiresCapability'))).toBe(true)
     expect(data.knowledgeInsights.externalOccupations.map(x=>x.notation)).toEqual(expect.arrayContaining(['2511.3','15-2051.01']))
     expect(data.knowledgeInsights.developmentGaps.map(x=>x.capabilityKey)).toEqual(expect.arrayContaining(['sql','python','power-bi']))
@@ -89,7 +89,7 @@ describe('Person360 graph-native matching', () => {
 
   it('does not treat a competency entity as evidence unless a demonstrates claim reaches it', () => {
     const state={
-      courses:[{code:'CPIT-260',name:'Database Systems',grade:'A',source:'pdf'}],
+      courses:[{code:'CPIT-240',name:'Database (I)',grade:'A',source:'pdf'}],
       goal:'data',
       insight:emptyInsightState(),
     }

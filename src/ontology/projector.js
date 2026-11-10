@@ -2,10 +2,14 @@ import { addClaim, addEntity, createClaim, emptyPerson360 } from '../person360.j
 import { DIGITAL_METHOD, DIGITAL_NOTICE, DIGITAL_PURPOSE, digitalInterestClaims } from '../digitalInterests.js'
 import { rowProvenance, provenanceStrength } from '../utils/provenance.js'
 import { taskById } from '../tasks/catalog.js'
+import { courseIri } from './registry.js'
+import { FCIT_MAPPING_VERSION } from '../catalog/fcit.js'
 const taskSkillIds=id=>taskById(id)?.skillIds||[]
 
 const slug=value=>String(value||'').trim().toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g,'-').replace(/^-|-$/g,'')
-const courseId=code=>`urn:kamin:course:${slug(code)}`
+// Same IRI as the reference graph and the ICT knowledge graph (urn:kamin:course:CPIT-240),
+// so "course the student took → kamin:mapsToCapability" joins across graphs.
+const courseId=courseIri
 const evidenceId=(type,key)=>`urn:kamin:evidence:${type}:${slug(key)}`
 const skillId=id=>`urn:kamin:skill:${slug(id)}`
 const preferenceId=(scheme,option)=>`urn:kamin:preference:${slug(scheme)}:${slug(option)}`
@@ -70,7 +74,7 @@ export function projectStateToPerson360({state,skills=[],educationClassification
         generatedBy:'urn:kamin:activity:skill-inference',
         evidenceStrength:skill.confidenceLabel||'preliminary',
         consentPurpose:'urn:kamin:purpose:academic-profile',
-        metadata:{mappingVersion:'pilot-v1'},
+        metadata:{mappingVersion:FCIT_MAPPING_VERSION},
       }))
     }
   }

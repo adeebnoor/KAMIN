@@ -1,11 +1,12 @@
 import { opportunities, courseSkillMap, skills as skillCatalog } from '../data.js'
+import { canonicalCourseCode } from '../ontology/registry.js'
 
 const ARABIC_GRADES = new Map([
   ['أ+','A+'],['أ','A'],['ب+','B+'],['ب','B'],['ج+','C+'],['ج','C'],['د+','D+'],['د','D'],
   ['هـ','F'],['ه','F'],['ح','W'],['م','I'],
 ])
 const NON_EVIDENCE = new Set(['F','W','WF','I','IP','NP','DN'])
-const normalizeCode = (code) => String(code || '').trim().toUpperCase().replace(/\s+/g,'-').replace(/--+/g,'-').replace(/^([A-Z]{2,8})-?(\d{2,4})$/,'$1-$2')
+const normalizeCode = canonicalCourseCode
 export const normalizeGrade = (grade) => {
   const raw=String(grade || '').trim().replace(/\s+/g,'').toUpperCase()
   return ARABIC_GRADES.get(raw) || raw

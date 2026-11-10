@@ -54,7 +54,7 @@ export default function CompetitiveHero({lang, onSample, onProfile, reportHref})
                 <path className="k-link verify" d="M650 305 C610 270 575 230 530 228" markerEnd="url(#kArrowGold)"/>
               </svg>
               <GraphNode className="person" Icon={Users} eyebrow={tr(lang,'أنت','You')} title={tr(lang,'ملفك','Your profile')}/>
-              <GraphNode className="course" Icon={GraduationCap} eyebrow={tr(lang,'دليل','Evidence')} title="CPIT-260"/>
+              <GraphNode className="course" Icon={GraduationCap} eyebrow={tr(lang,'دليل','Evidence')} title="CPIT-240"/>
               <GraphNode className="interest" Icon={Compass} eyebrow={tr(lang,'سياق','Context')} title={tr(lang,'اهتمام: البيانات','Interest: data')}/>
               <GraphNode className="capability" Icon={Network} eyebrow={tr(lang,'قدرة','Capability')} title={tr(lang,'قواعد البيانات','Databases')}/>
               <GraphNode className="opportunity" Icon={Route} eyebrow={tr(lang,'مسار','Pathway')} title={tr(lang,'محلل بيانات','Data Analyst')}/>

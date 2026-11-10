@@ -2,7 +2,10 @@ import { courseSkillMap } from '../data.js'
 import { normalizeGrade } from './engine.js'
 import { provenanceSignals } from './provenance.js'
 
-export const canonicalCourseCode = code => String(code || '').trim().toUpperCase().replace(/\s+/g, '-').replace(/^([A-Z]{2,8})-?(\d{2,4})$/, '$1-$2')
+import { canonicalCourseCode } from '../ontology/registry.js'
+
+// Re-exported so existing imports keep working; the single definition lives in the ontology registry.
+export { canonicalCourseCode }
 export const validGrade = value => /^(A[+-]?|B[+-]?|C[+-]?|D[+-]?|F|W|WF|I|IP|NP|DN|P|PASS)$/.test(normalizeGrade(value)) || (/^\d+(\.\d+)?$/.test(normalizeGrade(value)) && Number(normalizeGrade(value)) >= 0 && Number(normalizeGrade(value)) <= 100)
 
 // Integrity checks identify inconsistencies; they cannot authenticate a transcript.

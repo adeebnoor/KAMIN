@@ -5,7 +5,7 @@ import { inferSkills } from '../src/utils/engine.js'
 import { projectStateToPerson360 } from '../src/ontology/projector.js'
 import { buildCapabilitySnapshot, validateSnapshot } from '../src/utils/capabilitySnapshot.js'
 
-const extracted = { code: 'CPIT-260', name: 'Database Systems', grade: 'B', source: 'pdf' }
+const extracted = { code: 'CPIT-240', name: 'Database (I)', grade: 'B', source: 'pdf' }
 
 describe('field-level provenance', () => {
   it('keeps the extracted value when a student edits a field and forgets it when restored', () => {
@@ -32,8 +32,8 @@ describe('field-level provenance', () => {
     const rows = [editCourseRow(extracted, 'grade', 'A'), { code: 'STAT-201', name: 'Statistics', grade: 'B+', source: 'pdf' }]
     const quality = reviewProfileQuality(rows)
     expect(quality.canApprove).toBe(true)
-    expect(quality.signals).toEqual([{ index: 0, code: 'CPIT-260', kind: 'grade-raised', from: 'B', to: 'A' }])
-    expect(provenanceSignals([editCourseRow(extracted, 'name', 'Databases')])).toEqual([{ index: 0, code: 'CPIT-260', kind: 'edited', fields: ['name'] }])
+    expect(quality.signals).toEqual([{ index: 0, code: 'CPIT-240', kind: 'grade-raised', from: 'B', to: 'A' }])
+    expect(provenanceSignals([editCourseRow(extracted, 'name', 'Databases')])).toEqual([{ index: 0, code: 'CPIT-240', kind: 'edited', fields: ['name'] }])
   })
 
   it('aggregates the weakest row into the capability level', () => {
@@ -41,17 +41,17 @@ describe('field-level provenance', () => {
     expect(skillProvenance(documentOnly[0]).level).toBe('document')
     const edited = inferSkills([editCourseRow(extracted, 'grade', 'A')])
     expect(skillProvenance(edited[0])).toMatchObject({ level: 'edited', gradeRaised: true })
-    const mixed = inferSkills([extracted, { code: 'CPIT-260', name: 'Databases', grade: 'A', source: 'manual', hours: 3 }])
+    const mixed = inferSkills([extracted, { code: 'CPIT-240', name: 'Databases', grade: 'A', source: 'manual', hours: 3 }])
     expect(skillProvenance(mixed[0]).level).toBe('mixed')
     expect(skillProvenance(inferSkills([{ ...extracted, source: 'demo' }])[0]).level).toBe('synthetic')
   })
 
   it('exports the provenance level with every studied claim in Person 360', () => {
-    const state = { courses: [editCourseRow(extracted, 'grade', 'A'), extracted.code === 'CPIT-260' ? { code: 'CPIT-251', name: 'Systems', grade: 'A', source: 'manual' } : null].filter(Boolean), approved: true }
+    const state = { courses: [editCourseRow(extracted, 'grade', 'A'), extracted.code === 'CPIT-240' ? { code: 'CPIT-251', name: 'Systems', grade: 'A', source: 'manual' } : null].filter(Boolean), approved: true }
     const graph = projectStateToPerson360({ state, skills: inferSkills(state.courses) })
     const strengths = graph.claims.filter(c => c.predicate === 'kamin:studied').map(c => c.evidenceStrength).sort()
     expect(strengths).toEqual(['declared', 'edited-declared'])
-    const evidence = graph.entities.find(e => e['@id'] === 'urn:kamin:evidence:course:cpit-260')
+    const evidence = graph.entities.find(e => e['@id'] === 'urn:kamin:evidence:course:cpit-240')
     expect(evidence).toMatchObject({ provenanceLevel: 'edited', editedFields: ['grade'], gradeRaisedByStudent: true })
     expect(provenanceStrength('document')).toBe('document-derived')
   })
