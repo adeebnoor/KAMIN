@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { suggestCapabilities, PROJECT_SUGGEST_VERSION } from '../../src/ai/projectSuggest.js'
+import { suggestCapabilities as suggestImproved, PROJECT_SUGGEST_IMPROVED_VERSION } from '../../src/ai/projectSuggestImproved.js'
 import { EMBEDDING_MODEL } from '../../src/semantic/config.js'
 import { skills } from '../../src/data.js'
 import { sha256 } from './lib.mjs'
@@ -82,9 +83,13 @@ export function embedding({ threshold }) {
   }
 }
 
-// Improved method: added in Task 08 and measured on the same frozen sets.
+// Improved method (Task 08): stronger normalisation + strong/weak synonym lexicon, quoting the
+// student's original sentence. Lexicon built on dev-set.json only.
 export const improved = {
   name: 'improved',
-  version: 'not-implemented',
-  async predict() { throw new Error('IMPROVED_METHOD_NOT_IMPLEMENTED: added in Task 08') },
+  version: PROJECT_SUGGEST_IMPROVED_VERSION,
+  async predict(text) {
+    const result = suggestImproved(text)
+    return { suggestions: result.suggestions.map(s => ({ skillId: s.skillId, support: s.snippet })) }
+  },
 }

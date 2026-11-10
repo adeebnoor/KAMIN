@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { FolderGit2, Trash2, ExternalLink, Sparkles } from 'lucide-react'
 import { skills as catalog } from '../data.js'
 import { PROJECT_KINDS, MAX_PROJECTS, createProjectEvidence } from '../utils/projectEvidence.js'
-import { suggestCapabilities } from '../ai/projectSuggest.js'
+import { suggestForProject } from '../ai/suggestSettings.js'
 
 const tr = (lang, ar, en) => lang === 'ar' ? ar : en
 const kinds = {
@@ -59,7 +59,7 @@ export default function ProjectEvidencePanel({ lang, projects = [], onSave, onRe
       <label htmlFor={`${id}-url`}>{tr(lang, 'رابط https — اختياري (مستودع، ملف عام، شهادة)', 'https link — optional (repository, public file, certificate)')}</label><input id={`${id}-url`} dir="ltr" inputMode="url" maxLength={300} value={draft.url} onChange={e => setDraft(d => ({ ...d, url: e.target.value }))} placeholder="https://"/>
       <label htmlFor={`${id}-description`}>{tr(lang, 'ما الذي أنجزته بنفسك؟ — بلا معلومات حساسة', 'What did you do yourself? — no sensitive information')}</label><textarea id={`${id}-description`} rows={3} maxLength={400} value={draft.description} onChange={e => setDraft(d => ({ ...d, description: e.target.value }))}/>
       <div className="suggest-block" data-testid="capability-suggestions">
-        <button type="button" className="text-button" disabled={draft.description.trim().length < 10} onClick={() => setSuggestion(suggestCapabilities(draft.description))}><Sparkles size={15}/>{tr(lang, 'اقترح القدرات من الوصف — محليًا', 'Suggest capabilities from the description — locally')}</button>
+        <button type="button" className="text-button" disabled={draft.description.trim().length < 10} onClick={() => suggestForProject(draft.description).then(setSuggestion)}><Sparkles size={15}/>{tr(lang, 'اقترح القدرات من الوصف — محليًا', 'Suggest capabilities from the description — locally')}</button>
         {suggestion && (suggestion.abstained
           ? <p className="suggest-abstain">{tr(lang, 'غير محسوم: لا جملة في الوصف تدعم اقتراحًا. اختر القدرات بنفسك أو أضف تفاصيل عمّا نفذته.', 'Unresolved: no sentence in the description supports a suggestion. Choose capabilities yourself or add detail about what you did.')}</p>
           : <ul className="suggest-list">{suggestion.suggestions.map(s => <li key={s.skillId}><label className="choice-chip"><input type="checkbox" checked={draft.skillIds.includes(s.skillId)} onChange={() => toggleSkill(s.skillId)}/><span>{skillList.find(k => k.id === s.skillId)?.labels[lang] || s.skillId}</span></label><q>{s.snippet}</q><small>{tr(lang, 'الكلمات الدالة: ', 'Cues: ')}{s.matches.join(tr(lang, '، ', ', '))} · {s.confidence === 'multiple-cues' ? tr(lang, 'أكثر من إشارة', 'multiple cues') : tr(lang, 'إشارة واحدة', 'single cue')}</small></li>)}</ul>)}
