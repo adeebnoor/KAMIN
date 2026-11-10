@@ -81,14 +81,13 @@
 .app-sidebar nav{gap:6px}.app-sidebar nav button{min-height:var(--control-h);border-radius:6px;font-size:.91rem}
 .app-sidebar nav button.active{background:#165565;box-shadow:inset 3px 0 0 #a3e2d6}
 .app-topbar{background:#fff;min-height:76px}
-.app-content-wrap{background:#f2f6f8}
 .app-content{padding-block:32px 65px}
 .app-title{padding-bottom:20px;border-bottom:1px solid #d6e2e5}
 .app-title h2{letter-spacing:-.025em;line-height:1.45}
 [dir=rtl] .app-title h2{letter-spacing:0}
 .app-title>small,.panel-head small{font-size:.82rem;display:block;line-height:1.8}
-.panel,.match-card,.skill-card{border-radius:10px;border-color:#d5e1e5}
-.today-strip{gap:14px}.today-strip>div{border-radius:8px;border-inline-start-color:#087f78;padding:18px}
+.panel,.match-card,.skill-card{border-radius:10px}
+.today-strip{gap:14px}.today-strip>div{border-radius:8px;padding:18px}
 .today-strip small{font-size:.82rem}.today-strip .text-button{padding:5px 9px;min-height:var(--control-h)}
 .task-loop{margin-block:24px}.task-loop .task-card{border-radius:8px}
 .button,.text-button,.icon-button{border-radius:7px}
