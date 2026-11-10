@@ -13,11 +13,13 @@ The full method, metric definitions and rules are in [`docs/EVALUATION_PROTOCOL.
 | `dev-set.json` | development set — the only set used for tuning |
 | `testset.json` + `testset.lock.json` | v1 test set (40 cases), frozen |
 | `testset-v2.json` | v2 test set — human-written, two reviewers; being collected |
+| `testset-ai-v2.json` + lock | interim AI-written set (Task 08), frozen before the improved method; preliminary only |
 | `config.json` | embedding threshold and the set it was tuned on |
 | `results/` | `<date>-<set>-<method>.json/.csv/.md`; `2026-10-25-original/` = the first measurement (outside the repo), kept for comparison |
 
 ```bash
 npm run eval:suggest                                   # lexicon on the frozen v1 set
+npm run eval:compare                                   # comparison report on the frozen sets
 node eval/project-suggest/eval.mjs run eval/project-suggest/testset.json --method all
 node eval/project-suggest/eval.mjs check eval/project-suggest/testset-v2.json
 node eval/project-suggest/eval.mjs tune eval/project-suggest/dev-set.json   # refused on a frozen set

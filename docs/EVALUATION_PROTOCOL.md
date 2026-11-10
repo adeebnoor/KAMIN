@@ -18,7 +18,7 @@ Methods compared on the **same frozen set**:
 |---|---|---|
 | `lexicon` | current engine, `src/ai/projectSuggest.js` (baseline) | `kamin-project-suggest-lexicon-v1` |
 | `embedding` | pinned local MiniLM (`src/semantic/config.js`): each sentence vs. each capability's label + short description (`skill-descriptions.json`), AR and EN; best sentence per capability, suggested at or above the threshold, at most 4 | `nazeh-embed-sentence-v1+<revision>` |
-| `improved` | the improved method from Task 08 | set in Task 08 |
+| `improved` | Task 08: stronger AR/EN normalisation + strong/weak synonym lexicon (`src/ai/lexicon/capabilities.json`), built on the development set only | `kamin-project-suggest-improved-v1` |
 
 Numbers are reported per language (Arabic, English) and overall. **Results that have not been
 measured with this harness are never presented.**
@@ -53,6 +53,7 @@ quality of an assistant, not a student.
 | `dev-set.json` | development and tuning | the **only** set any threshold or rule is tuned on |
 | `testset.json` (v1, 40 cases) | baseline comparison | frozen; AI-written and its errors have been seen, so it is treated as **contaminated** for judging improvements made after seeing it |
 | `testset-v2.json` | the independent test set | human-written, two reviewers, frozen **before Task 08 starts** |
+| `testset-ai-v2.json` | interim set used in Task 08 at the team's request | written and labelled by Claude (AI), single labeller, frozen in its own commit **before** the improved method existed; results on it are preliminary and likely optimistic |
 
 - `freeze` writes `<set>.lock.json` with the file's sha256. The harness **refuses `tune` on a
   frozen set** and **refuses `run` if a frozen set's sha256 changed**. A frozen set is never
@@ -118,6 +119,7 @@ on the frozen v2 set. Per-case files: `eval/project-suggest/results/<date>-tests
 npm ci
 npm run build                     # once: fills .model-cache with the pinned model (sha256-checked)
 npm run eval:suggest              # lexicon on the frozen v1 set
+npm run eval:compare              # baseline vs MiniLM vs improved → results/<date>-comparison.md
 node eval/project-suggest/eval.mjs run eval/project-suggest/testset.json --method all
 node eval/project-suggest/eval.mjs check eval/project-suggest/testset-v2.json
 ```

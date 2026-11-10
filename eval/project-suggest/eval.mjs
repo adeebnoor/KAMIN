@@ -117,6 +117,12 @@ async function compare() {
     if (!errors.length) lines.push('- none')
     lines.push('')
   }
+  lines.push('## How to read these numbers', '',
+    '- **testset-ai-v2.json was written and labelled by the same AI that built the improved method** (frozen in its own commit before the method existed, single labeller, no human review). Expect its numbers for the improved method to be optimistic — compare the synonym rows of the two sets.',
+    '- **testset.json (v1)** was AI-written on 25 Oct and its errors were seen before Task 08; it shows the baseline, not a fair test of later work.',
+    '- **The official comparison requires the human-written, two-reviewer `testset-v2.json`** (docs/EVALUATION_PROTOCOL.md). Until it is frozen and measured, these results are preliminary.',
+    '- The improved method is lexicon-only; the optional MiniLM rerank of weak-term sentences was not built. The app keeps the current lexicon engine by default (src/ai/suggestSettings.js) until the supervisor reviews this report.',
+    '')
   const out = path.join(RESULTS, `${today()}-comparison.md`)
   writeFileSync(out, lines.join('\n'))
   console.log(lines.filter(l => l.startsWith('| ') && /(Arabic|English|All) \|/.test(l)).join('\n'))
