@@ -155,6 +155,9 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 .meter.categorical i.high,.skill-row i.high{width:100%}
 .meter.categorical i.medium,.skill-row i.medium{width:66%}
 .meter.categorical i.low,.skill-row i.low{width:33%}
+.meter.categorical i.strong,.skill-row i.strong{width:100%}
+.meter.categorical i.moderate,.skill-row i.moderate{width:66%}
+.meter.categorical i.limited,.skill-row i.limited{width:33%}
 
 .sasced-candidate{display:grid;gap:6px;padding:12px 14px;border:1px solid #c8d8e7;border-radius:11px;background:#f3f8fc}
 .sasced-candidate>div{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -415,3 +418,11 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 .credential-result strong{color:var(--navy)}.credential-result ul{margin:0;padding-inline-start:18px;font-size:.84rem;line-height:1.7;color:var(--muted)}.credential-result small{color:var(--muted)}
 .credential-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.credential-list li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.86rem}.credential-list small{color:var(--muted)}
 .verified-badge{display:block;color:var(--success);font-style:normal;font-weight:900;margin-top:4px}
+/* Task 02: ordinal evidence level reasons on capability cards */
+.evidence-item .evidence-why{display:block;color:var(--muted);font-size:.78rem;line-height:1.5;margin:-3px 4px 9px;overflow-wrap:anywhere}
+.evidence-item p{margin-bottom:4px}
+.awaiting-evidence{margin:0 0 15px}
+.awaiting-evidence strong{display:block}
+.awaiting-evidence p{margin:2px 0 4px}
+.awaiting-evidence ul{margin:0;padding-inline-start:18px}
+.mapping-badge.pending{background:var(--warn-bg);color:var(--warn)}

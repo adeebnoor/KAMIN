@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { reviewProfileQuality, canonicalCourseCode, validGrade } from '../src/utils/profileQuality.js'
 import { inferSkills } from '../src/utils/engine.js'
-const row = {code:'CPIT-240',name:'Database (I)',grade:'B'}
+// Task 02: an extracted (document) row; a row with no source is hand-typed and creates no capability.
+const row = {code:'CPIT-240',name:'Database (I)',grade:'B',source:'pdf'}
 describe('truthful profile review',()=>{
   it('requires a usable record, not just consent',()=>{
     expect(reviewProfileQuality([]).canApprove).toBe(false)

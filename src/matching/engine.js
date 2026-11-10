@@ -85,7 +85,7 @@ function judgeGraphTarget(profile,target,lang='ar'){
         pathText:describeCapabilityPath(best,target,lang),
         relationChain:[
           best.courseId ? {from:best.evidenceId,predicate:'kamin:courseContext',to:best.courseId} : null,
-          {from:best.personId,predicate:'kamin:demonstrates',to:best.capabilityId,claimId:best.claimId},
+          {from:best.personId,predicate:best.relation||'kamin:demonstrates',to:best.capabilityId,claimId:best.claimId},
           {from:targetGraph['@id'],predicate:'kamin:requiresCapability',to:edge.object},
         ].filter(Boolean),
       })

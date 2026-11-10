@@ -9,7 +9,9 @@ const inter=(await stat('dist/fonts/inter-latin.woff2')).size
 if(inter>60*1024)throw new Error(`Inter subset exceeds 60 KiB: ${inter}`)
 // 220 → 224 KiB (Task 01): the official FCIT course map (40 catalog courses with bilingual
 // learning outcomes, ~3 KiB gzip) must load with the inference engine. Needs supervisor approval.
-const INITIAL_LIMIT_KIB=224
+// 224 → 228 KiB (Task 02): ordinal evidence-level rules with bilingual reasons shown on every
+// capability card (~3 KiB gzip). Needs supervisor approval.
+const INITIAL_LIMIT_KIB=228
 if(compressed>INITIAL_LIMIT_KIB*1024)throw new Error(`Initial assets exceed ${INITIAL_LIMIT_KIB} KiB gzip: ${compressed}`)
 if(font>180*1024)throw new Error(`Arabic subset font exceeds 180 KiB: ${font}`)
 if(initial.some(f=>/tesseract|pdf|sparql|oxigraph/i.test(f)))throw new Error('Heavy optional tools must remain lazy-loaded')

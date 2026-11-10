@@ -15,8 +15,8 @@
   },
   "cq04-capability-evidence.rq": {
     "minRows": 1,
-    "contains": { "cap": ["urn:kamin:skill:database"], "evidence": ["urn:kamin:evidence:course:cpit-240"], "sourceType": ["approved-course-mapping"], "mapping": ["{\"mappingVersion\":\"fcit-map-v1\"}"] },
-    "excludes": { "evidence": ["urn:kamin:evidence:course:cpit-260"], "sourceType": ["self-declared", "student-selected-text"] }
+    "contains": { "cap": ["urn:kamin:skill:database"], "evidence": ["urn:kamin:evidence:course:cpit-240"], "sourceType": ["approved-course-mapping"], "strength": ["limited"] },
+    "excludes": { "evidence": ["urn:kamin:evidence:course:cpit-260"], "sourceType": ["self-declared", "student-selected-text"], "strength": ["high", "medium", "low"] }
   },
   "cq05-no-capability-from-self-report.rq": { "ask": false },
   "cq06-missing-required-capabilities.rq": {

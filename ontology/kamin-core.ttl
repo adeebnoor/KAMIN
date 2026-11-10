@@ -31,6 +31,11 @@ kamin:instrument a owl:DatatypeProperty ; rdfs:domain kamin:Observation .
 kamin:instrumentVersion a owl:DatatypeProperty ; rdfs:domain kamin:Observation .
 kamin:consentPurpose a owl:ObjectProperty ; rdfs:domain prov:Entity .
 kamin:evidenceStrength a owl:DatatypeProperty ; rdfs:domain prov:Entity .
+# Ordinal evidence level of a claim (none < limited < moderate < strong): the weakest of grade,
+# assessment type, source and mapping status. A clue to an expected outcome, not proof of mastery.
+kamin:evidenceLevel a owl:DatatypeProperty ; rdfs:domain kamin:Claim ; rdfs:label "ordinal evidence level"@en .
+kamin:evidenceLevelsVersion a owl:DatatypeProperty ; rdfs:domain kamin:Claim ; rdfs:label "evidence level rule version"@en .
+kamin:evidenceBasis a owl:DatatypeProperty ; rdfs:domain kamin:Claim ; rdfs:label "academic (course) or practical (reviewed or verified) evidence"@en .
 kamin:fitTarget a owl:ObjectProperty ; rdfs:domain kamin:FitAssessment .
 kamin:mechanism a owl:ObjectProperty ; rdfs:domain kamin:FitAssessment ; rdfs:range kamin:FitMechanism .
 

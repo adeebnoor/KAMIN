@@ -41,7 +41,11 @@ describe('field-level provenance', () => {
     expect(skillProvenance(documentOnly[0]).level).toBe('document')
     const edited = inferSkills([editCourseRow(extracted, 'grade', 'A')])
     expect(skillProvenance(edited[0])).toMatchObject({ level: 'edited', gradeRaised: true })
-    const mixed = inferSkills([extracted, { code: 'CPIT-240', name: 'Databases', grade: 'A', source: 'manual', hours: 3 }])
+    // Task 02: a hand-typed (declared) row is no longer evidence, so it cannot join the capability.
+    const withManual = inferSkills([extracted, { code: 'CPIT-240', name: 'Databases', grade: 'A', source: 'manual', hours: 3 }])
+    expect(withManual[0].evidence).toHaveLength(1)
+    expect(skillProvenance(withManual[0]).level).toBe('document')
+    const mixed = inferSkills([extracted, editCourseRow(extracted, 'name', 'Databases')])
     expect(skillProvenance(mixed[0]).level).toBe('mixed')
     expect(skillProvenance(inferSkills([{ ...extracted, source: 'demo' }])[0]).level).toBe('synthetic')
   })

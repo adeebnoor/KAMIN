@@ -4,6 +4,7 @@ import { rowProvenance, provenanceStrength } from '../utils/provenance.js'
 import { taskById } from '../tasks/catalog.js'
 import { courseIri } from './registry.js'
 import { FCIT_MAPPING_VERSION } from '../catalog/fcit.js'
+import { EVIDENCE_LEVELS_VERSION } from '../evidence/levels.js'
 const taskSkillIds=id=>taskById(id)?.skillIds||[]
 
 const slug=value=>String(value||'').trim().toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g,'-').replace(/^-|-$/g,'')
@@ -63,19 +64,21 @@ export function projectStateToPerson360({state,skills=[],educationClassification
       label:skill.labels||skill.label||skill.id,
       alignmentStatus:skill.uri?'externally-aligned':'pilot-local-unmapped',
     })
-    const evidence=(skill.evidence||[]).map(item=>evidenceId('course',item.code))
-    for(const [index,source] of evidence.entries()){
-      graph=addClaim(graph,createClaim({
+    for(const [index,item] of (skill.evidence||[]).entries()){
+      // Ordinal evidence level of this row (Task 02); legacy callers may still pass confidenceLabel.
+      const level=item.evidenceLevel||skill.evidenceLevel||skill.confidenceLabel||'preliminary'
+      const claim=createClaim({
         id:`urn:kamin:claim:demonstrates:${slug(skill.id)}:${index+1}`,
         predicate:'kamin:demonstrates',
         object:sid,
-        source,
+        source:evidenceId('course',item.code),
         sourceType:'approved-course-mapping',
         generatedBy:'urn:kamin:activity:skill-inference',
-        evidenceStrength:skill.confidenceLabel||'preliminary',
+        evidenceStrength:level,
         consentPurpose:'urn:kamin:purpose:academic-profile',
-        metadata:{mappingVersion:FCIT_MAPPING_VERSION},
-      }))
+        metadata:{mappingVersion:FCIT_MAPPING_VERSION,...(item.reasons?{evidenceReasons:item.reasons.map(r=>r.code)}:{})},
+      })
+      graph=addClaim(graph,{...claim,evidenceLevel:level,evidenceLevelsVersion:EVIDENCE_LEVELS_VERSION,evidenceBasis:item.basis||'academic'})
     }
   }
 

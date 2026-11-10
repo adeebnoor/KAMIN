@@ -14,9 +14,10 @@ describe('Kamin deterministic engine', () => {
   })
 
   it('never treats failed, withdrawn, incomplete, or unknown grades as skill evidence', () => {
-    const rows=['F','W','WF','I','IP','NP','DN','هـ','ح','م'].map(grade=>({code:'CPIT-251',name:'Systems Analysis',grade}))
+    // Task 02: rows need a document source; a row without one is declared and creates nothing anyway.
+    const rows=['F','W','WF','I','IP','NP','DN','هـ','ح','م'].map(grade=>({code:'CPIT-251',name:'Systems Analysis',grade,source:'pdf'}))
     for(const row of rows) expect(inferSkills([row]), row.grade).toHaveLength(0)
-    expect(inferSkills([{code:'CPIT-251',name:'Systems Analysis',grade:'A'}]).length).toBeGreaterThan(0)
+    expect(inferSkills([{code:'CPIT-251',name:'Systems Analysis',grade:'A',source:'pdf'}]).length).toBeGreaterThan(0)
   })
 
   it('keeps PMP as not-yet with its formal gate and source', () => {

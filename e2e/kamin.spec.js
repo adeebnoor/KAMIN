@@ -705,8 +705,9 @@ test('skill cards surface governed evidence level beside evidence strength', asy
   await openMoreTools(page)
   await page.getByRole('button',{name:/مهاراتي/}).first().click()
   const card=page.locator('.skill-card').first()
-  await expect(card).toContainText('مستوى الإثبات')
-  await expect(card).toContainText('ربط محكوم')
+  // Task 02: the card names the ordinal evidence level and, in its reason, the mapping status.
+  await expect(card).toContainText('مستوى الدليل')
+  await expect(card).toContainText('ربط المقرر مقترح')
 })
 
 test('public sample makes three-course comparison capability discoverable', async ({ page }) => {
