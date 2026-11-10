@@ -72,8 +72,8 @@ test('deleting a course row removes it and lists it in what changed',async({page
  await approveDemo(page)
  await page.getByTestId('open-my-data').click()
  await page.getByRole('button',{name:'حذف STAT-110'}).click()
- await expect(page.getByRole('button',{name:'احفظ التعديلات'})).toBeVisible()
- await save(page)
+ // Task 06: deleting a saved row asks for confirmation and is applied at once (dataControl.deleteItem).
+ await page.getByTestId('delete-item-confirm').getByRole('button',{name:'احذف نهائيًا'}).click()
  await expect(page.getByTestId('what-changed')).toContainText('أُزيلت قدرة «التحليل الكمي» — السبب: حُذف المقرر من سجلك')
  await expect(page.locator('tr[data-course="STAT-110"]')).toHaveCount(0)
  expect(await skillNames(page)).not.toContain('التحليل الكمي')

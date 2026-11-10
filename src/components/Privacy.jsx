@@ -2,8 +2,8 @@ import { Suspense, lazy, useRef, useState } from 'react'
 import { Download, LockKeyhole, ShieldCheck, Trash2, UploadCloud } from 'lucide-react'
 import { copy } from '../i18n.js'
 import { profileSkills } from '../utils/engine.js'
-import { emptyInsightState } from '../insight.js'
-import { emptyDigitalInterests, normalizeDigitalInterests } from '../digitalInterests.js'
+import { withdrawConsent, regrantNotice, deleteEverythingPreview } from '../utils/dataControl.js'
+import { normalizeDigitalInterests } from '../digitalInterests.js'
 
 const CredentialImport = lazy(()=>import('./CredentialImport.jsx'))
 const CapabilitySnapshot = lazy(()=>import('./CapabilitySnapshot.jsx'))
@@ -25,27 +25,19 @@ export default function Privacy({ lang, state, setState, log, onExport, onImport
   const preferenceCount=Object.keys(state.insight?.declaredPreferences||{}).length
   const digital=normalizeDigitalInterests(state.insight?.digitalInterests)
 
+  // Task 06: withdrawal per purpose goes through withdrawConsent, which names what was deleted,
+  // which capabilities dropped, which judgments were recomputed and what stayed. Granting again
+  // says that deleted data does not come back.
   const toggle = (key) => {
-    if (key === 'analyze' && state.approved) {
-      const coursesRemoved=state.courses?.length||0
-      const prev=state
-      onChangeSummary?.({type:'withdraw-analyze',courses:coursesRemoved,skills:profileSkills(prev).length,ts:Date.now()})
-      // Task 04: name each removed capability (consent-withdrawn); recompute.js loads on demand.
-      void import('../evidence/recompute.js').then(({recomputeProfile,describeDiff})=>{
-        const result=recomputeProfile(prev,{...prev,approved:false,consents:{...prev.consents,analyze:false}})
-        const removedOnly={...result.diff,droppedEvidence:[]}
-        onChangeSummary?.({type:'withdraw-analyze',courses:coursesRemoved,skills:result.diff.removed.length,diff:result.diff,sentences:{ar:describeDiff(removedOnly,'ar'),en:describeDiff(removedOnly,'en')},ts:Date.now()})
-      })
-      setState(s => ({...s,courses:[],approved:false,needsReview:[],recommendationReviews:[],projects:[],tasks:[],credentials:[],consents:{...s.consents,analyze:false},audit:[{label:lang==='ar'?'سحب موافقة تحليل السجل ومحو أثره':'Transcript-analysis consent withdrawn and derived effects removed',ts:Date.now()},...s.audit]}))
-      return
-    }
-    if (key === 'insight' && state.consents.insight) {
-      const preferenceCountBefore=Object.keys(state.insight?.declaredPreferences||{}).length
-      onChangeSummary?.({type:'withdraw-insight',preferences:preferenceCountBefore,ts:Date.now()})
-      setState(s => ({...s,goal:null,insight:emptyInsightState(),recommendationReviews:[],consents:{...s.consents,insight:false},audit:[{label:lang==='ar'?'سحب موافقة ملف القدرات 360° ومحو بياناتها':'Capability Profile 360° consent withdrawn and its data removed',ts:Date.now()},...s.audit]}))
+    const on = !!state.consents[key]
+    if (on && (key !== 'analyze' || state.approved)) {
+      const result = withdrawConsent(state, key, { lang })
+      onChangeSummary?.({ type: `withdraw-${key}`, sentences: result.summary.sentences, ts: Date.now() })
+      setState(result.state)
       return
     }
     setState(s => ({...s,consents:{...s.consents,[key]:!s.consents[key]}}))
+    if (!on) onChangeSummary?.({ type: 'grant', sentences: { ar: [regrantNotice(key, 'ar')], en: [regrantNotice(key, 'en')] }, ts: Date.now() })
     log(lang==='ar'? `تغيير موافقة: ${t.consentItems[key]}` : `Consent changed: ${t.consentItems[key]}`)
   }
 
@@ -107,7 +99,7 @@ export default function Privacy({ lang, state, setState, log, onExport, onImport
         return <label key={key}><span><strong>{t.consentItems[key]}</strong><small>{note}</small></span><input type="checkbox" checked={!!state.consents[key]} onChange={()=>toggle(key)}/></label>})}</div>
     </div>
 
-    <div className="panel digital-privacy-control"><h3>{lang==='ar'?'مصدر النشاط الرقمي':'Digital activity source'}</h3><p>{lang==='ar'?'الغرض: اقتراح اهتمامات تراجعها. لا تُحفظ النصوص الأصلية أو الحسابات. استخدام الاهتمامات لشرح المسارات يحتاج إذنًا مستقلًا داخل شاشة ملفك.':'Purpose: suggest interests for your review. Original text and accounts are not saved. Using interests for pathway explanations needs separate permission in your profile.'}</p><p>{lang==='ar'?`التحليل: ${digital.analysisConsent?'مفعّل':'غير مفعّل'} · شرح المسارات: ${digital.contextConsent?'مفعّل':'غير مفعّل'}`:`Analysis: ${digital.analysisConsent?'enabled':'off'} · Pathway explanations: ${digital.contextConsent?'enabled':'off'}`}</p>{digital.analysisConsent&&<button className="button secondary" onClick={()=>setState(previous=>({...previous,insight:{...previous.insight,digitalInterests:emptyDigitalInterests()}}))}><Trash2 size={17}/>{lang==='ar'?'اسحب الموافقة واحذف الاهتمامات الرقمية':'Withdraw consent and delete digital interests'}</button>}<p>{lang==='ar'?'جمع الصحة والمخالفات والتفاصيل المالية وتحليل الشخصية من الحسابات غير مفعّل. الحذف من المتصفح لا يمحو نسخًا احتياطية سبق تنزيلها.':'Health, violations, financial details and personality inference from accounts are not enabled. Browser deletion cannot erase backups you previously downloaded.'}</p></div>
+    <div className="panel digital-privacy-control"><h3>{lang==='ar'?'مصدر النشاط الرقمي':'Digital activity source'}</h3><p>{lang==='ar'?'الغرض: اقتراح اهتمامات تراجعها. لا تُحفظ النصوص الأصلية أو الحسابات. استخدام الاهتمامات لشرح المسارات يحتاج إذنًا مستقلًا داخل شاشة ملفك.':'Purpose: suggest interests for your review. Original text and accounts are not saved. Using interests for pathway explanations needs separate permission in your profile.'}</p><p>{lang==='ar'?`التحليل: ${digital.analysisConsent?'مفعّل':'غير مفعّل'} · شرح المسارات: ${digital.contextConsent?'مفعّل':'غير مفعّل'}`:`Analysis: ${digital.analysisConsent?'enabled':'off'} · Pathway explanations: ${digital.contextConsent?'enabled':'off'}`}</p>{digital.analysisConsent&&<button className="button secondary" onClick={()=>{const result=withdrawConsent(state,'digital',{lang});onChangeSummary?.({type:'withdraw-digital',sentences:result.summary.sentences,ts:Date.now()});setState(result.state)}}><Trash2 size={17}/>{lang==='ar'?'اسحب الموافقة واحذف الاهتمامات الرقمية':'Withdraw consent and delete digital interests'}</button>}<p>{lang==='ar'?'جمع الصحة والمخالفات والتفاصيل المالية وتحليل الشخصية من الحسابات غير مفعّل. الحذف من المتصفح لا يمحو نسخًا احتياطية سبق تنزيلها.':'Health, violations, financial details and personality inference from accounts are not enabled. Browser deletion cannot erase backups you previously downloaded.'}</p></div>
 
     <div className="panel review-privacy-actions"><h3>{lang==='ar'?'مراجعات التوصيات تحت سيطرتك':'You control recommendation reviews'}</h3><p>{lang==='ar'?`لديك ${state.recommendationReviews.length} حدث مراجعة محلي. يتضمن الاسم أو الاسم المستعار والسبب والملاحظة والوقت إن اخترت قياسه. يتبع الحفظ اختيار الجلسة أو هذا الجهاز، وتشمله النسخة المشفرة. لا يُرسل ولا يدخل الرسم المعرفي أو رابط مشاركة القدرات.`:`You have ${state.recommendationReviews.length} local review events. They include a name or alias, reason, note and optional timing. They follow your session/device storage choice and are included in encrypted backups. They are not sent or added to the knowledge graph or capability-sharing links.`}</p><p>{lang==='ar'?'سحب موافقة تحليل السجل أو ملف الاهتمامات يحذف المراجعات أيضًا. النسخ التي سبق تنزيلها تبقى عند من يملكها.':'Withdrawing transcript-analysis or insight consent also deletes reviews. Previously downloaded copies remain with their holders.'}</p>{confirmClearReviews?<div><p>{lang==='ar'?'هل تحذف سجل المراجعات المحلي؟ لن تتغير مقرراتك أو قدراتك.':'Delete the local review history? Your courses and capabilities will stay as they are.'}</p><button className="button danger" onClick={()=>{onClearReviews();setConfirmClearReviews(false)}}>{lang==='ar'?'نعم، احذف المراجعات':'Yes, delete reviews'}</button><button className="button secondary" onClick={()=>setConfirmClearReviews(false)}>{t.cancel}</button></div>:<button className="button secondary" disabled={!state.recommendationReviews.length} onClick={()=>setConfirmClearReviews(true)}>{lang==='ar'?'احذف مراجعات التوصيات':'Delete recommendation reviews'}</button>}</div>
     <div className="panel portable-backup">
@@ -135,6 +127,20 @@ export default function Privacy({ lang, state, setState, log, onExport, onImport
     </div>
 
     <Suspense fallback={<p role="status">{lang==='ar'?'جارٍ تحميل خيارات المشاركة…':'Loading sharing options…'}</p>}><CapabilitySnapshot key={JSON.stringify([state.approved,state.courses,state.goal])} lang={lang} skills={profileSkills(state)} goal={state.consents.insight?state.goal:null}/></Suspense>
-    <div className="panel privacy-actions"><ShieldCheck size={30}/><h3>{lang==='ar'?'ملفك تحت سيطرتك':'Your profile stays under your control'}</h3><p>{t.privacyNote}</p>{confirmDelete ? <div className="delete-confirm"><p>{t.deleteConfirm}</p><div><button className="button danger" onClick={onDelete}><Trash2 size={17}/>{lang==='ar'?'نعم، احذف':'Yes, delete'}</button><button className="button secondary" onClick={()=>setConfirmDelete(false)}>{t.cancel}</button></div></div> : <button className="button danger" onClick={()=>setConfirmDelete(true)}><Trash2 size={17}/>{t.delete}</button>}</div>
+    <div className="panel privacy-actions"><ShieldCheck size={30}/><h3>{lang==='ar'?'ملفك تحت سيطرتك':'Your profile stays under your control'}</h3><p>{t.privacyNote}</p>{confirmDelete ? <DeleteEverythingConfirm lang={lang} state={state}><button className="button danger" onClick={onDelete}><Trash2 size={17}/>{lang==='ar'?'نعم، احذف كل شيء من هذا الجهاز':'Yes, delete everything from this device'}</button><button className="button secondary" onClick={()=>setConfirmDelete(false)}>{t.cancel}</button></DeleteEverythingConfirm> : <button className="button danger" onClick={()=>setConfirmDelete(true)}><Trash2 size={17}/>{t.delete}</button>}</div>
+  </div>
+}
+
+// Task 06: before deleting everything, list what will be removed from this device and what is
+// outside KAMIN's control (downloaded backups, share links already sent).
+function DeleteEverythingConfirm({ lang, state, children }) {
+  const preview = deleteEverythingPreview(state, lang)
+  const items = preview.items.filter(i => i.count > 0)
+  return <div className="delete-confirm" role="alertdialog" aria-labelledby="delete-all-title" data-testid="delete-everything-confirm">
+    <p id="delete-all-title"><strong>{lang==='ar'?'سيُحذف من هذا الجهاز:':'This will be deleted from this device:'}</strong></p>
+    <ul>{items.length ? items.map(i => <li key={i.label}>{i.count} {i.label}</li>) : <li>{lang==='ar'?'لا توجد بيانات محفوظة سوى إعدادات هذه الجلسة.':'Nothing saved except this session’s settings.'}</li>}</ul>
+    <p>{lang==='ar'?'من: ':'From: '}{preview.stores.join(lang==='ar'?'، ':', ')}.</p>
+    <p className="delete-outside">{preview.outside}</p>
+    <div>{children}</div>
   </div>
 }

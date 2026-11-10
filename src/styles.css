@@ -443,3 +443,6 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 .portable-backup,.portable-backup *{overflow-anchor:none}
 .portable-restore{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}.portable-restore h4{margin:0}
 .field-error{color:#a3271f;font-weight:700;margin:4px 0 0}
+/* Task 06: delete everything preview and the verified deletion confirmation */
+.delete-confirm ul{margin:6px 0;padding-inline-start:18px}.delete-outside{color:#7a2a1f;font-weight:700}
+.deleted-confirmation{margin:0 0 15px;padding:12px 14px;border-radius:12px;border:1px solid #9fd5c4;background:#effaf5;color:#1d4d3f}.deleted-confirmation.incomplete{border-color:#e4b1a8;background:#fff3f0;color:#7a2a1f}.deleted-confirmation p{margin:4px 0 0;line-height:1.6}

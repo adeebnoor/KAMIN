@@ -8,6 +8,7 @@ import { normalizeDigitalInterests, DIGITAL_TOPICS } from '../digitalInterests.j
 import CollegePicker from './CollegePicker.jsx'
 import WhatChanged from './WhatChanged.jsx'
 import './MyData.css'
+import { deleteItem } from '../utils/dataControl.js'
 
 // Task 05 · "My data: review and correct". One place that lists everything the student entered
 // after approval and lets them correct it. Course edits go through editCourseRow, so the value
@@ -37,7 +38,7 @@ export function describeEdits(before, rows, beforeCollege, college, lang) {
   return lines
 }
 
-export default function MyData({ lang, state, change, canUndo, onSave, onUndo, onRemoveProject, onRemoveCredential, onEditInsight, onFullReview }) {
+export default function MyData({ lang, state, change, canUndo, onSave, onUndo, onApplyDelete, onEditInsight, onFullReview }) {
   const t = copy[lang].app
   const [rows, setRows] = useState(() => (state.courses || []).map((row, key) => ({ ...row, key })))
   const [college, setCollege] = useState(state.college || null)
@@ -50,7 +51,24 @@ export default function MyData({ lang, state, change, canUndo, onSave, onUndo, o
   const digital = normalizeDigitalInterests(state.insight?.digitalInterests)
   const preferences = Object.keys(state.insight?.declaredPreferences || {}).length
   const update = (index, key, value) => { setConfirming(false); setRows(list => list.map((row, i) => i === index ? editCourseRow(row, key, value) : row)) }
-  const toggleDelete = index => { setConfirming(false); setRows(list => list.flatMap((row, i) => i !== index ? [row] : row.key == null ? [] : [{ ...row, deleted: !row.deleted }])) }
+  // Task 06: deleting a saved item asks for confirmation, then goes through dataControl.deleteItem
+  // (recompute, named summary). A row added here but not saved yet is simply dropped.
+  const [pendingDelete, setPendingDelete] = useState(null)
+  const askDelete = (kind, id, name, key = null) => { setConfirming(false); setPendingDelete({ kind, id, name, key }) }
+  const removeUnsaved = index => setRows(list => list.filter((_, i) => i !== index))
+  const confirmDelete = () => {
+    const item = pendingDelete
+    setPendingDelete(null)
+    let result
+    try { result = deleteItem(state, { kind: item.kind, id: item.id }, { lang }) } catch { return }
+    if (item.kind === 'course') setRows(list => list.filter(r => r.key !== item.key).map(r => r.key != null && r.key > item.key ? { ...r, key: r.key - 1 } : r))
+    onApplyDelete(result)
+  }
+  const deleteConfirm = item => pendingDelete && pendingDelete.kind === item.kind && pendingDelete.id === item.id && <div className="my-data-confirm" role="alertdialog" aria-labelledby="my-data-delete-title" data-testid="delete-item-confirm">
+    <strong id="my-data-delete-title">{tr(lang, `حذف ${pendingDelete.name}؟`, `Delete ${pendingDelete.name}?`)}</strong>
+    <p>{tr(lang, 'سيُحذف من هذا الجهاز ويُعاد حساب قدراتك وأحكام الملاءمة. لا يمكن التراجع عن الحذف.', 'It will be deleted from this device and your capabilities and fit judgments will be recomputed. Deletion cannot be undone.')}</p>
+    <div><button className="button danger" onClick={confirmDelete}><Trash2 size={16}/>{tr(lang, 'احذف نهائيًا', 'Delete permanently')}</button><button className="button secondary" onClick={() => setPendingDelete(null)}><X size={16}/>{copy[lang].app.cancel}</button></div>
+  </div>
   const addRow = () => {
     if (!form?.code?.trim() || !form?.name?.trim() || !form?.grade?.trim()) return
     setRows(list => [...list, { code: canonicalCourseCode(form.code), name: form.name.trim(), grade: form.grade.trim(), source: 'manual' }])
@@ -79,10 +97,11 @@ export default function MyData({ lang, state, change, canUndo, onSave, onUndo, o
             <td><input value={localized(row.name, lang)} disabled={row.deleted} aria-label={tr(lang, `اسم المقرر ${code}`, `Course name ${code}`)} onChange={e => update(i, 'name', e.target.value)}/></td>
             <td><input value={row.grade} disabled={row.deleted} aria-label={tr(lang, `درجة ${code}`, `Grade ${code}`)} onChange={e => update(i, 'grade', e.target.value)}/></td>
             <td><span className={`provenance-badge ${provenance.level}`}>{provenanceLabel(provenance.level, lang)}</span></td>
-            <td><button className="icon-button" onClick={() => toggleDelete(i)} aria-label={row.deleted ? tr(lang, `تراجع عن حذف ${code}`, `Keep ${code}`) : tr(lang, `حذف ${code}`, `Delete ${code}`)}>{row.deleted ? <RotateCcw size={16}/> : <Trash2 size={16}/>}</button></td>
+            <td><button className="icon-button" onClick={() => row.key == null ? removeUnsaved(i) : askDelete('course', canonicalCourseCode(state.courses[row.key]?.code), canonicalCourseCode(state.courses[row.key]?.code), row.key)} aria-label={tr(lang, `حذف ${code}`, `Delete ${code}`)}><Trash2 size={16}/></button></td>
           </tr>
         })}
       </tbody></table></div>
+      {pendingDelete?.kind === 'course' && deleteConfirm(pendingDelete)}
       <CollegePicker lang={lang} college={college} onChange={value => { setConfirming(false); setCollege(value) }} testId="college-picker-my-data"/>
       {blocked && <p className="field-error" role="alert">{tr(lang, 'أكمل كل صف بدرجة صحيحة ولا تكرر رمز مقرر قبل الحفظ.', 'Complete every row with a valid grade and avoid repeated course codes before saving.')}</p>}
       {pending[lang].length > 0 && !confirming && <div className="my-data-actions"><span>{tr(lang, `${pending[lang].length} تعديل لم يُحفظ بعد`, `${pending[lang].length} unsaved change(s)`)}</span><button className="button primary" disabled={blocked} onClick={() => setConfirming(true)}><Pencil size={16}/>{tr(lang, 'احفظ التعديلات', 'Save changes')}</button></div>}
@@ -98,13 +117,14 @@ export default function MyData({ lang, state, change, canUndo, onSave, onUndo, o
       <dl className="my-data-list">
         <div><dt>{tr(lang, 'الكلية', 'College')}</dt><dd>{collegeLabel(state.college, lang) || tr(lang, 'لم تُختر بعد', 'Not chosen yet')}</dd></div>
         <div><dt>{tr(lang, 'الهدف', 'Goal')}</dt><dd>{state.goal ? (t.goals?.[state.goal] || tr(lang, 'هدف مختار', 'Chosen goal')) : tr(lang, 'لم تختر هدفًا', 'No goal chosen')}</dd></div>
-        <div><dt>{tr(lang, 'الاهتمامات والتفضيلات', 'Interests and preferences')}</dt><dd>{digital.confirmed.length ? digital.confirmed.map(item => DIGITAL_TOPICS.find(topic => topic.id === item.topicId)?.label[lang]).filter(Boolean).join(tr(lang, '، ', ', ')) : tr(lang, 'لا اهتمامات مؤكدة', 'No confirmed interests')} · {tr(lang, `${preferences} تفضيلات مصرح بها`, `${preferences} declared preference(s)`)}</dd></div>
+        <div><dt>{tr(lang, 'الاهتمامات والتفضيلات', 'Interests and preferences')}</dt><dd>{digital.confirmed.length ? tr(lang, `${digital.confirmed.length} اهتمام مؤكد`, `${digital.confirmed.length} confirmed interest(s)`) : tr(lang, 'لا اهتمامات مؤكدة', 'No confirmed interests')} · {tr(lang, `${preferences} تفضيلات مصرح بها`, `${preferences} declared preference(s)`)}</dd></div>
       </dl>
+      {digital.confirmed.length > 0 && <ul className="my-data-items">{digital.confirmed.map(item => { const name = DIGITAL_TOPICS.find(topic => topic.id === item.topicId)?.label[lang] || item.topicId; return <li key={item.topicId}><span>{name}</span><button className="text-button" onClick={() => askDelete('interest', item.topicId, name)} aria-label={tr(lang, `حذف الاهتمام ${name}`, `Delete interest ${name}`)}><Trash2 size={15}/>{tr(lang, 'حذف', 'Delete')}</button>{deleteConfirm({ kind: 'interest', id: item.topicId })}</li> })}</ul>}
       <button className="text-button" onClick={onEditInsight}>{tr(lang, 'عدّل اهتماماتك وهدفك', 'Edit your interests and goal')}</button>
       <h4><FolderGit2 size={16}/> {tr(lang, 'أدلة تطبيقية مصرّح بها', 'Self-declared projects')}</h4>
-      {(state.projects || []).length ? <ul className="my-data-items">{state.projects.map(p => <li key={p.id}><span>{p.title}</span><button className="text-button" onClick={() => onRemoveProject(p.id)}><Trash2 size={15}/>{tr(lang, 'حذف', 'Delete')}</button></li>)}</ul> : <p className="my-data-empty">{tr(lang, 'لا يوجد.', 'None.')}</p>}
+      {(state.projects || []).length ? <ul className="my-data-items">{state.projects.map(p => <li key={p.id}><span>{p.title}</span><button className="text-button" onClick={() => askDelete('project', p.id, p.title)} aria-label={tr(lang, `حذف ${p.title}`, `Delete ${p.title}`)}><Trash2 size={15}/>{tr(lang, 'حذف', 'Delete')}</button>{deleteConfirm({ kind: 'project', id: p.id })}</li>)}</ul> : <p className="my-data-empty">{tr(lang, 'لا يوجد.', 'None.')}</p>}
       <h4><ShieldCheck size={16}/> {tr(lang, 'اعتمادات مستوردة', 'Imported credentials')}</h4>
-      {(state.credentials || []).length ? <ul className="my-data-items">{state.credentials.map(c => <li key={c.id}><span>{c.achievements?.[0]?.name || tr(lang, 'اعتماد', 'Credential')} · {c.issuerName || tr(lang, 'جهة غير معروفة', 'Unknown issuer')} · {c.outcome === 'verified' ? tr(lang, 'موثّق', 'verified') : tr(lang, 'غير موثّق', 'not verified')}</span><button className="text-button" onClick={() => onRemoveCredential(c.id)}><Trash2 size={15}/>{tr(lang, 'حذف', 'Delete')}</button></li>)}</ul> : <p className="my-data-empty">{tr(lang, 'لا يوجد.', 'None.')}</p>}
+      {(state.credentials || []).length ? <ul className="my-data-items">{state.credentials.map(c => <li key={c.id}><span>{c.achievements?.[0]?.name || tr(lang, 'اعتماد', 'Credential')} · {c.issuerName || tr(lang, 'جهة غير معروفة', 'Unknown issuer')} · {c.outcome === 'verified' ? tr(lang, 'موثّق', 'verified') : tr(lang, 'غير موثّق', 'not verified')}</span><button className="text-button" onClick={() => askDelete('credential', c.id, c.achievements?.[0]?.name || tr(lang, 'الاعتماد', 'the credential'))}><Trash2 size={15}/>{tr(lang, 'حذف', 'Delete')}</button>{deleteConfirm({ kind: 'credential', id: c.id })}</li>)}</ul> : <p className="my-data-empty">{tr(lang, 'لا يوجد.', 'None.')}</p>}
       <p className="my-data-hint"><FileCheck2 size={15}/> {tr(lang, 'لحذف كل بياناتك أو سحب الموافقات انتقل إلى «الخصوصية».', 'To delete all your data or withdraw consent, go to Privacy.')}</p>
     </section>
   </div>

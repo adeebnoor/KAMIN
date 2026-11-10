@@ -10,6 +10,11 @@ export default function WhatChanged({change,lang}){
     approve:{ar:'ما الذي تغيّر بعد الاعتماد؟',en:'What changed after approval?'},
     'withdraw-analyze':{ar:'ما الذي تغيّر بعد سحب موافقة السجل؟',en:'What changed after transcript-consent withdrawal?'},
     'withdraw-insight':{ar:'ما الذي تغيّر بعد سحب موافقة البصمة؟',en:'What changed after profile-consent withdrawal?'},
+    'withdraw-digital':{ar:'ما الذي تغيّر بعد سحب موافقة النشاط الرقمي؟',en:'What changed after digital-analysis consent withdrawal?'},
+    'withdraw-advisor':{ar:'ما الذي تغيّر بعد سحب الموافقة؟',en:'What changed after withdrawing consent?'},
+    'withdraw-research':{ar:'ما الذي تغيّر بعد سحب الموافقة؟',en:'What changed after withdrawing consent?'},
+    'delete-item':{ar:'ما الذي حُذف؟',en:'What was deleted?'},
+    grant:{ar:'مُنحت الموافقة',en:'Consent granted'},
   }[change.type]||{ar:'ما الذي تغيّر؟',en:'What changed?'}
   const items=[]
   if(change.type==='upload'){
@@ -20,18 +25,8 @@ export default function WhatChanged({change,lang}){
     items.push(lang==='ar'? `أصبح ${change.courses} مقررًا جزءًا من سجل الأدلة المعتمد.` : `${change.courses} course(s) are now part of the approved evidence record.`)
     items.push(lang==='ar'? `أُنشئت ${change.skills} قدرة مدعومة بالدليل من الروابط المحكومة فقط.` : `${change.skills} evidence-backed capability/capabilities were created from governed mappings only.`)
   }
-  if(change.type==='withdraw-analyze'){
-    items.push(lang==='ar'? `أزيل ${change.courses} مقررًا و${change.skills} قدرة مشتقة من السجل من الحساب الحالي.` : `${change.courses} course(s) and ${change.skills} derived capability/capabilities were removed from the current calculation.`)
-    items.push(lang==='ar'?'أحكام الملاءمة التي تعتمد على هذه الأدلة أُعيد حسابها فورًا.':'Judgments that depended on that evidence were immediately recomputed.')
-    // Supervisor UX fix (Oct 25): say plainly what was removed with the record and what stayed.
-    items.push(lang==='ar'?'حُذف معها: مراجعات التوصيات والمهام التطبيقية والأدلة التطبيقية المصرّح بها والاعتمادات المستوردة المرتبطة بالسجل.':'Removed with it: recommendation reviews, applied tasks, self-declared projects and imported credentials tied to the record.')
-    items.push(lang==='ar'?'بقي كما هو: اهتماماتك وتفضيلاتك وهدفك واختيار الحفظ على هذا الجهاز. يمكنك رفع سجلك من جديد في أي وقت.':'Kept as they were: your interests, preferences, goal and device-saving choice. You can upload your record again at any time.')
-  }
-  // Sentences are written by the lazily loaded recompute module (Task 04), in both languages.
-  if(['recompute','withdraw-analyze'].includes(change.type)) items.push(...(change.sentences?.[lang]||[]))
-  if(change.type==='withdraw-insight'){
-    items.push(lang==='ar'? `أزيلت ${change.preferences} تفضيلات مصرح بها وأُلغي الهدف المختار من ملفك.` : `${change.preferences} declared preference(s) and the selected goal were removed from your profile.`)
-    items.push(lang==='ar'?'الأدلة الأكاديمية بقيت كما هي؛ الذي تغير هو سياق التخصيص فقط.':'Academic evidence remains unchanged; only personalization context changed.')
-  }
+  // Recompute (Task 04) and data-control (Task 06) operations carry their own bilingual sentences:
+  // what was deleted, which capabilities dropped, which judgments were recomputed, what stayed.
+  if(change.sentences) items.push(...(change.sentences[lang]||[]))
   return <div className="what-changed" data-testid="what-changed" role="region" aria-label={title[lang]} aria-live="polite"><div><Sparkles size={18}/><strong>{title[lang]}</strong></div>{items.map((item,i)=><p key={i}><Check size={15}/>{item}</p>)}</div>
 }
