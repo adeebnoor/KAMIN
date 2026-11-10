@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import { openView } from './nav.js'
+import { openView, openOtherOptions } from './nav.js'
 
 // Task 02: capabilities show an ordinal evidence level with reasons, never a percentage, and a
 // hand-typed course waits for a document instead of creating a capability.
@@ -41,7 +41,9 @@ test('capability cards show level and why, academic and practical separately, an
 test('a hand-typed mapped course creates no capability and waits for a document',async({page})=>{
  await page.goto('/ar/')
  await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
- await page.getByRole('button',{name:/أو أدخل يدويًا/}).click()
+ // Task 10: manual entry is under "Other options".
+ await openOtherOptions(page)
+ await page.getByRole('button',{name:'أدخل المقررات يدويًا'}).click()
  await page.getByRole('button',{name:/إضافة مقرر يدويًا/}).click()
  await page.getByLabel('رمز المقرر').fill('CPIT-240')
  await page.getByLabel('اسم المقرر').fill('Databases')

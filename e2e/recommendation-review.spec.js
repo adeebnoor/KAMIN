@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openView } from './nav.js'
+import { openView, openOtherOptions } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile, mkdir } from 'node:fs/promises'
 
@@ -121,7 +121,8 @@ for (const lang of ['ar', 'en']) {
     await page.evaluate(() => sessionStorage.clear())
     await page.reload()
     await page.getByRole('button', { name: text(lang, /افتح مساحة العمل/, /Open workspace/) }).first().click()
-    await click(page, text(lang, 'استعد ملفك', 'Restore your profile'))
+    await openOtherOptions(page)
+    await click(page, text(lang, 'استعد ملفك المحفوظ', 'Restore your saved profile'))
     // Task 05: restore uses its own passphrase field.
     await page.getByLabel(text(lang, 'عبارة مرور النسخة المستعادة', 'Passphrase of the backup to restore'), { exact: true }).fill(pass)
     await page.locator('input[type="file"][accept*=".kamin"]').setInputFiles(backup)

@@ -453,3 +453,11 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 @media(max-width:900px){.section-tabs{padding:14px 18px 0}}
 .needs-record{display:flex;gap:14px;align-items:flex-start}.needs-record h3{margin:0 0 6px}.needs-record p{margin:0 0 12px;color:var(--muted);line-height:1.6}
 .section-footer-link{padding:0 32px 24px}
+/* Task 10: one primary action, one secondary, everything else under "Other options" */
+.start-actions{display:grid;gap:12px;max-width:var(--width-text);margin-top:4px}
+.start-actions .inline-trust{margin:0;padding:10px 14px;font-size:.88rem;align-items:center}.start-actions .inline-trust a{font-weight:800;color:#1d5c4c;white-space:nowrap}
+.start-demo{justify-self:start;min-height:44px}
+.start-more{max-width:var(--width-text);margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}.start-more summary{cursor:pointer;font-weight:800;color:var(--navy);min-height:28px}
+.start-more-list{display:grid;gap:6px;margin-top:10px}.start-more-list .text-button{justify-content:flex-start;min-height:40px}
+.start-benefits{max-width:var(--width-text);margin:16px 0 0;padding-inline-start:20px;color:var(--muted);line-height:1.7;font-size:.9rem}
+@media(max-width:600px){.start-title p{font-size:.92rem}.onboarding-upload h3{font-size:1.25rem}.onboarding-upload{padding:16px}}

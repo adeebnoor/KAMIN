@@ -35,3 +35,9 @@ export async function openView(page, oldName) {
   await openSection(page, place[0])
   if (place[1]) await openTab(page, place[1])
 }
+
+// Task 10: manual entry, interests, restore, camera and the sample report sit under "Other options".
+export async function openOtherOptions(page) {
+  const more = page.getByTestId('start-more')
+  if (!(await more.evaluate(el => el.open))) await more.locator('summary').click()
+}

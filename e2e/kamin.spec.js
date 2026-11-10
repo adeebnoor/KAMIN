@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openView } from './nav.js'
+import { openView, openOtherOptions } from './nav.js'
 
 import AxeBuilder from '@axe-core/playwright'
 
@@ -342,6 +342,7 @@ test('encrypted local backup survives session loss and restores source-of-truth 
   await page.evaluate(()=>sessionStorage.clear())
   await page.reload()
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
+  await openOtherOptions(page)
   await page.getByRole('button', { name: /استعد ملفك/ }).click()
   // Task 05: restore uses its own passphrase field.
   await page.getByLabel('عبارة مرور النسخة المستعادة', { exact:true }).fill(pass)
@@ -386,9 +387,11 @@ test('transcript entry preserves local OCR, inline trust, camera capture and an 
 
   await expect(page.locator('.onboarding-upload')).toHaveCount(1)
   await expect(page.locator('.onboarding-upload')).toContainText(/ارفع كشف الدرجات/)
-  await expect(page.locator('.inline-trust')).toContainText(/لا يغادر جهازك/)
-  await expect(page.getByRole('link', { name:/شاهد التقرير التوضيحي أولًا/ })).toHaveAttribute('href', /sample-report/)
-  await expect(page.getByRole('button', { name:/أو أدخل يدويًا/ })).toBeVisible()
+  // Task 10: one trust line under the primary action; the other paths are under "Other options".
+  await expect(page.locator('.inline-trust')).toContainText(/يُقرأ ملفك على جهازك فقط/)
+  await openOtherOptions(page)
+  await expect(page.getByRole('link', { name:/شاهد التقرير التوضيحي/ })).toHaveAttribute('href', /sample-report/)
+  await expect(page.getByRole('button', { name:'أدخل المقررات يدويًا' })).toBeVisible()
 
   const camera=page.locator('#kamin-transcript-camera')
   await expect(camera).toHaveAttribute('accept','image/*')
@@ -556,7 +559,8 @@ test('closing the app fully tears down the overlay and the primary CTA immediate
 test('zero-evidence approved profile does not receive a next-decision judgment', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
-  await page.getByRole('button',{name:/أو أدخل يدويًا/}).click()
+  await openOtherOptions(page)
+  await page.getByRole('button',{name:'أدخل المقررات يدويًا'}).click()
   await page.getByRole('button',{name:/إضافة مقرر يدويًا/}).click()
   await page.getByLabel('رمز المقرر').fill('GEN-999')
   await page.getByLabel('اسم المقرر').fill('Unmapped Seminar')
