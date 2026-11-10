@@ -20,7 +20,7 @@ const [command, file, ...rest] = process.argv.slice(2)
 const flag = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] ?? true : fallback }
 const today = () => flag('date', new Date().toISOString().slice(0, 10))
 const config = () => existsSync(CONFIG) ? JSON.parse(readFileSync(CONFIG, 'utf8')) : {}
-const commit = () => { try { const head = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); const dirty = execSync('git status --porcelain -- src eval', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); return dirty ? `${head}-dirty` : head } catch { return 'unknown' } }
+const commit = () => { try { const head = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); const dirty = execSync('git status --porcelain -- src eval ":(exclude)eval/project-suggest/results"', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); return dirty ? `${head}-dirty` : head } catch { return 'unknown' } }
 const fail = message => { console.error(message); process.exit(1) }
 
 async function predictAll(method, cases) {
