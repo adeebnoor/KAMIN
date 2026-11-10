@@ -1,7 +1,7 @@
 # Evaluation — embedding on testset.json
 
 - Harness: `kamin-eval-project-suggest-v1` · method version: `nazeh-embed-sentence-v1+2c4055b`
-- Commit: `924bec4-dirty`
+- Commit: `7313e45`
 - Set: `testset.json` · sha256 `f63fc3b1dc54c03479d92fa155ff95d08384229e61a5841c59e8d2947f99186e` · frozen 2026-10-25T18:05:04.280Z
 - Threshold: 0.52 (tuned on `dev-set.json`, sha256 `22123e75330e5196cc70be8e543e2b66d9899102442fc2f02b73ae4f3fda94c7`)
 - Date: 2026-11-10

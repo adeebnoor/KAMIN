@@ -1,7 +1,7 @@
 # Evaluation — lexicon on testset.json
 
 - Harness: `kamin-eval-project-suggest-v1` · method version: `kamin-project-suggest-lexicon-v1`
-- Commit: `924bec4`
+- Commit: `7313e45`
 - Set: `testset.json` · sha256 `f63fc3b1dc54c03479d92fa155ff95d08384229e61a5841c59e8d2947f99186e` · frozen 2026-10-25T18:05:04.280Z
 - Threshold: n/a (rule-based)
 - Date: 2026-11-10

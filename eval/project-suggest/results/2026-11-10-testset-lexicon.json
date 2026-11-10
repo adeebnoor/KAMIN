@@ -3,7 +3,7 @@
     "harness": "kamin-eval-project-suggest-v1",
     "method": "lexicon",
     "methodVersion": "kamin-project-suggest-lexicon-v1",
-    "commit": "924bec4",
+    "commit": "7313e45",
     "set": "testset.json",
     "setSha256": "f63fc3b1dc54c03479d92fa155ff95d08384229e61a5841c59e8d2947f99186e",
     "frozen": true,
