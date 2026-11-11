@@ -36,7 +36,6 @@ export const PRIMITIVES = {
 export const ALLOWLIST = [
   { file: 'src/semantic/recall.worker.js', primitive: 'fetch', count: 2, feature: 'embeddings', why: 'model files from /models/ on this site' },
   { file: 'public/sw.js', primitive: 'fetch', count: 3, feature: 'offline-cache', why: 'offline copy of this site’s own files; other origins are ignored' },
-  { file: 'src/utils/pilotAnalytics.js', primitive: 'fetch', count: 1, feature: 'pilot-feedback', why: 'same-origin endpoint only; off by default and no endpoint exists' },
 ]
 
 // Outside AI and API hosts that must never appear in shipped code.
@@ -112,8 +111,10 @@ describe('network guard: no outside calls from the app', () => {
     expect(worker).toContain('env.allowRemoteModels=false')
     expect(worker).toContain('env.remoteHost=location.origin')
     expect(worker).toMatch(/fetch\(model\.root\+/)
-    // Pilot: refuses any endpoint on another origin.
-    expect(readFileSync(path.join(ROOT, 'src/utils/pilotAnalytics.js'), 'utf8')).toContain("throw new Error('PILOT_ENDPOINT_MUST_BE_SAME_ORIGIN')")
+    // Pilot (Task 18): no endpoint at all any more; the study file is downloaded and handed over.
+    const pilot = readFileSync(path.join(ROOT, 'src/utils/pilotAnalytics.js'), 'utf8')
+    expect(pilot).not.toMatch(/ENDPOINT|\bfetch\s*\(|sendBeacon|XMLHttpRequest/)
+    expect(RUNTIME_MANIFEST.find(item => item.id === 'pilot-feedback')).toMatchObject({ runsIn: 'browser', storedIn: 'study', network: null })
     // Offline cache: returns before any request to another origin.
     expect(readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8')).toContain('if (url.origin !== location.origin) return')
     // OCR and PDF readers load their files from this site, not a CDN.

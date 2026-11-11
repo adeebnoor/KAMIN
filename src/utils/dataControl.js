@@ -206,7 +206,7 @@ export const regrantNotice = (purpose, lang = 'ar') => lang === 'ar'
   : `Consent granted for ${PURPOSE[purpose]?.en || ''}. ${REGRANT.en}`
 
 // What "delete everything" will remove from this device, listed before the student confirms.
-export function deleteEverythingPreview(state, lang = 'ar') {
+export function deleteEverythingPreview(state, lang = 'ar', { studyKept = false } = {}) {
   const s = state || {}
   const digital = normalizeDigitalInterests(s.insight?.digitalInterests)
   const rows = [
@@ -224,14 +224,18 @@ export function deleteEverythingPreview(state, lang = 'ar') {
   return {
     items: rows.map(([name, count]) => ({ label: name[lang], count })),
     stores: lang === 'ar' ? ['تخزين الجلسة في هذا المتصفح', 'النسخة المحفوظة على هذا الجهاز (IndexedDB)', 'بيانات التجربة المحلية (التخزين المحلي)'] : ['this browser session’s storage', 'the copy saved on this device (IndexedDB)', 'local pilot data (localStorage)'],
+    // Task 18: a trial participant's anonymous study file stays until they finish or withdraw.
+    kept: studyKept ? (lang === 'ar' ? 'يبقى ملف الدراسة المجهول حتى تُنهي الجلسة أو تنسحب من الدراسة.' : 'Your anonymous study file stays until you finish the session or withdraw from the study.') : null,
     outside: lang === 'ar' ? 'خارج سيطرة كامن: النسخ المشفّرة التي نزّلتها سابقًا، وروابط المشاركة التي أرسلتها؛ احذفها بنفسك إن أردت.' : 'Outside KAMIN’s control: encrypted backups you downloaded earlier and share links you already sent; delete those yourself if you want.',
   }
 }
 
-const PROFILE_KEYS = { session: ['kamin-session-v3', 'kamin-pilot-session-v2'], local: ['kamin-pilot-v1', 'kamin-pilot-events-v1', 'kamin-pilot-feedback-v1', 'kamin-pilot-anon-v1'] }
+const PROFILE_KEYS = { session: ['kamin-session-v3', 'kamin-pilot-session-v2'], local: ['kamin-pilot-v1', 'kamin-pilot-events-v1', 'kamin-pilot-feedback-v1', 'kamin-pilot-anon-v1', 'kamin-pilot-study-v1'] }
 // After "delete everything": check in code that nothing personal remains on this device. Only the
 // interface-language choice ('kamin-lang') is not personal data and is kept.
-export async function verifyDeviceCleared() {
+// Task 18: `keep` names keys that were kept on purpose (a trial participant's anonymous study queue,
+// which is deleted when they finish the session or withdraw). They are reported as kept, not as leftovers.
+export async function verifyDeviceCleared({ keep = [] } = {}) {
   const leftovers = []
   try { for (const key of PROFILE_KEYS.session) if (sessionStorage.getItem(key) !== null) leftovers.push(`session:${key}`) } catch { leftovers.push('session:unreadable') }
   try {
@@ -239,7 +243,9 @@ export async function verifyDeviceCleared() {
     for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (key?.startsWith('kamin-') && key !== 'kamin-lang' && !PROFILE_KEYS.local.includes(key)) leftovers.push(`local:${key}`) }
   } catch { leftovers.push('local:unreadable') }
   try { if (await profileDbHasData()) leftovers.push('indexeddb:profile') } catch { leftovers.push('indexeddb:unreadable') }
-  return { clean: leftovers.length === 0, leftovers, checkedAt: new Date().toISOString() }
+  const kept = keep.filter(key => leftovers.includes(`local:${key}`))
+  const rest = leftovers.filter(item => !kept.some(key => item === `local:${key}`))
+  return { clean: rest.length === 0, leftovers: rest, kept, checkedAt: new Date().toISOString() }
 }
 
 // Looks inside the profile database without creating it: opening a missing database would

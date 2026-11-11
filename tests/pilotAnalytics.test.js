@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PILOT_ANALYTICS_ENABLED, PILOT_EVENT_NAMES, submitPilotFeedback, trackPilotEvent } from '../src/utils/pilotAnalytics.js'
+import { PILOT_ANALYTICS_ENABLED, PILOT_EVENT_NAMES, saveStudyFeedback, trackPilotEvent } from '../src/utils/pilotAnalytics.js'
 
 describe('pilot analytics privacy boundary',()=>{
   it('is disabled in the public default build',()=>{
@@ -11,7 +11,10 @@ describe('pilot analytics privacy boundary',()=>{
     expect(()=>trackPilotEvent('transcript_contents')).toThrow('PILOT_EVENT_NOT_ALLOWED')
   })
 
-  it('requires separate explicit feedback consent',async()=>{
-    await expect(submitPilotFeedback({text:'Useful pilot note',consent:false})).rejects.toThrow('FEEDBACK_CONSENT_REQUIRED')
+  // Task 18: submitPilotFeedback (which could POST) was replaced by the local study queue. Feedback
+  // still needs its own explicit consent: the study consent, separate from using Kamin.
+  it('requires separate explicit feedback consent',()=>{
+    const empty={getItem:()=>null,setItem(){},removeItem(){}}
+    expect(()=>saveStudyFeedback({comment:'Useful pilot note'},{storage:empty})).toThrow('STUDY_CONSENT_REQUIRED')
   })
 })

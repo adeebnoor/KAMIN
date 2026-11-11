@@ -41,7 +41,7 @@ import { projectStateToPerson360 } from './ontology/projector.js'
 import { clearLocalProfile, readLocalProfile, writeLocalProfile } from './utils/localProfileStore.js'
 import { trustMicrocopy, courseEvidencePrinciple } from './content/trustCopy.js'
 import {parseSnapshotFragment} from './utils/capabilitySnapshot.js'
-import { PILOT_ANALYTICS_ENABLED, clearPilotLocalData, submitPilotFeedback, trackPilotEvent } from './utils/pilotAnalytics.js'
+import { STUDY_KEY, clearPilotLocalData, noteSyntheticTranscript, pilotModeOn, readStudy, trackPilotEvent } from './utils/pilotAnalytics.js'
 
 const KnowledgeWorkspace = lazy(()=>import('./components/KnowledgeWorkspace.jsx'))
 const CollegePicker = lazy(()=>import('./components/CollegePicker.jsx'))
@@ -50,6 +50,8 @@ const Privacy = lazy(()=>import('./components/Privacy.jsx'))
 const MyData = lazy(()=>import('./components/MyData.jsx'))
 const NeedsReview = lazy(()=>import('./components/NeedsReview.jsx'))
 const CapabilitySnapshot = lazy(()=>import('./components/CapabilitySnapshot.jsx'))
+// Task 18: the trial layer loads only in pilot mode (?pilot=1).
+const PilotStudy = lazy(()=>import('./components/PilotStudy.jsx'))
 const SnapshotReceiver = lazy(()=>import('./components/CapabilitySnapshot.jsx').then(m=>({default:m.SnapshotReceiver})))
 
 const STORAGE_KEY = 'kamin-session-v3'
@@ -315,40 +317,6 @@ function MatchExplorer({ lang, profile, matches, onPlan, state, onSaveReview }) 
   </div>
 }
 
-function PilotFeedback({lang}) {
-  const [text,setText]=useState('')
-  const [consent,setConsent]=useState(false)
-  const [status,setStatus]=useState('')
-  const [busy,setBusy]=useState(false)
-  if(!PILOT_ANALYTICS_ENABLED) return null
-  const submit=async()=>{
-    setBusy(true); setStatus('')
-    try{
-      const result=await submitPilotFeedback({text,consent})
-      trackPilotEvent('feedback_submitted')
-      setStatus(result.submitted
-        ? (lang==='ar'?'شكرًا — أُرسل رأيك بموافقتك.':'Thank you — your feedback was submitted with your consent.')
-        : (lang==='ar'?'تم حفظ رأيك محليًا لهذه النسخة التجريبية؛ لم يُرسل إلى خادم.':'Your feedback was saved locally for this pilot build; it was not sent to a server.'))
-      setText(''); setConsent(false)
-    }catch(error){
-      setStatus(error?.message==='FEEDBACK_CONSENT_REQUIRED'
-        ? (lang==='ar'?'فعّل موافقة الاقتباس/التغذية الراجعة أولًا.':'Please give explicit feedback/testimonial consent first.')
-        : (lang==='ar'?'اكتب ملاحظة قصيرة قبل الإرسال.':'Write a short note before submitting.'))
-    }finally{setBusy(false)}
-  }
-  return <div className="panel feedback-panel">
-    <div className="panel-head"><div><small>{lang==='ar'?'Pilot اختياري':'Optional pilot'}</small><h3>{lang==='ar'?'ساعدنا في اختبار كامن':'Help us validate Kamin'}</h3></div></div>
-    <p>{lang==='ar'?'اكتب تجربتك بعد اكتمال أول ملف. لا تضع أرقامًا جامعية أو محتوى من كشف الدرجات.':'Share your experience after completing your first profile. Do not include student IDs or transcript content.'}</p>
-    <textarea value={text} onChange={e=>setText(e.target.value)} maxLength={1200} placeholder={lang==='ar'?'ما الذي كان واضحًا؟ وما الذي أربكك؟':'What was clear? What was confusing?'}/>
-    <label className="feedback-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{lang==='ar'?'أوافق صراحةً على جمع هذه الملاحظة واستخدامها كتغذية راجعة/اقتباس تجريبي. هذه الموافقة منفصلة عن استخدام كامن.':'I explicitly consent to collecting this note as pilot feedback/testimonial. This consent is separate from using Kamin.'}</span></label>
-    <button className="button primary" disabled={busy||!text.trim()||!consent} onClick={submit}>{lang==='ar'?'إرسال الملاحظة':'Submit feedback'}</button>
-    {status&&<div className="portable-status" role="status">{status}</div>}
-  </div>
-}
-
-
-
-
 function Audit({ lang, entries }) {
   return <div className="panel audit-list">{entries.length ? entries.map((e,i)=><div className="audit-item" key={i}><ClipboardCheck/><div><strong>{e.label}</strong><small>{timeText(e.ts,lang)}</small></div></div>) : <p>{lang==='ar'?'لا توجد أحداث بعد.':'No events yet.'}</p>}</div>
 }
@@ -371,7 +339,7 @@ function Compare({ lang, items, onChoose, onSuggest }) {
   </div>
 }
 
-function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
+function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilot = false, pilotLayer = null }) {
   const t = copy[lang]
   const [state,setState] = useState(getSaved)
   const [view,setView] = useState(entry==='sample'?'review':entry!=='default'?resolveView(entry,state):state.approved?'dashboard':state.consents.insight?'insight':'start')
@@ -457,15 +425,15 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
     return()=>dialog?.removeEventListener('keydown',onKey)
   },[onClose])
   const log = (label) => setState(s=>({...s,audit:[{label,ts:Date.now()},...s.audit].slice(0,100)}))
-  const loadDemo = () => {
+  const showSynthetic = (courses, college='FCIT') => {
     setDeletion(null)
-    setDraft(demoCourses)
-    setDraftCollege('FCIT') // the synthetic demo record is an FCIT record
-    setValidation({recognized:demoCourses.length,rejected:[],usedOcr:false,mode:'demo'})
+    setDraft(courses)
+    setDraftCollege(college) // the synthetic records are FCIT records
+    setValidation({recognized:courses.length,rejected:[],usedOcr:false,mode:'demo'})
     setChangeSummary({
       type:'upload',
-      recognized:demoCourses.length,
-      mapped:demoCourses.filter(course=>isMappedCourse(course.code)).length,
+      recognized:courses.length,
+      mapped:courses.filter(course=>isMappedCourse(course.code)).length,
       rejected:0,
       ts:Date.now(),
     })
@@ -473,6 +441,11 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
     setFileError('')
     setView('review')
     log(lang==='ar'?'تحميل إيداع تجريبي توضيحي':'Synthetic demonstration deposit loaded')
+  }
+  // Task 18: in pilot mode the example button loads the trial's synthetic transcript (local fixture).
+  const loadDemo = () => {
+    if(!pilot){showSynthetic(demoCourses);return}
+    import('./pilot/syntheticTranscripts.js').then(({syntheticTranscript})=>{const record=syntheticTranscript();noteSyntheticTranscript(record.id);showSynthetic(record.courses,record.college)})
   }
   const startManual = () => { setDraft([]); setDraftCollege(state.college); setValidation({recognized:0,rejected:[],usedOcr:false,mode:'manual'}); setChangeSummary(null); setReviewConsent(false); setFileError(''); setView('review') }
   const upload = async (file) => {
@@ -636,16 +609,19 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
   }
 
   const deleteAll = async () => {
+    const studyKept=readStudy()!==null
     try{
       await clearLocalProfile()
       sessionStorage.removeItem(STORAGE_KEY)
       sessionStorage.removeItem(LEGACY_SESSION_KEY)
       localStorage.removeItem(LEGACY_STORAGE_KEY)
-      clearPilotLocalData()
+      // Task 18: a trial participant's anonymous study queue is separate research data. It stays until
+      // they finish the session or withdraw from the study, and the confirmation says so.
+      clearPilotLocalData({keepStudy:studyKept})
     }catch{setStorageError('delete');return}
     setStorageError('')
     const { verifyDeviceCleared } = await import('./utils/dataControl.js')
-    setDeletion(await verifyDeviceCleared())
+    setDeletion({...await verifyDeviceCleared({keep:studyKept?[STUDY_KEY]:[]}),studyKept})
     setChangeSummary(null)
     setState(normalizeState(blankState)); setUndoSnapshot(null); setDraft([]); setValidation(null); setCompareIds([]); setReviewConsent(false); setPersistenceDismissed(false); setView('start')
   }
@@ -668,6 +644,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
         <div className="sidebar-trust"><ShieldCheck/><span>{lang==='ar'?'المعالجة محلية في النسخة العامة':'Local processing in public release'}</span></div>
       </aside>
       <div className="app-main">
+        {pilotLayer /* Task 18: the trial bar is the first row of the app, so it never covers the navigation */}
         <header className="app-topbar"><div><small>{t.app.title}</small><strong>{state.approved?(lang==='ar'?'ملف راجعته أنت':'Student-reviewed profile'):(lang==='ar'?'إصدار عام':'Public release')}</strong></div><div><button ref={closeButtonRef} className="icon-button" onClick={onClose} aria-label={lang==='ar'?'إغلاق':'Close'}><X/></button></div></header>
         {notice&&<div className="toast" role="status" aria-live="polite"><Check size={18}/><span>{notice}</span></div>}
         {storageError&&<div className="storage-recovery" role="alert"><strong>{lang==='ar'?(storageError==='delete'?'تعذر إكمال حذف النسخة المحلية':'تعذر الوصول إلى التخزين أو حفظ آخر التغييرات'):(storageError==='delete'?'Could not finish deleting the local copy':'Storage is unavailable or recent changes could not be saved')}</strong><p>{lang==='ar'?'أبقِ الصفحة مفتوحة. راجع إعدادات المتصفح، وصدّر نسخة مشفّرة قبل المغادرة.':'Keep this page open. Check browser settings and export an encrypted backup before leaving.'}</p><button className="text-button" onClick={()=>setView('privacy')}>{lang==='ar'?'افتح خيارات الحفظ والنسخ':'Open saving & backup options'}</button><a href={pageHref('guide.html#recovery',lang)} target="_blank" rel="noreferrer">{lang==='ar'?'خطوات حل المشكلة':'Recovery steps'}</a></div>}
@@ -675,7 +652,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '' }) {
           <SectionTabs lang={lang} view={view} onNavigate={navigate}/>
           {view==='knowledge'&&<section className="app-content"><Suspense fallback={<p role="status">{lang==='ar'?'جارٍ فتح مستكشف المعرفة…':'Opening knowledge explorer…'}</p>}><KnowledgeWorkspace initialSearch={knowledgeSearch} lang={lang} personalGraph={personGraph} hasProfile={!!(state.approved||state.consents.insight)} onStudent={()=>navigate('insight')}/></Suspense></section>}
           {view==='start' && <section className="app-content onboarding">
-            {deletion&&<div className={deletion.clean?'deleted-confirmation':'deleted-confirmation incomplete'} data-testid="deleted-confirmation" role="status"><strong>{deletion.clean?t.screens.start.deleted.title:t.screens.start.deleted.incompleteTitle}</strong><p>{deletion.clean?`${t.screens.start.deleted.text} ${t.screens.start.deleted.outside}`:t.screens.start.deleted.incompleteText}</p><TechDetails lang={lang}>{t.screens.start.deleted.technical}</TechDetails></div>}
+            {deletion&&<div className={deletion.clean?'deleted-confirmation':'deleted-confirmation incomplete'} data-testid="deleted-confirmation" role="status"><strong>{deletion.clean?t.screens.start.deleted.title:t.screens.start.deleted.incompleteTitle}</strong><p>{deletion.clean?`${t.screens.start.deleted.text} ${t.screens.start.deleted.outside}`:t.screens.start.deleted.incompleteText}</p>{deletion.studyKept&&<p data-testid="study-kept">{lang==='ar'?'بقي ملف الدراسة المجهول فقط؛ يُحذف عند إنهاء الجلسة أو الانسحاب من الدراسة.':'Only the anonymous study file is kept; it is deleted when you finish the session or withdraw from the study.'}</p>}<TechDetails lang={lang}>{t.screens.start.deleted.technical}</TechDetails></div>}
             <StartScreen lang={lang} fileRef={fileRef} cameraRef={cameraRef} onFile={upload} onDemo={loadDemo} onManual={startManual} onInterests={()=>setView('insight')} onRestore={()=>setView('privacy')} onSampleReport={()=>trackPilotEvent('sample_report_viewed')} processing={processing} progress={progress}/>
           </section>}
           {view==='review' && <section className="app-content"><div className="app-title"><small>02</small><h2>{t.screens.review.title}</h2><p>{t.screens.review.intro}</p></div>{fileError&&<div className="error-banner" role="alert">{fileError}</div>}{validation?.mode==='demo'&&<p className="pilot-sample-note" role="status">{lang==='ar'?'هذه بيانات وهمية. لن تستبدل سجلك الحالي إلا عند اعتمادها. يمكنك الإغلاق للاحتفاظ بملفك.':'These are synthetic data. They replace your current record only if you approve them. Close to keep your profile.'}</p>}<ValidationSummary lang={lang} validation={validation}/><Suspense fallback={null}><WhatChanged change={changeSummary?.type==='upload'?changeSummary:null} lang={lang}/></Suspense><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent} college={draftCollege} setCollege={setDraftCollege}/></section>}
@@ -729,6 +706,17 @@ export default function App({incomingSnapshot=null}) {
   const openKnowledge=(search='')=>{setKnowledgeSearch(typeof search==='string'?search:'');openApp('knowledge')}
   const closeApp=()=>{setAppOpen(false);requestAnimationFrame(()=>appTriggerRef.current?.focus?.())}
   const t = copy[lang]
+  // Task 18: pilot mode. The study record lives in localStorage (src/utils/pilotAnalytics.js); this keeps
+  // the session bar and its dialogs in one place whether the app window is open or not.
+  const [pilot,setPilot]=useState(()=>pilotModeOn()?{study:readStudy(),panel:null}:null)
+  const [pilotNotice,setPilotNotice]=useState('')
+  const dropPilotFlag=()=>{const url=new URL(location.href);if(url.searchParams.has('pilot')){url.searchParams.delete('pilot');history.replaceState(null,'',url.pathname+url.search+url.hash)}}
+  const pilotLayer=inApp=>pilot&&<Suspense fallback={null}><PilotStudy lang={lang} inApp={inApp} study={pilot.study} panel={pilot.panel}
+    setPanel={panel=>setPilot(p=>({...p,panel}))}
+    onJoin={study=>{setPilot({study,panel:null});trackPilotEvent('landing');openApp('default')}}
+    onDecline={()=>{setPilot(null);dropPilotFlag()}}
+    onChange={study=>setPilot(p=>({...p,study}))}
+    onLeft={message=>{setPilot(null);dropPilotFlag();setPilotNotice(message||'')}}/></Suspense>
   useEffect(()=>{if(incomingSnapshot)return;trackPilotEvent('landing');const params=new URLSearchParams(location.search);if(params.get('view')==='knowledge')openKnowledge();else if(params.get('start')==='sample')openApp('sample');else if(params.get('start')==='profile')openApp('insight')},[])
   useEffect(()=>{
     // A second shared link can arrive through same-document navigation.
@@ -787,11 +775,13 @@ export default function App({incomingSnapshot=null}) {
   },[lang])
   useEffect(()=>{ document.body.style.overflow=appOpen?'hidden':''; return()=>{document.body.style.overflow=''} },[appOpen])
   return <>
-    <div inert={appOpen} aria-hidden={appOpen?true:undefined}>
+    <div inert={appOpen||(pilot&&!pilot.study)} aria-hidden={appOpen||(pilot&&!pilot.study)?true:undefined}>
     <SiteHeader lang={lang} setLang={setLang} onTry={()=>openApp('insight')} onKnowledge={openKnowledge}/>
     <main id="main">{sharedPacket?<Suspense fallback={<p role="status">{lang==='ar'?'جارٍ تحميل قارئ اللقطة…':'Loading snapshot reader…'}</p>}><SnapshotReceiver key={snapshotVersion} lang={lang} packet={sharedPacket} onClose={()=>setSharedPacket(null)}/></Suspense>:<LandingExperience lang={lang} onTry={()=>openApp()} onProfile={()=>openApp('insight')} onSample={()=>openApp('sample')} onKnowledge={openKnowledge}/>}</main>
     <SiteFooter lang={lang}/>
     </div>
-    {appOpen&&<AppErrorBoundary lang={lang} onClose={closeApp}><KaminApp lang={lang} onClose={closeApp} entry={appEntry} knowledgeSearch={knowledgeSearch}/></AppErrorBoundary>}
+    {appOpen&&<AppErrorBoundary lang={lang} onClose={closeApp}><KaminApp lang={lang} onClose={closeApp} entry={appEntry} knowledgeSearch={knowledgeSearch} pilot={Boolean(pilot?.study)} pilotLayer={pilotLayer(true)}/></AppErrorBoundary>}
+    {!appOpen&&pilotLayer(false)}
+    {pilotNotice&&<div className="pilot-notice" role="status" data-testid="pilot-notice"><span>{pilotNotice}</span><button type="button" className="button secondary" onClick={()=>setPilotNotice('')}>{lang==='ar'?'إغلاق':'Close'}</button></div>}
   </>
 }

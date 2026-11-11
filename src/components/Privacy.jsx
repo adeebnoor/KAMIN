@@ -5,6 +5,7 @@ import TechDetails from './TechDetails.jsx'
 import { pageHref } from '../../public/site-content.js'
 import { profileSkills } from '../utils/engine.js'
 import { withdrawConsent, regrantNotice, deleteEverythingPreview } from '../utils/dataControl.js'
+import { readStudy } from '../utils/pilotAnalytics.js'
 import { normalizeDigitalInterests } from '../digitalInterests.js'
 
 const CredentialImport = lazy(()=>import('./CredentialImport.jsx'))
@@ -137,12 +138,13 @@ export default function Privacy({ lang, state, setState, log, onExport, onImport
 // Task 06: before deleting everything, list what will be removed from this device and what is
 // outside KAMIN's control (downloaded backups, share links already sent).
 function DeleteEverythingConfirm({ lang, state, children }) {
-  const preview = deleteEverythingPreview(state, lang)
+  const preview = deleteEverythingPreview(state, lang, { studyKept: readStudy() !== null })
   const items = preview.items.filter(i => i.count > 0)
   return <div className="delete-confirm" role="alertdialog" aria-labelledby="delete-all-title" data-testid="delete-everything-confirm">
     <p id="delete-all-title"><strong>{lang==='ar'?'سيُحذف من هذا الجهاز:':'This will be deleted from this device:'}</strong></p>
     <ul>{items.length ? items.map(i => <li key={i.label}>{i.count} {i.label}</li>) : <li>{lang==='ar'?'لا توجد بيانات محفوظة سوى إعدادات هذه الجلسة.':'Nothing saved except this session’s settings.'}</li>}</ul>
     <p>{lang==='ar'?'من: ':'From: '}{preview.stores.join(lang==='ar'?'، ':', ')}.</p>
+    {preview.kept && <p data-testid="delete-study-kept">{preview.kept}</p>}
     <p className="delete-outside">{preview.outside}</p>
     <div>{children}</div>
   </div>

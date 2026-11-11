@@ -19,7 +19,9 @@ This protocol does **not** assess the student, their grades or their job readine
   - Notes are written on the sheet below only.
 - **A shared, clean device:**
   - Run every session in a fresh private browser window.
-  - Use "Delete all my data from this device" at the end.
+  - Open Kamin with the study link (`/ar/?pilot=1` or `/en/?pilot=1`, Task 18). The student reads the consent screen and agrees there; in study mode the example button loads the trial's synthetic transcript.
+  - At the end (Task 18): fill in the "End of the session" form with the student. It holds the six task results, one overall clarity question and an optional comment; the per-task time, clarity and "where they got stuck" stay on the paper sheet below. The student reviews the anonymous study file, downloads it and hands it over. Then they press "Delete the session data from this device".
+  - Use "Delete all my data from this device" at the end. During the trial this keeps the study file until the session ends, and says so.
 - Write down the commit or URL tested and the date before the first session.
 
 ## Session (about 20 minutes)
