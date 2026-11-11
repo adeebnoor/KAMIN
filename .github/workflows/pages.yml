@@ -13,10 +13,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      # Task 17: the deployed tests.html shows the numbers of the deployed commit.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test
+      - run: npm run build
+      - run: npm run e2e
+      - run: npm run test:report
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -5,6 +5,8 @@ import {pages,additions,extraFaq} from './public-page-content.mjs'
 import {securityHeaders} from './security-headers.mjs'
 import {hostingConfig} from './hosting-config.mjs'
 import {COURSE_EVIDENCE_PRINCIPLE} from '../src/content/trustCopy.js'
+import {buildStamp,REPORT_FILE} from './test-report-lib.mjs'
+import {execFileSync} from 'node:child_process'
 const {origin,documentUrls}=hostingConfig()
 const publicPath=(file,lang)=>pageHref(file,lang,documentUrls)
 const documentFile=file=>file==='index.html'?'':documentUrls==='clean'?file.replace(/\.html$/,''):file
@@ -18,6 +20,10 @@ function append(n,html){const children=parseFragment(html).childNodes;for(const 
 function prepend(n,html){const children=parseFragment(html).childNodes;for(const c of children)c.parentNode=n;n.childNodes.unshift(...children)}
 const getText=n=>n.nodeName==='#text'?n.value:(n.childNodes||[]).map(getText).join('')
 const activeIn=(n,lang)=>{for(let p=n;p;p=p.parentNode){const l=attrs(p)['data-kamin-lang'];if(l&&l!==lang)return false}return true}
+// Task 17: which version this build comes from. Hosts give it in an env var; otherwise ask git.
+const gitOut=(...args)=>{try{return execFileSync('git',args,{stdio:['ignore','pipe','ignore']}).toString().trim()}catch{return null}}
+const buildCommit=(process.env.RENDER_GIT_COMMIT||process.env.VERCEL_GIT_COMMIT_SHA||process.env.GITHUB_SHA||gitOut('rev-parse','HEAD')||'').slice(0,7)||null
+const stampFor=body=>{const a=attrs(body),measured=a['data-report-commit'],dirty=a['data-report-dirty']==='true';const sameCode=Boolean(measured&&buildCommit&&!dirty&&gitOut('diff','--name-only',measured,buildCommit,'--','.',`:(exclude)${REPORT_FILE}`)==='');return{measuredCommit:measured&&measured!=='unknown'?measured:null,measuredDirty:dirty,buildCommit,sameCode}}
 const plain=html=>getText(parseFragment(html)).trim().replace(/\s+/g,' ')
 for(const [file,locales]of Object.entries(pages)){
  const sections=Object.entries(locales).map(([lang,[title,lead,body]])=>`<section data-kamin-lang="${lang}" ${lang==='en'?'hidden':''}><h1>${title}</h1><p class="k-doc-lead">${lead}</p>${body}</section>`).join('')
@@ -56,6 +62,7 @@ for(const file of files){
    let l='ar';for(let p=n;p;p=p.parentNode){const v=attrs(p)['data-kamin-lang'];if(v){l=v;break}}
    n.childNodes=[];append(n,`<strong>${escape(COURSE_EVIDENCE_PRINCIPLE[l]||COURSE_EVIDENCE_PRINCIPLE.ar)}</strong>`)
   }
+  if(file==='tests.html'){const stamp=stampFor(body);for(const n of all(body,n=>attrs(n)['data-build-stamp']!==undefined)){n.childNodes=[];append(n,buildStamp(attrs(n)['data-lang']||lang,stamp))}}
   for(const n of all(body,n=>attrs(n)['data-kamin-lang'])){
    const l=attrs(n)['data-kamin-lang'];if(locale&&l!==lang){remove(n);continue}
    set(n,'lang',l);if(l!==lang){set(n,'hidden','');set(n,'aria-hidden','true');set(n,'inert','')}else{removeAttr(n,'hidden');removeAttr(n,'aria-hidden');removeAttr(n,'inert')}

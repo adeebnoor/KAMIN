@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "check": "npm run test && npm run build && npm run e2e",
     "e2e": "playwright test",
+    "test:report": "node scripts/test-report.mjs",
     "visual": "playwright test --config=playwright.visual.config.js",
     "eval:suggest": "node eval/project-suggest/eval.mjs run eval/project-suggest/testset.json",
     "eval:compare": "node eval/project-suggest/eval.mjs compare eval/project-suggest/testset-ai-v2.json eval/project-suggest/testset.json --date 2026-11-10"

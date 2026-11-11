@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test'
 import { openView } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
-const publicPages=['catalog','capstone','pdpl','runs-where','services','guide','privacy','trust','methodology','faq','validation','stories','about','contact','business-model','changelog','interoperability','mapping','sample-report','advisor','admin']
+const publicPages=['catalog','capstone','pdpl','runs-where','tests','services','guide','privacy','trust','methodology','faq','validation','stories','about','contact','business-model','changelog','interoperability','mapping','sample-report','advisor','admin']
 for(const lang of ['ar','en']){
  test(`shared public navigation and single-language content: ${lang}`,async({page,request})=>{
   test.setTimeout(120_000)

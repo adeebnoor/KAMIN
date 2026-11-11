@@ -12,6 +12,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Task 17: the test results page lists the changes since scripts/test-report.config.json changesSince.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -20,9 +23,25 @@ jobs:
         run: npm audit --audit-level=high --json
       - run: npx playwright install --with-deps chromium
       - run: npm run test
+        id: unit
       - run: npm run build
         id: build
       - run: npm run e2e
+        id: e2e
+      # Task 17: public/tests.html for this commit. Fails if the committed page claims other test counts.
+      - name: Test results page
+        if: always() && steps.unit.outcome != 'skipped' && steps.e2e.outcome != 'skipped'
+        run: npm run test:report -- --check-committed
+      - name: Test results page artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-page
+          path: |
+            public/tests.html
+            reports
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Public page visual regression gate
         if: always() && steps.build.outcome == 'success'
         run: npm run visual

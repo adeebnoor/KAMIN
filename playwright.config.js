@@ -7,7 +7,8 @@ export default defineConfig({
   retries: 1,
   workers: 2,
   // Failing test names must be readable from the Actions summary without downloading logs.
-  reporter: process.env.CI ? [['dot'], ['github']] : [['list']],
+  // Task 17: every run also leaves reports/playwright.json for `npm run test:report` (public/tests.html).
+  reporter: [...(process.env.CI ? [['dot'], ['github']] : [['list']]), ['json', { outputFile: 'reports/playwright.json' }]],
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
