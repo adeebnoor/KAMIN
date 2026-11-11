@@ -1,0 +1,19 @@
+{
+  "note": "Task 15: maximum clicks per task (shortest route, app already open, checkboxes and confirmations included) and maximum visible controls when a journey starts. Set to the values measured after Tasks 09-15; see docs/USABILITY_BASELINE.md. Raising a number needs a reason in the PR.",
+  "clicks": {
+    "reach-upload": 0,
+    "build-profile": 3,
+    "open-evidence": 1,
+    "understand-recommendation": 2,
+    "choose-learning-step": 3,
+    "save-profile": 1,
+    "restore-backup": 2,
+    "correct-record": 3,
+    "withdraw-transcript-consent": 3,
+    "delete-all-data": 3
+  },
+  "choices": {
+    "start-screen": 10,
+    "dashboard": 22
+  }
+}
