@@ -12,6 +12,7 @@ export const footerItems = [
   ['contact.html', 'التواصل والمساعدة', 'Contact & help'],
   ['privacy.html', 'الخصوصية', 'Privacy'],
   ['pdpl.html', 'مطابقة PDPL', 'PDPL mapping'],
+  ['runs-where.html', 'ما الذي يعمل وأين', 'What runs where'],
   ['faq.html', 'الأسئلة الشائعة', 'FAQ'],
   ['catalog.html', 'الكتالوج والمصادر', 'Catalog & sources'],
   ['?view=knowledge', 'مستكشف المعرفة', 'Knowledge explorer'],

@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Download, LockKeyhole, ShieldCheck, Trash2, UploadCloud } from 'lucide-react'
 import { copy } from '../i18n.js'
 import TechDetails from './TechDetails.jsx'
+import { pageHref } from '../../public/site-content.js'
 import { profileSkills } from '../utils/engine.js'
 import { withdrawConsent, regrantNotice, deleteEverythingPreview } from '../utils/dataControl.js'
 import { normalizeDigitalInterests } from '../digitalInterests.js'
@@ -129,7 +130,7 @@ export default function Privacy({ lang, state, setState, log, onExport, onImport
     </div>
 
     <Suspense fallback={<p role="status">{lang==='ar'?'جارٍ تحميل خيارات المشاركة…':'Loading sharing options…'}</p>}><CapabilitySnapshot key={JSON.stringify([state.approved,state.courses,state.goal])} lang={lang} skills={profileSkills(state)} goal={state.consents.insight?state.goal:null}/></Suspense>
-    <div className="panel privacy-actions"><ShieldCheck size={30}/><h3>{lang==='ar'?'ملفك تحت سيطرتك':'Your profile stays under your control'}</h3><p>{t.privacyNote}</p><TechDetails lang={lang}>{copy[lang].screens.myData.technical.storage}</TechDetails>{confirmDelete ? <DeleteEverythingConfirm lang={lang} state={state}><button className="button danger" onClick={onDelete}><Trash2 size={17}/>{lang==='ar'?'نعم، احذف كل شيء من هذا الجهاز':'Yes, delete everything from this device'}</button><button className="button secondary" onClick={()=>setConfirmDelete(false)}>{t.cancel}</button></DeleteEverythingConfirm> : <button className="button danger" onClick={()=>setConfirmDelete(true)}><Trash2 size={17}/>{t.delete}</button>}</div>
+    <div className="panel privacy-actions"><ShieldCheck size={30}/><h3>{lang==='ar'?'ملفك تحت سيطرتك':'Your profile stays under your control'}</h3><p>{t.privacyNote}</p><p><a href={pageHref('runs-where.html',lang)} data-testid="runs-where-link">{lang==='ar'?'ما الذي يعمل وأين؟ كل ميزة ومكان بياناتها':'What runs where? Every feature and where its data is kept'}</a></p><TechDetails lang={lang}>{copy[lang].screens.myData.technical.storage}</TechDetails>{confirmDelete ? <DeleteEverythingConfirm lang={lang} state={state}><button className="button danger" onClick={onDelete}><Trash2 size={17}/>{lang==='ar'?'نعم، احذف كل شيء من هذا الجهاز':'Yes, delete everything from this device'}</button><button className="button secondary" onClick={()=>setConfirmDelete(false)}>{t.cancel}</button></DeleteEverythingConfirm> : <button className="button danger" onClick={()=>setConfirmDelete(true)}><Trash2 size={17}/>{t.delete}</button>}</div>
   </div>
 }
 

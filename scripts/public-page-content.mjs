@@ -4,6 +4,7 @@ import {universityPage} from './university-page.mjs'
 import {validationRoadmap} from './validation-roadmap.mjs'
 import {catalogPage} from './catalog-page.mjs'
 import {pdplPage} from './pdpl-page.mjs'
+import {runsWherePage} from './runs-where-page.mjs'
 import {capstonePage} from './capstone-page.mjs'
 const card=(title,body)=>`<section class="k-doc-card"><h2>${title}</h2>${body}</section>`
 const p=s=>`<p>${s}</p>`
@@ -12,6 +13,7 @@ export const pages = {
  'catalog.html':{ar:catalogPage('ar'),en:catalogPage('en')},
  'capstone.html':{ar:capstonePage('ar'),en:capstonePage('en')},
  'pdpl.html':{ar:pdplPage('ar'),en:pdplPage('en')},
+ 'runs-where.html':{ar:runsWherePage('ar'),en:runsWherePage('en')},
  'about.html': {
   ar:['عن كامن والفريق','نساعد الطالب على فهم قدراته، والروابط التي تقرّبه من خطوته القادمة.',
    card('الفكرة والإشراف',p('يقود فكرة كامن وتصميم شبكة القدرات أ.د. أديب نور، أستاذ علم البيانات والذكاء الاصطناعي بجامعة الملك عبدالعزيز. يعيد المشروع تطبيق نمط الشبكات الدلالية من بحث الدكتوراه على الاهتمامات والأهداف والأدلة الأكاديمية ومسارات التعلم والعمل.')+p('<a href="https://adeebnoor.github.io/">الملف المهني العام للمشرف</a>'))+
@@ -166,3 +168,6 @@ for(const lang of ['ar','en']){
  additions['services.html'][lang]+=servicesWhoFor(lang)+servicesProof(lang)
  additions['trust.html'][lang]+=trustHonest(lang)
 }
+
+// Task 16: the privacy page links to "What runs where" (generated from src/content/runtimeManifest.js).
+for(const lang of ['ar','en'])additions['privacy.html'][lang]+=card(lang==='ar'?'ما الذي يعمل وأين؟':'What runs where?',p(lang==='ar'?'كل ميزة تلمس بياناتك تعمل في متصفحك، ولا يوجد خادم يستقبلها. القائمة الكاملة، مع ما لم يُبنَ بعد:':'Every feature that touches your data runs in your browser, and no server receives it. The full list, including what is not built:')+p(link('runs-where.html',lang==='ar'?'ما الذي يعمل وأين':'What runs where')))
