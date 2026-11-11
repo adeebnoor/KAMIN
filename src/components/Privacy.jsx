@@ -1,4 +1,4 @@
-import { Suspense, lazy, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Download, LockKeyhole, ShieldCheck, Trash2, UploadCloud } from 'lucide-react'
 import { copy } from '../i18n.js'
 import TechDetails from './TechDetails.jsx'
@@ -11,9 +11,12 @@ const CapabilitySnapshot = lazy(()=>import('./CapabilitySnapshot.jsx'))
 
 // Privacy and data control: consents, withdrawal, encrypted backup and restore, deletion.
 // Moved out of App.jsx (Task 05) and loaded lazily so the initial bundle stays within budget.
-export default function Privacy({ lang, state, setState, log, onExport, onImport, onDelete, onPersistenceChange, onChangeSummary, onClearReviews, onExportClr, onSaveCredential, onRemoveCredential }) {
+export default function Privacy({ lang, state, setState, log, onExport, onImport, onDelete, onPersistenceChange, onChangeSummary, onClearReviews, onExportClr, onSaveCredential, onRemoveCredential, startWithDeleteConfirm = false }) {
   const t = copy[lang].app
-  const [confirmDelete,setConfirmDelete] = useState(false)
+  const [confirmDelete,setConfirmDelete] = useState(startWithDeleteConfirm)
+  // Opened from "Delete all my data" in My data: show the list of what will be deleted right away.
+  // After App's scroll-to-top on view change (parent effects run after this one), bring the confirmation into view.
+  useEffect(()=>{if(!startWithDeleteConfirm)return;const id=requestAnimationFrame(()=>document.querySelector('[data-testid="delete-everything-confirm"]')?.scrollIntoView({block:'center'}));return()=>cancelAnimationFrame(id)},[startWithDeleteConfirm])
   const [confirmClearReviews,setConfirmClearReviews] = useState(false)
   const [backupPassphrase,setBackupPassphrase] = useState('')
   const [backupConfirm,setBackupConfirm] = useState('')

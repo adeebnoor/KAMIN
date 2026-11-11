@@ -38,7 +38,7 @@ export function describeEdits(before, rows, beforeCollege, college, lang) {
   return lines
 }
 
-export default function MyData({ lang, state, change, canUndo, onSave, onUndo, onApplyDelete, onEditInsight, onFullReview }) {
+export default function MyData({ lang, state, change, canUndo, onSave, onUndo, onApplyDelete, onEditInsight, onFullReview, onDeleteAll, onConsents }) {
   const t = copy[lang].app
   const [rows, setRows] = useState(() => (state.courses || []).map((row, key) => ({ ...row, key })))
   const [college, setCollege] = useState(state.college || null)
@@ -125,7 +125,8 @@ export default function MyData({ lang, state, change, canUndo, onSave, onUndo, o
       {(state.projects || []).length ? <ul className="my-data-items">{state.projects.map(p => <li key={p.id}><span>{p.title}</span><button className="text-button" onClick={() => askDelete('project', p.id, p.title)} aria-label={tr(lang, `حذف ${p.title}`, `Delete ${p.title}`)}><Trash2 size={15}/>{tr(lang, 'حذف', 'Delete')}</button>{deleteConfirm({ kind: 'project', id: p.id })}</li>)}</ul> : <p className="my-data-empty">{tr(lang, 'لا يوجد.', 'None.')}</p>}
       <h4><ShieldCheck size={16}/> {tr(lang, 'اعتمادات مستوردة', 'Imported credentials')}</h4>
       {(state.credentials || []).length ? <ul className="my-data-items">{state.credentials.map(c => <li key={c.id}><span>{c.achievements?.[0]?.name || tr(lang, 'اعتماد', 'Credential')} · {c.issuerName || tr(lang, 'جهة غير معروفة', 'Unknown issuer')} · {c.outcome === 'verified' ? tr(lang, 'موثّق', 'verified') : tr(lang, 'غير موثّق', 'not verified')}</span><button className="text-button" onClick={() => askDelete('credential', c.id, c.achievements?.[0]?.name || tr(lang, 'الاعتماد', 'the credential'))}><Trash2 size={15}/>{tr(lang, 'حذف', 'Delete')}</button>{deleteConfirm({ kind: 'credential', id: c.id })}</li>)}</ul> : <p className="my-data-empty">{tr(lang, 'لا يوجد.', 'None.')}</p>}
-      <p className="my-data-hint"><FileCheck2 size={15}/> {tr(lang, 'لحذف كل بياناتك أو سحب الموافقات انتقل إلى «الخصوصية».', 'To delete all your data or withdraw consent, go to Privacy.')}</p>
+      {/* Task 15: delete everything and consents are one click from here (the confirmation still follows). */}
+      <p className="my-data-hint my-data-exit"><FileCheck2 size={15}/><button type="button" className="text-button" onClick={onConsents}>{tr(lang, 'الموافقات والنسخ الاحتياطي', 'Consents and backup')}</button><button type="button" className="text-button danger-link" data-testid="delete-all-shortcut" onClick={onDeleteAll}>{tr(lang, 'احذف كل بياناتي من هذا الجهاز', 'Delete all my data from this device')}</button></p>
     </section>
   </div>
 }

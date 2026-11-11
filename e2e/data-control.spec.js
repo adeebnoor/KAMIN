@@ -126,3 +126,39 @@ test('English: deleting a course explains it in English',async({page})=>{
  await expect(changed).toContainText('Deleted the course “STAT-110” from this device.')
  await expect(changed).toContainText('Removed “Quantitative analysis” — because the course was removed from your record.')
 })
+
+// Task 15: the last two tasks of the 13 Oct run were hard to find. "My data" now ends with a
+// shortcut to consents and one to delete everything; the shortcut still asks for confirmation.
+test('My data links straight to consents and to delete everything, which still asks first (Arabic and English)',async({page})=>{
+ await approveAndKeep(page)
+ await page.getByTestId('open-my-data').click()
+ await page.getByRole('button',{name:'الموافقات والنسخ الاحتياطي'}).click()
+ await expect(page.getByRole('tab',{name:'الموافقات والحفظ والحذف'})).toHaveAttribute('aria-selected','true')
+ await expect(page.getByTestId('delete-everything-confirm')).toHaveCount(0)
+ await page.getByRole('tab',{name:'مراجعة وتصحيح'}).click()
+ await page.getByTestId('delete-all-shortcut').click()
+ const confirm=page.getByTestId('delete-everything-confirm')
+ await expect(confirm).toBeInViewport()
+ await expect(confirm).toContainText('7 مقررات')
+ await confirm.getByRole('button',{name:'إلغاء'}).click()
+ await expect(confirm).toHaveCount(0)
+ expect((await storage(page)).idb).toContain('CPIT-240')
+
+ await page.goto('/en/')
+ await page.getByRole('button',{name:/Open workspace/}).first().click()
+ await page.getByTestId('open-my-data').click()
+ await expect(page.getByRole('button',{name:'Consents and backup'})).toBeVisible()
+ await page.getByRole('button',{name:'Delete all my data from this device'}).click()
+ await expect(page.getByTestId('delete-everything-confirm')).toContainText(/Yes, delete everything/)
+})
+
+// Task 15: the "add project evidence" form starts closed on the dashboard, so it does not add
+// 17 controls to a screen the student did not ask to edit; it is one click away.
+test('the dashboard project-evidence form starts closed and opens with one click',async({page})=>{
+ await approveAndKeep(page)
+ const panel=page.getByTestId('project-evidence')
+ await expect(panel).toBeVisible()
+ await expect(panel.locator('form')).toHaveCount(0)
+ await panel.getByRole('button',{name:'أضف دليل مشروع',exact:true}).click()
+ await expect(panel.getByLabel('عنوان الدليل')).toBeVisible()
+})

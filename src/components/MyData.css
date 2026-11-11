@@ -6,3 +6,4 @@
 .my-data-confirm ul{margin:var(--space-2) 0;padding-inline-start:var(--space-4)}.my-data-items{list-style:none;margin:var(--space-1) 0 var(--space-3);padding:0;display:grid;gap:var(--space-1)}
 .my-data-list{display:grid;gap:var(--space-2);margin:var(--space-2) 0}.my-data-list div{display:grid;gap:2px}.my-data-list dt{font-weight:800;color:var(--navy)}.my-data-list dd{margin:0;overflow-wrap:anywhere}
 .my-data h4{display:flex;gap:var(--space-1);align-items:center;margin:var(--space-3) 0 var(--space-1)}
+.my-data-exit{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);align-items:center}.danger-link{color:var(--danger)}
