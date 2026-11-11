@@ -1,0 +1,310 @@
+{
+  "set": "testset.json",
+  "setSha256": "f63fc3b1dc54c03479d92fa155ff95d08384229e61a5841c59e8d2947f99186e",
+  "frozenAt": "2026-10-26T20:14:09.969Z",
+  "ranAt": "2026-10-31T03:36:07.280Z",
+  "node": "v24.21.0",
+  "rule": "Any suggested capability without verbatim supporting text in the description counts as a false positive.",
+  "llm": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "method": "nazeh-llm-quote-v1",
+    "temperature": 0,
+    "inputTokens": 15322,
+    "outputTokens": 1857,
+    "usd": 0.009239099999999998,
+    "metrics": {
+      "ar": {
+        "cases": 20,
+        "tp": 22,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9565217391304348,
+        "recall": 0.9565217391304348,
+        "f1": 0.9565217391304348,
+        "unsupportedClaims": 0,
+        "abstentionRate": 0.05,
+        "negatives": 2,
+        "correctAbstentions": 1,
+        "medianMs": 771.8917999999994
+      },
+      "en": {
+        "cases": 20,
+        "tp": 22,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1,
+        "recall": 0.9565217391304348,
+        "f1": 0.9777777777777777,
+        "unsupportedClaims": 0,
+        "abstentionRate": 0.1,
+        "negatives": 2,
+        "correctAbstentions": 2,
+        "medianMs": 712.6064999999944
+      }
+    }
+  },
+  "raw": {
+    "t-ar-01": [
+      {
+        "skillId": "testing",
+        "snippet": "كتبت اختبارات وحدة لنظام الحجز وتأكدت من تغطية حالات الخطأ."
+      }
+    ],
+    "t-ar-02": [
+      {
+        "skillId": "database",
+        "snippet": "صممت قاعدة بيانات لنظام المكتبة وكتبت استعلامات SQL لاستخراج الكتب المتأخرة."
+      }
+    ],
+    "t-ar-03": [
+      {
+        "skillId": "web-development",
+        "snippet": "طورت واجهة ويب متجاوبة لموقع النادي باستخدام HTML وCSS."
+      }
+    ],
+    "t-ar-04": [
+      {
+        "skillId": "cyber",
+        "snippet": "اكتشفت ثغرات في شبكة المختبر واقترحت إعدادات جدار الحماية."
+      }
+    ],
+    "t-ar-05": [
+      {
+        "skillId": "statistics",
+        "snippet": "حللت بيانات استبيان باستخدام الإحصاء الوصفي وحسبت المتوسط والانحراف المعياري."
+      }
+    ],
+    "t-ar-06": [
+      {
+        "skillId": "project",
+        "snippet": "أعددت خطة المشروع مع المعالم والجدول الزمني لمشروع التخرج."
+      }
+    ],
+    "t-ar-07": [
+      {
+        "skillId": "systems-analysis",
+        "snippet": "قابلت موظفي الاستقبال في العيادة لفهم خطوات تسجيل المريض الحالية ورسمت مخططًا لكل خطوة."
+      }
+    ],
+    "t-ar-08": [
+      {
+        "skillId": "requirements",
+        "snippet": "حوّلت طلبات العميل إلى قائمة ميزات مع شروط واضحة تحدد متى تعتبر كل ميزة مكتملة."
+      }
+    ],
+    "t-ar-09": [
+      {
+        "skillId": "db-operations",
+        "snippet": "جهزت نسخًا ليلية لبيانات الشركة وجربت إرجاعها بعد عطل مفتعل."
+      }
+    ],
+    "t-ar-10": [
+      {
+        "skillId": "project",
+        "snippet": "قسمت العمل على الفريق إلى مراحل، وحددت مسؤولًا لكل جزء، وتابعت المواعيد النهائية أسبوعيًا."
+      }
+    ],
+    "t-ar-11": [
+      {
+        "skillId": "testing",
+        "snippet": "جربت كل شاشة في التطبيق يدويًا مقابل السلوك المتوقع وسجلت الأعطال التي وجدتها."
+      }
+    ],
+    "t-ar-12": [
+      {
+        "skillId": "statistics",
+        "snippet": "استخدمت Pandas لحساب متوسطات قراءات الحساسات وتشتتها ورسمت الاتجاهات."
+      }
+    ],
+    "t-ar-13": [
+      {
+        "skillId": "software",
+        "snippet": "بنيت خدمة REST بـ Spring Boot وأمّنتها بمصادقة OAuth2 ورموز JWT."
+      }
+    ],
+    "t-ar-14": [
+      {
+        "skillId": "web-development",
+        "snippet": "طورت لوحة المستخدم باستخدام Vue.js وTailwind."
+      }
+    ],
+    "t-ar-15": [
+      {
+        "skillId": "ai-work",
+        "snippet": "دربت مصنفًا بـ PyTorch لفرز رسائل العملاء حسب الموضوع."
+      }
+    ],
+    "t-ar-16": [
+      {
+        "skillId": "requirements",
+        "snippet": "جمعت قصص المستخدم من موظفي المكتبة"
+      },
+      {
+        "skillId": "database",
+        "snippet": "صممت جداول MySQL"
+      },
+      {
+        "skillId": "testing",
+        "snippet": "كتبت اختبارات للواجهة البرمجية"
+      }
+    ],
+    "t-ar-17": [
+      {
+        "skillId": "systems-analysis",
+        "snippet": "وثقت سير عمل الإحالات في المستشفى مع أصحاب المصلحة"
+      },
+      {
+        "skillId": "web-development",
+        "snippet": "بنيت نموذج ويب متجاوب بدل الورق"
+      }
+    ],
+    "t-ar-18": [
+      {
+        "skillId": "ai-work",
+        "snippet": "استخدمت ChatGPT لصياغة استعلامات SQL"
+      },
+      {
+        "skillId": "database",
+        "snippet": "استخدمت ChatGPT لصياغة استعلامات SQL ثم تحققت من كل نتيجة يدويًا على قاعدة البيانات."
+      }
+    ],
+    "t-ar-19": [],
+    "t-ar-20": [
+      {
+        "skillId": "statistics",
+        "snippet": "قست نمو البكتيريا في ثلاثة أوساط زراعية وسجلت النتائج في دفتر المختبر."
+      }
+    ],
+    "t-en-01": [
+      {
+        "skillId": "testing",
+        "snippet": "Wrote unit tests for the payment module and measured test coverage."
+      }
+    ],
+    "t-en-02": [
+      {
+        "skillId": "database",
+        "snippet": "Designed a relational database schema for a library system and wrote SQL queries for overdue books."
+      }
+    ],
+    "t-en-03": [
+      {
+        "skillId": "web-development",
+        "snippet": "Built the front-end of a student portal with HTML, CSS and JavaScript."
+      }
+    ],
+    "t-en-04": [
+      {
+        "skillId": "cyber",
+        "snippet": "Conducted a security assessment of the lab network, found two vulnerabilities and recommended firewall changes."
+      }
+    ],
+    "t-en-05": [
+      {
+        "skillId": "statistics",
+        "snippet": "Analysed survey responses from 120 students using descriptive statistics and a chi-square test."
+      }
+    ],
+    "t-en-06": [
+      {
+        "skillId": "project",
+        "snippet": "Created the project plan for our capstone, including milestones, a Gantt chart and weekly status tracking."
+      }
+    ],
+    "t-en-07": [
+      {
+        "skillId": "systems-analysis",
+        "snippet": "Interviewed clinic staff to understand how patient check-in currently works and drew a diagram of each step."
+      }
+    ],
+    "t-en-08": [
+      {
+        "skillId": "requirements",
+        "snippet": "Turned the client's wishes into a list of features with clear conditions for when each one is considered done."
+      }
+    ],
+    "t-en-09": [
+      {
+        "skillId": "db-operations",
+        "snippet": "Set up nightly copies of the company's data store and practised bringing it back after a simulated crash."
+      }
+    ],
+    "t-en-10": [
+      {
+        "skillId": "project",
+        "snippet": "Kept the team on schedule by splitting the work into phases, assigning owners and tracking deadlines every week."
+      }
+    ],
+    "t-en-11": [
+      {
+        "skillId": "testing",
+        "snippet": "Checked every screen of the app by hand against a list of expected behaviours and logged the bugs I found."
+      }
+    ],
+    "t-en-12": [
+      {
+        "skillId": "statistics",
+        "snippet": "Used Pandas and Matplotlib to compute averages and spread of sensor readings and plotted the trends."
+      }
+    ],
+    "t-en-13": [
+      {
+        "skillId": "software",
+        "snippet": "Built a REST service in Spring Boot and secured it with OAuth2 and JWT tokens."
+      }
+    ],
+    "t-en-14": [
+      {
+        "skillId": "web-development",
+        "snippet": "Developed the user dashboard in Vue.js with Tailwind."
+      }
+    ],
+    "t-en-15": [
+      {
+        "skillId": "ai-work",
+        "snippet": "Fine-tuned a BERT classifier with PyTorch to sort customer emails by topic."
+      }
+    ],
+    "t-en-16": [
+      {
+        "skillId": "requirements",
+        "snippet": "Gathered user stories from the librarians"
+      },
+      {
+        "skillId": "database",
+        "snippet": "designed the MySQL tables"
+      },
+      {
+        "skillId": "testing",
+        "snippet": "wrote Jest tests for the API"
+      }
+    ],
+    "t-en-17": [
+      {
+        "skillId": "systems-analysis",
+        "snippet": "Mapped the hospital's referral workflow with stakeholders"
+      },
+      {
+        "skillId": "web-development",
+        "snippet": "built a responsive web form to replace the paper process"
+      }
+    ],
+    "t-en-18": [
+      {
+        "skillId": "ai-work",
+        "snippet": "Used ChatGPT to draft SQL queries"
+      },
+      {
+        "skillId": "database",
+        "snippet": "draft SQL queries"
+      },
+      {
+        "skillId": "database",
+        "snippet": "checked each result against the database by hand"
+      }
+    ],
+    "t-en-19": [],
+    "t-en-20": []
+  }
+}

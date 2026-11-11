@@ -1,0 +1,104 @@
+# KAMIN task change log
+
+One file per finished task: what changed, where, and how to undo it.
+This folder is local only (not committed), like `Tasks/` and `resources/`.
+
+**Day summaries:** [day-2026-11-11.md](day-2026-11-11.md) covers Tasks 10–16, the open items, and where to continue (Task 17).
+
+| Task | Branch | Commit | PR (base) | Status | Log |
+|---|---|---|---|---|---|
+| 01 Official course map + one course IRI | `feat/official-course-map` | `f3599f5` | [#1](https://github.com/AmjdFouad/KAMIN/pull/1) (`main`) | Open, needs review + supervisor approval | [task-01.md](task-01.md) |
+| 02 Evidence levels | `feat/evidence-levels` | `2269bf3` | [#2](https://github.com/AmjdFouad/KAMIN/pull/2) (`feat/official-course-map`) | Open, needs review + supervisor approval | [task-02.md](task-02.md) |
+| 03 "Clue, not a guarantee" wording | `feat/clue-wording` | `62ace47` | [#3](https://github.com/AmjdFouad/KAMIN/pull/3) (`feat/evidence-levels`) | Open, needs review | [task-03.md](task-03.md) |
+| 04 Recompute + what changed + college | `feat/recompute-diff` | `4b27c0c` | [#4](https://github.com/AmjdFouad/KAMIN/pull/4) (`feat/clue-wording`) | Open, needs review + supervisor approval | [task-04.md](task-04.md) |
+| 05 My data review & correct + 3 UX fixes | `feat/my-data-review` | `b169d3b` | [#5](https://github.com/AmjdFouad/KAMIN/pull/5) (`feat/recompute-diff`) | Open, needs review + supervisor approval | [task-05.md](task-05.md) |
+| 06 Delete & withdraw consent | `feat/delete-withdraw` | `85de1d2` | [#6](https://github.com/AmjdFouad/KAMIN/pull/6) (`feat/my-data-review`) | Open, needs review + supervisor approval | [task-06.md](task-06.md) |
+| 07 Evaluation protocol + harness | `feat/eval-harness` | `a214a61` (5 commits) | [#7](https://github.com/AmjdFouad/KAMIN/pull/7) (`feat/delete-withdraw`) | Open, needs review | [task-07.md](task-07.md) |
+| 08 Improved local matching + comparison | `feat/improved-matching` | `85ce2ce` (4 commits) | [#8](https://github.com/AmjdFouad/KAMIN/pull/8) (`feat/eval-harness`) | Open, needs review + supervisor approval to switch engine; test set is AI-written | [task-08.md](task-08.md) |
+| 09 Four sections instead of ten | `ui/simple-nav` | `95d4dfb` | [#9](https://github.com/AmjdFouad/KAMIN/pull/9) (`feat/improved-matching`) | Open, needs review | [task-09.md](task-09.md) |
+| 10 Simple start screen | `ui/simple-start` | `436423e` | [#10](https://github.com/AmjdFouad/KAMIN/pull/10) (`ui/simple-nav`) | Open, needs review | [task-10.md](task-10.md) |
+| 11 Compact dashboard | `ui/compact-dashboard` | `76dbe68` | [#11](https://github.com/AmjdFouad/KAMIN/pull/11) (`ui/simple-start`) | Open, needs review | [task-11.md](task-11.md) |
+| 12 Plain student language | `ui/plain-copy` | `121bd78` | [#12](https://github.com/AmjdFouad/KAMIN/pull/12) (`ui/compact-dashboard`) | Open, needs review | [task-12.md](task-12.md) |
+| 13 Design tokens + contrast fix | `ui/compact-tokens` | `530d1cf` (15 commits) | [#13](https://github.com/AmjdFouad/KAMIN/pull/13) (`ui/plain-copy`) | Open, needs review | [task-13.md](task-13.md) |
+| 14 Shorter home page | `ui/short-landing` | `0339bed` | [#14](https://github.com/AmjdFouad/KAMIN/pull/14) (`ui/compact-tokens`) | Open, needs review | [task-14.md](task-14.md) |
+| 15 Usability click budget | `ui/usability-guards` | `4307c93`, `d7d3cff` | [#15](https://github.com/AmjdFouad/KAMIN/pull/15) (`ui/short-landing`) | Open, needs review | [task-15.md](task-15.md) |
+| 16 What runs where + network guards | `feat/runs-where` | `dc3fec6`, `8f31dd4` | [#16](https://github.com/AmjdFouad/KAMIN/pull/16) (`ui/usability-guards`) | Open, needs review | [task-16.md](task-16.md) |
+| 17 Test results page + changes | `feat/test-results-page` | `627a432`, `abdf9d6` | [#17](https://github.com/AmjdFouad/KAMIN/pull/17) (`feat/runs-where`) | Open, needs review | [task-17.md](task-17.md) |
+| 18 Browser-only trial mode | `feat/pilot-ready` | `db880be`, `8a4e4e9` | [#18](https://github.com/AmjdFouad/KAMIN/pull/18) (`feat/test-results-page`) | Open, needs review + **supervisor approval** | [task-18.md](task-18.md) |
+| 19 Suggested learning path (skeleton, planned) | `feat/learning-path` | `702364f`, `1b713b8` | [#19](https://github.com/AmjdFouad/KAMIN/pull/19) (`feat/pilot-ready`) | Open, needs review | [task-19.md](task-19.md) |
+| Audit of 01–19 | `chore/task-audit` | `7b758ab`, `80fed46`, `a41303b`, `29d1ae9` | [#20](https://github.com/AmjdFouad/KAMIN/pull/20) (`feat/learning-path`) | Open; baselines CI run to re-run | [audit-2026-11-11.md](audit-2026-11-11.md) |
+
+Starting point (original copy): `89ec64f Copy of KAMIN` on `main`. `main` has not been changed.
+
+## How the branches stack
+
+```
+main (89ec64f)
+ └─ feat/official-course-map  f3599f5  Task 01   PR #1 → main
+     └─ feat/evidence-levels  2269bf3  Task 02   PR #2 → feat/official-course-map
+         └─ feat/clue-wording 62ace47  Task 03   PR #3 → feat/evidence-levels
+             └─ feat/recompute-diff 4b27c0c  Task 04   PR #4 → feat/clue-wording
+                 └─ feat/my-data-review b169d3b  Task 05   PR #5 → feat/recompute-diff
+                     └─ feat/delete-withdraw 85de1d2  Task 06   PR #6 → feat/my-data-review
+                         └─ feat/eval-harness a214a61  Task 07   PR #7 → feat/delete-withdraw
+                             └─ feat/improved-matching 85ce2ce  Task 08   PR #8 → feat/eval-harness
+                                 └─ ui/simple-nav 95d4dfb  Task 09   PR #9 → feat/improved-matching
+                                     └─ ui/simple-start 436423e  Task 10   PR #10 → ui/simple-nav
+                                         └─ ui/compact-dashboard 76dbe68  Task 11   PR #11 → ui/simple-start
+                                             └─ ui/plain-copy 121bd78  Task 12   PR #12 → ui/compact-dashboard
+                                                 └─ ui/compact-tokens 530d1cf  Task 13   PR #13 → ui/plain-copy
+                                                     └─ ui/short-landing 0339bed  Task 14   PR #14 → ui/compact-tokens
+                                                         └─ ui/usability-guards d7d3cff  Task 15   PR #15 → ui/short-landing
+                                                             └─ feat/runs-where 8f31dd4  Task 16   PR #16 → ui/usability-guards
+```
+
+Each task branch contains all the tasks before it. Merge in order: #1 → #16, in number order.
+
+## General ways to undo
+
+**Before merging (PR still open):** close the PR on GitHub. Nothing reaches `main`.
+
+**Undo one task but keep the later ones** (on the newest branch):
+```bash
+git checkout ui/short-landing        # newest branch
+git revert <commit>                   # e.g. git revert 2269bf3
+npm test && npm run build             # later tasks may depend on it; fix conflicts if any
+```
+
+**Go back to how the code was before a task** (look only, no changes):
+```bash
+git checkout <commit>~1               # e.g. git checkout f3599f5~1  = original copy
+```
+
+**Undo after merging into `main`:** use GitHub's "Revert" button on the merged PR, or
+`git revert -m 1 <merge-commit>` on a new branch, then open a PR. Never force-push `main`.
+
+**Restore one file to before a task:**
+```bash
+git checkout <commit>~1 -- path/to/file
+```
+
+## Dependencies to keep in mind when reverting
+- Task 02 uses the course map, `courseIri()` and mapping status from Task 01. Reverting 01 alone breaks 02.
+- Task 03 adds a check to the Task 02 browser test (`e2e/evidence-levels.spec.js`). Reverting 02 alone conflicts with 03 in that file and in `src/App.jsx` / `src/styles.css`.
+- Task 03 can be reverted on its own with no conflicts.
+- Task 16: tests/networkGuard.test.js allowlists every network call (recall.worker.js, sw.js, pilotAnalytics.js). Task 18 changes pilotAnalytics.js, so update the allowlist and the manifest entry there.
+- Task 15: the click budget (e2e/usability-budget.json) is set to the routes after Tasks 09–15. Reverting a UI task (09–14) or commit 4307c93 changes those routes, so update the budget or revert d7d3cff too.
+- Task 14 can be reverted on its own with no conflicts (home page only).
+- Task 13 can be reverted step by step (one commit per file); see task-13.md.
+- Task 12 can be reverted on its own with no conflicts (wording only).
+- Task 11 can be reverted on its own with no conflicts (dashboard UI only).
+- Task 10 can be reverted on its own with no conflicts (start screen only).
+- Task 09 can be reverted on its own with no conflicts (navigation only).
+- Task 08 can be reverted on its own with no conflicts. It needs Task 07 (harness) underneath.
+- Task 07 can be reverted on its own with no conflicts (tooling and docs only).
+- Task 06 can be reverted on its own with no conflicts. It needs Task 04 (recompute) and Task 05 (My data) underneath.
+- Task 05 can be reverted on its own with no conflicts. It needs Task 04 (recompute) underneath.
+- Task 04 can be reverted on its own with no conflicts. Reverting 01 or 02 under it breaks it (it uses the course map and evidence levels).
+
+## Local-only files (never committed)
+- `Tasks/`: the task briefs.
+- `resources/`: source files you dropped in (catalog PDF, matrices, `.rq` queries).
+- `design-review/`: screenshots written by `e2e/redesign.spec.js`.
+- `run-kamin-local.cmd`: the launcher (1 run app, 2 all tests, 3 Task 01 tests).
+- `log/`: this folder.
