@@ -44,6 +44,12 @@ export const RUNTIME_MANIFEST = Object.freeze([
     { ar: 'يقارن قدراتك بمتطلبات المسارات المرجعية بقواعد وشبكة علاقات محلية، ويشرح الأدلة والفجوات.', en: 'Compares your capabilities with reference pathways using rules and a local relationship graph, and explains evidence and gaps.' },
     { ar: 'قدراتك وهدفك واهتماماتك', en: 'Your capabilities, goal and interests' },
     'session', ['src/matching', 'src/network']),
+  // Task 19: planned feature, early version. The list is a local file reviewed by the team; nothing is fetched.
+  f('learning-path', 'browser',
+    { ar: 'مسار التعلم المقترح (ميزة مخطط لها)', en: 'Suggested learning path (planned feature)' },
+    { ar: 'يقارن مستويات أدلتك بما يتطلبه المجال الذي تختاره، ثم يقترح من قائمة محلية يراجعها الفريق ما يسدّ الفجوة فقط، مع سبب كل اقتراح. روابط المزوّدين نص للعرض فقط ولا يُجلب منها شيء.', en: 'Compares your evidence levels with what the field you choose requires, then suggests, from a local list the team reviews, only what closes that gap, with the reason for each. Provider links are display text only; nothing is fetched from them.' },
+    { ar: 'مستويات أدلة قدراتك، والمجال الذي تختاره (لا يُحفظ)', en: 'Your capabilities’ evidence levels, and the field you choose (not kept)' },
+    'nowhere', ['src/path/gap.js', 'src/path/suggest.js', 'src/catalog/learning-opportunities.json', 'src/components/LearningPath.jsx']),
   f('project-suggestion', 'browser',
     { ar: 'اقتراح القدرات من وصف مشروع', en: 'Suggesting capabilities from a project description' },
     { ar: 'يقترح قدرات من وصف تكتبه، بمعجم محلي مضمّن في الموقع. لا يُرسل النص إلى أي خدمة.', en: 'Suggests capabilities from a description you write, using a local word list shipped with the site. The text is not sent anywhere.' },
