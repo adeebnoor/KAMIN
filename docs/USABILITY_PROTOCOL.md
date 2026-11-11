@@ -1,6 +1,6 @@
 # Usability protocol: six tasks with FCIT students
 
-Task 15 · **Status: draft, not started.** Do not recruit anyone or run a session until the supervisor has approved the consent form and this protocol. The wider pilot plan is in [`PILOT_PROTOCOL_DRAFT.md`](PILOT_PROTOCOL_DRAFT.md); this protocol is the short usability part of it.
+Task 15 · **Status: approved by the supervisor (recorded 2026-11-11); no session has taken place yet.** The consent text is `pilot-consent-v1-2026-11-11` in `src/content/pilotConsent.js`. Before the first session, write down where the study files are kept, when they are deleted, and the session dates (see the open items in `PILOT_PROTOCOL_DRAFT.md`). The wider pilot plan is in [`PILOT_PROTOCOL_DRAFT.md`](PILOT_PROTOCOL_DRAFT.md); this protocol is the short usability part of it.
 
 ## Purpose
 Check whether students can **find and finish** the six tasks without help. The automated click budget ([`USABILITY_BASELINE.md`](USABILITY_BASELINE.md)) cannot measure this, because the script already knows the route.

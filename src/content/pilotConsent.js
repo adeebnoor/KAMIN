@@ -1,12 +1,13 @@
 // Task 18 · the trial consent text and the end-of-session form, in Arabic and English.
-// STATUS: DRAFT. The supervisor must approve this text before any participant sees it. After approval,
-// set `approved` to true, put the approval date in `approvedOn` and change `version`; the version is
-// written into every study file so the team knows which text a participant agreed to.
+// STATUS: APPROVED by the supervisor (approval recorded by the team on 2026-11-11). The version is
+// written into every study file so the team knows which text a participant agreed to. Any change to the
+// text needs a new approval and a new `version`; set `approved` back to false until then (the screen
+// then shows the draft notice again).
 
 export const PILOT_CONSENT = Object.freeze({
-  version: 'pilot-consent-draft-2026-11-11',
-  approved: false,
-  approvedOn: null,
+  version: 'pilot-consent-v1-2026-11-11',
+  approved: true,
+  approvedOn: '2026-11-11',
   ar: {
     title: 'المشاركة في تجربة كامن',
     draftNotice: 'نص مسودة لم يعتمده المشرف بعد. لا تُستخدم مع مشاركين قبل اعتماده.',

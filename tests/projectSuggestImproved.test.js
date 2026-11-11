@@ -70,9 +70,11 @@ describe('improved project-suggestion engine', () => {
     expect(readdirSync('src/ai/lexicon')).toEqual(['capabilities.json'])
   })
 
-  it('the UI setting defaults to the current lexicon until the supervisor reviews the comparison', async () => {
-    expect(PROJECT_SUGGEST_METHOD).toBe('lexicon')
-    expect((await suggestForProject('Wrote SQL queries.')).version).toBe('kamin-project-suggest-lexicon-v1')
-    expect((await suggestForProject('Wrote SQL queries.', 'improved')).version).toBe(PROJECT_SUGGEST_IMPROVED_VERSION)
+  // Changed on 2026-11-11: the supervisor approved the comparison, so the app now uses the improved
+  // engine. The lexicon stays available by name as the measured baseline.
+  it('the UI uses the improved engine since the supervisor approved the comparison; the lexicon stays selectable', async () => {
+    expect(PROJECT_SUGGEST_METHOD).toBe('improved')
+    expect((await suggestForProject('Wrote SQL queries.')).version).toBe(PROJECT_SUGGEST_IMPROVED_VERSION)
+    expect((await suggestForProject('Wrote SQL queries.', 'lexicon')).version).toBe('kamin-project-suggest-lexicon-v1')
   })
 })

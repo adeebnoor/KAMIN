@@ -160,7 +160,8 @@ describe('synthetic transcript and consent text', () => {
   })
   it('the consent text exists in both languages, says voluntary, on this device, and how to withdraw', () => {
     expect(PILOT_CONSENT.version).toMatch(new RegExp(schema.properties.consentVersion.pattern))
-    expect(PILOT_CONSENT.approved).toBe(false) // flips only after the supervisor approves the text
+    // Changed on 2026-11-11: the supervisor approved the text, so it is versioned as v1 and dated.
+    expect(PILOT_CONSENT).toMatchObject({ approved: true, approvedOn: '2026-11-11', version: 'pilot-consent-v1-2026-11-11' })
     for (const lang of ['ar', 'en']) {
       const c = PILOT_CONSENT[lang]
       expect(c.points.length).toBeGreaterThanOrEqual(5)

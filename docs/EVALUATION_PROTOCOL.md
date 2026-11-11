@@ -20,6 +20,8 @@ Methods compared on the **same frozen set**:
 | `embedding` | pinned local MiniLM (`src/semantic/config.js`): each sentence vs. each capability's label + short description (`skill-descriptions.json`), AR and EN; best sentence per capability, suggested at or above the threshold, at most 4 | `nazeh-embed-sentence-v1+<revision>` |
 | `improved` | Task 08: stronger AR/EN normalisation + strong/weak synonym lexicon (`src/ai/lexicon/capabilities.json`), built on the development set only | `kamin-project-suggest-improved-v1` |
 
+**In the app:** the project assistant uses `improved` since the supervisor approved the comparison in `eval/project-suggest/results/2026-11-10-comparison.md` (approval recorded 2026-11-11; setting in `src/ai/suggestSettings.js`). `lexicon` stays the measured baseline. The human-written `testset-v2.json` is still to be written, frozen and run; until then the improved engine's results on the AI-written set remain preliminary.
+
 Numbers are reported per language (Arabic, English) and overall. **Results that have not been
 measured with this harness are never presented.**
 

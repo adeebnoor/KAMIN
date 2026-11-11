@@ -157,7 +157,7 @@ export function renderSection(lang, data) {
   const evaluationCard = card('evaluation', t('تقييم اقتراح القدرات', 'Capability-suggestion evaluation'), evalBody)
 
   const pending = [
-    ['usability-study', t('اختبار الاستخدام مع طلاب الكلية (5 طلاب أو أكثر)', 'Usability test with FCIT students (5 or more)'), t('البروتوكول مسودة؛ ينتظر موافقة المشرف على نموذج الموافقة.', 'The protocol is a draft; it waits for the supervisor to approve the consent form.')],
+    ['usability-study', t('اختبار الاستخدام مع طلاب الكلية (5 طلاب أو أكثر)', 'Usability test with FCIT students (5 or more)'), t('اعتمد المشرف نص الموافقة؛ لم تُعقد أي جلسة بعد.', 'The supervisor approved the consent text; no session has taken place yet.')],
     ['human-test-set', t('مجموعة اختبار ثانية يكتبها ويصنّفها شخصان', 'A second test set written and labelled by two people'), t('لم تُكتب بعد.', 'Not written yet.')],
     ['pilot', t('التجربة الجامعية وعدد المشاركين', 'University pilot and number of participants'), t('لم تبدأ. الأرقام في صفحة التحقق أهداف وليست نتائج.', 'Not started. The numbers on the validation page are targets, not results.')],
   ]

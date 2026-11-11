@@ -134,11 +134,11 @@ for (const lang of ['ar', 'en']) test(`outside pilot mode nothing changes: no co
   expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('kamin-pilot')))).toEqual([])
 })
 
-test('the consent screen passes axe and fits 360px in Arabic', async ({ page }) => {
+test('the approved consent screen shows no draft notice, passes axe and fits 360px in Arabic', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/ar/?pilot=1')
   await expect(page.locator('.pilot-consent')).toBeVisible()
-  await expect(page.getByTestId('pilot-draft-notice')).toBeVisible()
+  await expect(page.getByTestId('pilot-draft-notice')).toHaveCount(0) // approved by the supervisor (2026-11-11)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   const axe = await new AxeBuilder({ page }).include('.pilot-dialog').analyze()
   expect(axe.violations.filter(v => ['serious', 'critical'].includes(v.impact)), JSON.stringify(axe.violations)).toEqual([])
