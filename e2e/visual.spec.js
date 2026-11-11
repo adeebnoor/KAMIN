@@ -5,6 +5,10 @@ import AxeBuilder from '@axe-core/playwright'
 
 // Discover every built public page: new pages cannot silently escape the gate.
 const pages=(await readdir('dist/ar')).filter(file=>file.endsWith('.html')).sort()
+// Task 17: tests.html is regenerated from each real test run (counts, dates, the list of changes), so
+// a pixel baseline would break on every run by design. It keeps every other check below (one h1,
+// fonts, no horizontal scroll); its content is tested in e2e/test-results-page.spec.js.
+const GENERATED_EACH_RUN=new Set(['tests.html'])
 for(const lang of ['ar','en'])for(const file of pages){
   test(`public design ${lang}/${file}`,async({page},info)=>{
     await page.goto(`/${lang}/${file==='index.html'?'':file}`)
@@ -40,7 +44,7 @@ for(const lang of ['ar','en'])for(const file of pages){
     // The matcher settles consecutive full-page captures. Save the candidate
     // afterwards so the proposal is the same settled layout the gate evaluates.
     try{
-      await expect(page).toHaveScreenshot([lang,file.replace('.html','.png')],{fullPage:true,scale:'css',timeout:15000})
+      if(!GENERATED_EACH_RUN.has(file))await expect(page).toHaveScreenshot([lang,file.replace('.html','.png')],{fullPage:true,scale:'css',timeout:15000})
     }finally{
       await page.screenshot({path:destination,fullPage:true,scale:'css',animations:'disabled',caret:'hide'})
     }
