@@ -110,7 +110,7 @@ docker run --rm --ipc=host -e CI=true -v "$PWD/../kamin-linux-src:/src:ro" mcr.m
 **Results after the change:**
 - Linux (Playwright image, as CI): unit 383/383, build passes (218.7 of 228 KiB), e2e **408 passed, 0 failed, 0 on retry**.
 - Windows (this machine): unit 383/383, build passes, e2e 405 passed, 3 failed (the three Windows line breaks above), 0 flaky.
-- CI on GitHub: see the PR; the visual gate still fails there until the baselines are renewed (separate, see `log/visual-gate-2026-11-12.md` on branch `chore/visual-gate-investigation`, commit `fddc415`, kept apart from this PR).
+- CI on GitHub (run 43277179441, `ecc326a`): unit 383/383, build passes, e2e **408 passed, 0 failed** (1 flaky: the Task 13 `compact-layout` My data check below, passed on retry); the page-length test passed. The job still fails, only at the visual gate (74 failed, 22 passed, the same 74 as on `main`), until the baselines are renewed. The job took 19 min 15 s of its 20-minute limit (separate, see `log/visual-gate-2026-11-12.md` on branch `chore/visual-gate-investigation`, commit `fddc415`, kept apart from this PR).
 
 **Seen in CI, not changed here:** `e2e/compact-layout.spec.js` (Task 13) was flaky once on the phone ("بياناتي: app content", passed on retry). It is the My data sideways scroll recorded above, which the 150ms check sometimes catches. Task 22 fixes the page.
 
