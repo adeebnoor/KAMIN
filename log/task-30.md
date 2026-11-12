@@ -6,6 +6,8 @@
   - `b5702e6`: one unit test accepts Windows line endings (see "Found during the work").
   - `fbc4b1d`: the guards, the budget, the baseline document and the raw data.
   - `9a4e870`: `public/tests.html`, generated from the runs at `fbc4b1d`.
+  - `05d36d9`: the page-length and 360px numbers are attached to `reports/playwright.json`, so they can be read from CI.
+  - `51f973a`: the budget uses the Linux numbers measured by CI (see "CI on Linux").
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/22 (base `main`).
 - **Size:** 10 files changed, +962 / −9 (616 of the added lines are the raw data file).
 - **Supervisor approval needed:** no. Tests and documents only; no app code, consent text, evidence, storage or ontology changed.
@@ -71,13 +73,54 @@ Desktop 1280×720, phone Pixel 7 412×839. The full tables are in `docs/USABILIT
 - **`npm test` was not green on this machine at the start:** 1 of 383 failed. Git here checks files out with Windows line endings (`core.autocrlf=true`) and `tests/designTokens.test.js` expected `\n` between two import lines of `src/main.jsx`. The check now accepts both line endings (commit `b5702e6`, separate so it can be dropped). It passes on Linux CI either way.
 - **Playwright could not download its browser on this machine** (its downloader timed out). The same file was downloaded with `curl` and unpacked into the Playwright cache. No project file changed for this.
 
+## CI on Linux (follow-up, 2026-11-12)
+PR #22 failed CI although it was green here. Two steps failed: `npm run e2e` (because of this task) and the public-page visual gate (not because of this task: it fails the same way on `main`, see `log/visual-gate-2026-11-12.md` on branch `chore/visual-gate-investigation`, commit `fddc415`, kept apart from this PR).
+
+**What failed:** `courses (en) is 5.6 screens long (3418px in a 612px window). Budget: 5.3 screens` (desktop). Same number on the first try and the retry, in both CI runs (`0e054f6`, `05d36d9`). Run `05d36d9` shows as "cancelled": the job reached its 20-minute limit (`timeout-minutes: 20` in `.github/workflows/ci.yml`) while uploading artifacts after the visual step, after both failures above had already happened.
+
+**Why:** the budget was measured on Windows; CI runs Linux. The numbers were read from the CI artifact (`test-results-page` → `reports/playwright.json`, attachments added in `05d36d9`) and reproduced to the pixel in the `mcr.microsoft.com/playwright:v1.63.0-noble` Docker image, 3 more times. Timing is not the cause: Courses was measured every 100ms up to 4s, with and without 6× CPU slowdown, on both systems, and its height never changed after the lazy learning path appeared (100–300ms). The fonts are not the cause: Chromium reports the same bundled fonts and glyph counts on both. The cause is lines that sit exactly at the edge of their box:
+- Desktop EN, every course card: "Review this judgment" + "Contest this judgment" are 194.23 + 219.70px on Windows and fit in the 425px row; on Linux 198 + 221px, so the second button goes to a new row (+53px per card, 3418 − 3257 = 161px).
+- Phone AR, every course card: "ترتيب مبدئي" + the note fill the 346px row exactly; Windows breaks the line, Linux does not (−59px per card).
+- English Review at 360px: the Grade 4 field is 33px wide for 34px of text on Windows, 34px on Linux.
+
+**What changed** (`e2e/usability-budget.json`; every other number was already identical on Linux):
+
+| Budget | Was (Windows) | Now (Linux) | Why |
+|---|---|---|---|
+| `screens` desktop EN courses | 5.3 | 5.6 | Needed: CI fails at 5.6 > 5.5 allowed. Two buttons per card wrap on Linux. |
+| `screens` phone AR courses | 6.7 | **6.2** (stricter) | Linux measures 6.2. Keeping 6.7 would let Courses grow 0.7 screen on CI unnoticed. |
+| `screens` phone AR matches | 24.3 | 24.4 | Linux measures 24.4 (+24px). The budget is the reference measurement; this uses 0.1 of the allowance less. |
+| `screens` phone AR studio | 5.5 | 5.6 | Linux measures 5.6 (+52px); same reason. |
+| `screens` phone EN courses | 7.7 | 7.8 | Linux measures 7.8 (+50px); same reason. |
+| `screens` phone EN studio | 6.3 | 6.4 | Linux measures 6.4 (+26px); same reason. |
+| `cutOffInputs360` review EN | 18 | **17** (stricter) | Linux measures 17. |
+
+The four +0.1 rows would pass CI without a change (each is within the 3% allowance). They were set so that every budget is the Linux measurement, as the user asked; then the 3% allowance stays free for real differences. The 3% allowance itself is unchanged: the two Courses differences (+5%, −7%) are one wrapped line repeated in every card, and a larger allowance would hide real growth on every view.
+
+**Also written:** `docs/usability/before-task30-linux.json` (Linux raw data; the Windows file keeps its numbers and now points to it) and the section "Windows and Linux" in `docs/USABILITY_BASELINE.md` (before table now Linux).
+
+**Consequence on Windows:** `npm run e2e` on this machine fails 3 tests: phone AR courses (6.7 > 6.4) and English review cut-off fields (18 > 17, both projects). These are the Windows line breaks above, not regressions. To get the CI result here, run the suite in the Playwright Linux image (Docker Desktop):
+```bash
+git -c core.autocrlf=false archive HEAD | tar -x -C ../kamin-linux-src
+docker run --rm --ipc=host -e CI=true -v "$PWD/../kamin-linux-src:/src:ro" mcr.microsoft.com/playwright:v1.63.0-noble   bash -lc 'cp -r /src /work && cd /work && npm ci && npm run build && npm run e2e'
+```
+
+**Not changed:** `e2e/zz-probe.spec.js` (the timing probe used to rule out timing) stays out of git. No test, check or allowance was removed or loosened.
+
+**Results after the change:**
+- Linux (Playwright image, as CI): unit 383/383, build passes (218.7 of 228 KiB), e2e **408 passed, 0 failed, 0 on retry**.
+- Windows (this machine): unit 383/383, build passes, e2e 405 passed, 3 failed (the three Windows line breaks above), 0 flaky.
+- CI on GitHub: see the PR; the visual gate still fails there until the baselines are renewed (separate, see `log/visual-gate-2026-11-12.md` on branch `chore/visual-gate-investigation`, commit `fddc415`, kept apart from this PR).
+
+**Seen in CI, not changed here:** `e2e/compact-layout.spec.js` (Task 13) was flaky once on the phone ("بياناتي: app content", passed on retry). It is the My data sideways scroll recorded above, which the 150ms check sometimes catches. Task 22 fixes the page.
+
 ## Not done here (belongs to later tasks, as the brief says)
 - Task 20 deletes `knownProblems["back-button"]`. Task 25 deletes `knownProblems["message-covers-heading"]`.
 - Task 22 sets `sidewaysScroll360` and `cutOffInputs360` for review and my data to 0.
 - Each UI task lowers the `screens` budget of the view it shortens.
 - After Tasks 20–29: rerun and fill the "After" column in `docs/USABILITY_BASELINE.md`.
 
-## Results at the time
+## Results at the time (before the CI follow-up)
 - Unit tests: 383 passed (was 382 passed, 1 failed on this machine; 383 on a checkout with LF line endings).
 - Build: passes at 218.7 of 228 KiB (unchanged).
 - E2E: **408 passed, 0 failed, 0 on retry** (was 388; +20 = 10 tests × 2 projects). The 388 were run and green on this machine before any change.
