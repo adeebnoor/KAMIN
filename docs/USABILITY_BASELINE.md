@@ -73,7 +73,9 @@ These are the six tasks from the 13 Oct usability run. Each journey starts with 
 
 ## Page length and layout (Task 30)
 
-Measured 2026-11-12 on branch `ui2/guards`, before Tasks 20–29 · Playwright Chromium · synthetic example · the same two projects as above (desktop 1280×720, phone Pixel 7 412×839). Raw data: [`usability/before-task30.json`](usability/before-task30.json). The numbers were the same, to the pixel, in three runs.
+Measured 2026-11-12 on branch `ui2/guards`, before Tasks 20–29 · Playwright Chromium · synthetic example · the same two projects as above (desktop 1280×720, phone Pixel 7 412×839).
+
+**Reference machine: Linux, as in CI.** The quality gate runs on GitHub's `ubuntu-24.04`, so the numbers below and the budget are the Linux numbers: the CI run of `05d36d9` (GitHub Actions run 43259280915), repeated to the pixel three more times in the `mcr.microsoft.com/playwright:v1.63.0-noble` image. Raw data: [`usability/before-task30-linux.json`](usability/before-task30-linux.json). The first measurement was taken on Windows ([`usability/before-task30.json`](usability/before-task30.json)); see [Windows and Linux](#windows-and-linux) for the views that differ and why.
 
 Task 15 counts clicks and choices. It did not see a 28-screen Matches page, a table that scrolls sideways, cut-off course names, Back leaving the site, or a message on top of the heading. `e2e/page-length.spec.js` and `e2e/a11y-all-views.spec.js` open **every app view** (the list `APP_VIEWS` in `e2e/nav.js`, 11 views) in Arabic and English on both projects and measure these.
 
@@ -89,10 +91,10 @@ Task 15 counts clicks and choices. It did not see a 28-screen Matches page, a ta
 | Start screen (no record yet) | 1.1 | 1.1 | 1.0 | 1.1 | not measured yet |
 | Review (synthetic example) | 2.8 | 2.8 | 2.7 | 3.2 | not measured yet |
 | Dashboard (right after approval) | 1.6 | 1.7 | 2.2 | 2.5 | not measured yet |
-| Matches | 13.0 | 14.5 | 24.3 | **28.1** | not measured yet |
-| Courses | 4.8 | 5.3 | 6.7 | 7.7 | not measured yet |
+| Matches | 13.0 | 14.5 | 24.4 | **28.1** | not measured yet |
+| Courses | 4.8 | 5.6 | 6.2 | 7.8 | not measured yet |
 | Compare (empty) | 1.1 | 1.1 | 1.0 | 1.2 | not measured yet |
-| Show connections | 4.7 | 5.1 | 5.5 | 6.3 | not measured yet |
+| Show connections | 4.7 | 5.1 | 5.6 | 6.4 | not measured yet |
 | Interests & goal (before consent) | 1.3 | 1.4 | 1.6 | 1.8 | not measured yet |
 | My data: review & correct | 2.9 | 2.9 | 2.6 | 2.6 | not measured yet |
 | Consent, saving & deletion | 6.3 | 6.6 | 7.1 | 7.9 | not measured yet |
@@ -102,12 +104,26 @@ The "before" columns are the budget in [`e2e/usability-budget.json`](../e2e/usab
 
 **Not the same numbers as the task brief.** The brief (`Tasks/ui/30-…`) lists numbers from a hand walk-through in other window sizes: desktop 1366×768 English and phone 390×844 Arabic (for example Matches 13.4 and 27.2 screens). Those were measured by the brief's author, not by this suite, and are not repeated here. Window size changes the result, so compare a later run only with the table above.
 
+### Windows and Linux
+The same code gives the same numbers on both systems for every view except the ones below. The fonts are the same (both use the bundled Inter and Noto Sans Arabic; Chromium reports the same fonts and glyph counts). Windows and Linux measure the same text a fraction of a pixel differently, and a line that sits exactly at the edge of its box breaks on one system and not on the other.
+
+| View, project, language | Windows | Linux | What breaks differently |
+|---|---|---|---|
+| Courses, desktop EN | 5.3 (3257px) | **5.6** (3418px) | In every course card, "Review this judgment" and "Contest this judgment" are 194.23 + 219.70px wide on Windows and fit next to each other in the 425px row; on Linux they are 198 + 221px and the second button goes to a new row (+53px per card). |
+| Courses, phone AR | 6.7 (4619px) | **6.2** (4323px) | In every course card, "ترتيب مبدئي" and the note next to it fill the 346px row exactly. Windows breaks the line, Linux does not (−59px per card). |
+| Courses, phone EN | 7.7 (5338px) | 7.8 (5388px) | One line more in the last card's reasons. |
+| Show connections, phone AR / EN | 5.5 / 6.3 | 5.6 / 6.4 | 52px / 26px longer on Linux. |
+| Matches, phone AR | 24.3 | 24.4 | 24px longer on Linux. |
+| Review at 360px, EN: cut-off fields | 18 | 17 | The Grade 4 field is 33px wide for 34px of text on Windows, 34px on Linux. |
+
+The budget uses the Linux numbers because CI decides. On Windows, `npm run e2e` therefore fails two checks, both because Windows wraps a line that Linux does not (Courses on the phone in Arabic, 6.7 > 6.4 allowed; Review cut-off fields in English, 18 > 17). To get the CI result on a Windows machine, run the suite in the Playwright image: see `log/task-30.md`. The 3% allowance was not changed: the two Courses differences (+5% and −7%) are one wrapped line repeated in every card, and a larger allowance would hide real growth on every other view.
+
 ### Known layout problems at 360px (recorded, not hidden)
 The same counts were measured in both projects.
 
 | View | Wider than its box | Cut-off text fields (AR / EN) | What it is | Fixed by |
 |---|---|---|---|---|
-| Review | 1 | 14 / 18 | The course table is 650px (AR) or 717px (EN) wide in a 292px box. Code and name fields are 40–42px wide, so every code and name is cut; in English four grades are cut too. | Task 22 |
+| Review | 1 | 14 / 17 | The course table is 650px (AR) or 717px (EN) wide in a 292px box. Code and name fields are 40–42px wide, so every code and name is cut; in English three grades are cut too (four on Windows). | Task 22 |
 | My data: review & correct | 3 | 2 / 6 | **The whole page scrolls sideways**: the content is 702px wide in a 360px window. Course names are cut. | Task 22 |
 | Matches | 1 | 0 | The pathway comparison table (600px in a 292px box). It is a labelled scroll region. | No task yet |
 | Show connections | 2 | 0 | The relationship map (1000px in a 326px box, a labelled scroll region) and the RDF list (650px in 294px). | No task yet |

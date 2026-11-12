@@ -2,7 +2,7 @@
   "commit": "ui2/guards (Task 30), app code of dba572c (main), before Tasks 20-29",
   "measured": "2026-11-12",
   "browser": "Playwright Chromium 153; desktop-chromium = Desktop Chrome 1280x720, mobile-chromium = Pixel 7 412x839; the 360px checks use a 360x740 window in both projects",
-  "note": "Before Tasks 20-29. Specs: e2e/page-length.spec.js, e2e/a11y-all-views.spec.js. Keys end in the language (.ar / .en). Copied from test-results/usability.json.",
+  "note": "Before Tasks 20-29, measured on Windows 11. The budget uses the Linux numbers of the same code (before-task30-linux.json, as in CI); Courses, Show connections, phone Matches and the English Review cut-off fields differ, see docs/USABILITY_BASELINE.md (Windows and Linux). Specs: e2e/page-length.spec.js, e2e/a11y-all-views.spec.js. Keys end in the language (.ar / .en). Copied from test-results/usability.json.",
   "desktop-chromium": {
     "axe.ar": {
       "start": [],
