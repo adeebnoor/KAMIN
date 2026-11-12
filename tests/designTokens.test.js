@@ -21,7 +21,7 @@ describe('design tokens', () => {
     const declarations = [...tokens.matchAll(/:root\{([^}]*)\}/g)].flatMap(m => m[1].split(';')).map(d => d.trim()).filter(Boolean)
     expect(declarations.filter(d => !d.startsWith('--'))).toEqual([])
     expect(readFileSync('src/main.jsx', 'utf8')).toMatch(/import '\.\/tokens\.css'\r?\nimport '\.\/cards\.css'/)
-    expect(readFileSync('src/main.jsx', 'utf8')).toMatch(/import '\.\.\/public\/brand\.css'\nimport '\.\/tokens\.css'/)
+    expect(readFileSync('src/main.jsx', 'utf8')).toMatch(/import '\.\.\/public\/brand\.css'\r?\nimport '\.\/tokens\.css'/)
   })
 
   it('no hard-coded spacing between 4px and 40px outside the token file', () => {
