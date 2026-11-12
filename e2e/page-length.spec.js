@@ -30,6 +30,9 @@ for (const lang of LANGS) test(`page length: no app view is longer than its budg
   const measured = {}
   await walkAppViews(page, lang, async view => { measured[view] = await pageLength(page) })
   results[`page-length.${lang}`] = measured
+  // In CI, test-results/ is emptied by the later `npm run visual` step, but reports/playwright.json
+  // (the test-results-page artifact) keeps this attachment: the numbers measured on Linux.
+  await info.attach(`page-length.${lang}.json`, { body: JSON.stringify(measured), contentType: 'application/json' })
   for (const [view, m] of Object.entries(measured)) {
     expect.soft(m.screens, `${view} (${lang}) is ${m.screens} screens long (${m.scrollHeight}px in a ${m.clientHeight}px window). Budget: ${budget[view]} screens, plus the allowance.`).toBeLessThanOrEqual(screensAllowed(budget[view]))
   }
@@ -37,12 +40,13 @@ for (const lang of LANGS) test(`page length: no app view is longer than its budg
 
 test.describe('on a 360px screen', () => {
   test.use({ viewport: { width: 360, height: 740 } })
-  for (const lang of LANGS) test(`360px: nothing scrolls sideways and no text field cuts its text (${lang})`, async ({ page }) => {
+  for (const lang of LANGS) test(`360px: nothing scrolls sideways and no text field cuts its text (${lang})`, async ({ page }, info) => {
     test.setTimeout(90_000)
     const sideways = {}, cut = {}
     await walkAppViews(page, lang, async view => { sideways[view] = await sidewaysScroll(page); cut[view] = await cutOffInputs(page) })
     results[`sideways-scroll-360.${lang}`] = sideways
     results[`cut-off-inputs-360.${lang}`] = cut
+    await info.attach(`layout-360.${lang}.json`, { body: JSON.stringify({ sideways, cut }), contentType: 'application/json' })
     for (const view of APP_VIEWS) {
       expect.soft(sideways[view].length, `${view} (${lang}) has content wider than its box: ${sideways[view].join(' | ')}`).toBeLessThanOrEqual(BUDGET.sidewaysScroll360[view] ?? 0)
       expect.soft(cut[view].length, `${view} (${lang}) has text fields that cut their text: ${cut[view].join(' | ')}`).toBeLessThanOrEqual(BUDGET.cutOffInputs360[view]?.[lang] ?? 0)
