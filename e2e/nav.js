@@ -1,6 +1,8 @@
 // Task 09 · the app has four sections (My capabilities, My next step, Interests & goal, My data).
 // Older menu names now live in a section, sometimes on a tab. Tests use these helpers instead of
 // clicking menu labels, so a label change touches one file.
+import { TABS, sectionOf } from '../src/navigation.js'
+
 const PLACES = {
   'مهاراتي': ['home'], 'My skills': ['home'], 'لوحة قدراتي': ['home'], 'Capability dashboard': ['home'], 'قدراتي': ['home'], 'My capabilities': ['home'],
   'فرصي': ['next', 'فرصي'], 'Matches': ['next', 'Matches'],
@@ -52,4 +54,62 @@ export async function openOtherOptions(page) {
 export async function openDashboardMore(page) {
   const more = page.getByTestId('dashboard-more')
   if (!(await more.evaluate(el => el.open))) await more.locator('summary').click()
+}
+
+// ---------- Task 30 · every app view, for checks that must cover all of them ----------
+const WORDS = {
+  ar: { open: /افتح مساحة العمل/, demo: 'جرّب المثال التوضيحي', consent: /أوافق صراحةً/, approve: /أعتمد السجل/ },
+  en: { open: /Open workspace/, demo: 'Try synthetic demo', consent: /I explicitly consent/, approve: /Approve transcript/ },
+}
+
+// In walking order. The start screen and the sample review come before approval; the rest are
+// opened with the approved synthetic example. A new view must be added here to be checked.
+export const APP_VIEWS = Object.freeze(['start', 'review', 'dashboard', 'matches', 'courses', 'compare', 'studio', 'insight', 'mydata', 'privacy', 'audit'])
+
+export async function openAppWindow(page, lang = 'ar') {
+  await page.goto(`/${lang}/`)
+  await page.getByRole('button', { name: WORDS[lang].open }).first().click()
+  await page.getByRole('dialog').waitFor()
+}
+
+export async function loadSample(page, lang = 'ar') {
+  await page.getByRole('dialog').getByRole('button', { name: WORDS[lang].demo, exact: true }).click()
+  await page.locator('.approval-consent').waitFor()
+}
+
+export async function approveSample(page, lang = 'ar') {
+  await page.getByRole('checkbox', { name: WORDS[lang].consent }).check()
+  await page.getByRole('button', { name: WORDS[lang].approve }).last().click()
+  await page.locator('.capability-list').waitFor()
+}
+
+// Open a view by its id (src/navigation.js): its section, then its tab if it has one.
+export async function openAppView(page, view, lang = 'ar') {
+  const section = sectionOf(view)
+  await openSection(page, section)
+  const tab = TABS[section]?.find(item => item.view === view)
+  if (tab) await openTab(page, tab.labels[lang])
+}
+
+// Wait until the fonts are loaded and the view has stopped changing height (lazy parts are in).
+export async function settle(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    const wrap = document.querySelector('.app-content-wrap')
+    for (let i = 0, last = -1, same = 0; i < 40 && same < 3; i++) {
+      await new Promise(resolve => setTimeout(resolve, 100))
+      const height = wrap ? wrap.scrollHeight : 0
+      same = height === last ? same + 1 : 0
+      last = height
+    }
+  })
+}
+
+// Walk every app view once with the synthetic example and call visit(view) on each one.
+export async function walkAppViews(page, lang, visit) {
+  const stop = async view => { await settle(page); await visit(view) }
+  await openAppWindow(page, lang); await stop('start')
+  await loadSample(page, lang); await stop('review')
+  await approveSample(page, lang); await stop('dashboard')
+  for (const view of APP_VIEWS.slice(3)) { await openAppView(page, view, lang); await stop(view) }
 }

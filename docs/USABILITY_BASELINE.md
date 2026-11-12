@@ -4,6 +4,8 @@ Task 15 · measured 2026-11-11 · Playwright Chromium.
 - Desktop: Desktop Chrome, 1280×720.
 - Phone: Pixel 7, 412×839.
 
+Task 30 (2026-11-12) added page length, sideways scroll, cut-off text, the Back button and axe on every view: see [Page length and layout](#page-length-and-layout-task-30) below.
+
 Every number below was measured by a script; nothing is estimated. The raw data has every step of every route:
 - [`usability/baseline-85ce2ce.json`](usability/baseline-85ce2ce.json): before.
 - [`usability/after-task15.json`](usability/after-task15.json): after.
@@ -68,6 +70,72 @@ These are the six tasks from the 13 Oct usability run. Each journey starts with 
 - It writes `test-results/usability.json` (one key per browser) and **fails if any route needs more clicks**, or any start screen shows more choices, than [`e2e/usability-budget.json`](../e2e/usability-budget.json) allows.
 - **Checked once:** an extra click was added to the delete-all route. The test failed on both browsers ("delete-all-data: EXTRA STEP → my data → delete all my data → confirm · Expected: <= 3 · Received: 4"). The change was then reverted.
 - **Raising a budget number** needs a reason in the PR.
+
+## Page length and layout (Task 30)
+
+Measured 2026-11-12 on branch `ui2/guards`, before Tasks 20–29 · Playwright Chromium · synthetic example · the same two projects as above (desktop 1280×720, phone Pixel 7 412×839). Raw data: [`usability/before-task30.json`](usability/before-task30.json). The numbers were the same, to the pixel, in three runs.
+
+Task 15 counts clicks and choices. It did not see a 28-screen Matches page, a table that scrolls sideways, cut-off course names, Back leaving the site, or a message on top of the heading. `e2e/page-length.spec.js` and `e2e/a11y-all-views.spec.js` open **every app view** (the list `APP_VIEWS` in `e2e/nav.js`, 11 views) in Arabic and English on both projects and measure these.
+
+| Measure | Definition |
+|---|---|
+| **Screens** | Height of everything in the app's scrolling area (`.app-content-wrap`) divided by the height visible at once: 612px on desktop, 693px on the phone. 1.0 means no scrolling. |
+| **Wider than its box** | At 360px wide: elements inside the app view whose content is wider than the element (`scrollWidth > clientWidth + 1`). They scroll sideways or cut their content. An element marked `data-scroll-x` is sideways scroll chosen on purpose and is not counted; nothing is marked today. |
+| **Cut-off text fields** | At 360px wide: text fields that show only part of their text (`scrollWidth > clientWidth`). |
+
+### Page length in screens
+| View | Before, desktop AR | Before, desktop EN | Before, phone AR | Before, phone EN | After Tasks 20–29 |
+|---|---|---|---|---|---|
+| Start screen (no record yet) | 1.1 | 1.1 | 1.0 | 1.1 | not measured yet |
+| Review (synthetic example) | 2.8 | 2.8 | 2.7 | 3.2 | not measured yet |
+| Dashboard (right after approval) | 1.6 | 1.7 | 2.2 | 2.5 | not measured yet |
+| Matches | 13.0 | 14.5 | 24.3 | **28.1** | not measured yet |
+| Courses | 4.8 | 5.3 | 6.7 | 7.7 | not measured yet |
+| Compare (empty) | 1.1 | 1.1 | 1.0 | 1.2 | not measured yet |
+| Show connections | 4.7 | 5.1 | 5.5 | 6.3 | not measured yet |
+| Interests & goal (before consent) | 1.3 | 1.4 | 1.6 | 1.8 | not measured yet |
+| My data: review & correct | 2.9 | 2.9 | 2.6 | 2.6 | not measured yet |
+| Consent, saving & deletion | 6.3 | 6.6 | 7.1 | 7.9 | not measured yet |
+| Usage log | 1.3 | 1.3 | 1.2 | 1.3 | not measured yet |
+
+The "before" columns are the budget in [`e2e/usability-budget.json`](../e2e/usability-budget.json) (`screens`). The test allows 3% on top (at least a tenth of a screen), because the same page comes out a few pixels longer or shorter with another machine's fonts.
+
+**Not the same numbers as the task brief.** The brief (`Tasks/ui/30-…`) lists numbers from a hand walk-through in other window sizes: desktop 1366×768 English and phone 390×844 Arabic (for example Matches 13.4 and 27.2 screens). Those were measured by the brief's author, not by this suite, and are not repeated here. Window size changes the result, so compare a later run only with the table above.
+
+### Known layout problems at 360px (recorded, not hidden)
+The same counts were measured in both projects.
+
+| View | Wider than its box | Cut-off text fields (AR / EN) | What it is | Fixed by |
+|---|---|---|---|---|
+| Review | 1 | 14 / 18 | The course table is 650px (AR) or 717px (EN) wide in a 292px box. Code and name fields are 40–42px wide, so every code and name is cut; in English four grades are cut too. | Task 22 |
+| My data: review & correct | 3 | 2 / 6 | **The whole page scrolls sideways**: the content is 702px wide in a 360px window. Course names are cut. | Task 22 |
+| Matches | 1 | 0 | The pathway comparison table (600px in a 292px box). It is a labelled scroll region. | No task yet |
+| Show connections | 2 | 0 | The relationship map (1000px in a 326px box, a labelled scroll region) and the RDF list (650px in 294px). | No task yet |
+| Interests & goal | 1 | 0 | The intro block is 14px wider than its box (342px in 328px). | No task yet |
+| The other six views | 0 | 0 | | |
+
+Each count is the budget for its view (`sidewaysScroll360`, `cutOffInputs360`), so a view fails the suite if it gets worse, and a view that is clean today fails on its first overflow. The task that fixes a view sets its count to 0 in the same PR. For the three "no task yet" rows the team has to decide: fix the layout, or mark the element `data-scroll-x` because the sideways scroll is wanted.
+
+**An older test missed the My data problem.** `e2e/compact-layout.spec.js` (Task 13) checks sideways scroll 150ms after opening each view. On "My data" the page content had not loaded yet at that moment, so the check passed on an empty page. The new check waits until the view stops changing height. The older test is unchanged.
+
+### Back button and messages
+| Check | Today (both projects) | Fixed by |
+|---|---|---|
+| Open the app → Matches → Compare → Back, Back, Back | The first Back leaves KAMIN (the browser went to the page before it, `about:blank` in the test). Wanted: Matches, then the first screen, then the app closes. | Task 20 |
+| Right after approval, no message lies on the page heading | The toast covers part of the heading: 416×16px (AR) and 416×34px (EN) on desktop, 380×34px (AR) and 380×63px (EN) on the phone. | Task 25 |
+
+Both checks run in every `npm run e2e` and write what they saw to `test-results/usability.json`. While a problem is listed under `knownProblems` in the budget file, the test does not fail on it. The task that fixes it deletes the entry in the same PR; from then on the test fails if the problem returns.
+
+### axe on every view
+`e2e/a11y-all-views.spec.js` runs axe on all 11 views, in Arabic and English, on both projects (44 scans). Measured 2026-11-12: **0 serious or critical violations.** Only serious and critical violations fail the test, as in the other specs.
+
+### Checked once (then reverted)
+- **10 extra cards on Matches:** the page-length test failed in both languages on both projects ("matches (en) is 53.3 screens long (36933px in a 693px window). Budget: 28.1 screens, plus the allowance.").
+- **A fixed-width (900px) table on Review:** the 360px test failed in both languages on both projects ("review (ar) has content wider than its box: div.table-scroll 900>292 | div.table-scroll 650>292").
+- **The two `knownProblems` entries removed:** the Back test and the message test failed on both projects.
+
+### After Tasks 20–29
+Run `npm run build && npm run e2e`, read `test-results/usability.json`, and fill the "After" column from it. Lower each budget to the new measured value in the PR of the task that changed the view.
 
 ## Rerunning the baseline
 ```bash
