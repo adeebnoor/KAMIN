@@ -28,7 +28,7 @@ This folder is local only (not committed), like `Tasks/` and `resources/`.
 | 19 Suggested learning path (skeleton, planned) | `feat/learning-path` | `702364f`, `1b713b8` | [#19](https://github.com/AmjdFouad/KAMIN/pull/19) (`feat/pilot-ready`) | Open, needs review | [task-19.md](task-19.md) |
 | Audit of 01–19 | `chore/task-audit` | `7b758ab`, `80fed46`, `a41303b`, `29d1ae9` | [#20](https://github.com/AmjdFouad/KAMIN/pull/20) (`feat/learning-path`) | Open; baselines CI run to re-run | [audit-2026-11-11.md](audit-2026-11-11.md) |
 | Supervisor approvals applied | `chore/apply-approvals` | `86a82eb` | [#21](https://github.com/AmjdFouad/KAMIN/pull/21) (`chore/task-audit`) | Open; e2e 388 / 0 | [approvals-2026-11-11.md](approvals-2026-11-11.md) |
-| 30 Guards: page length, sideways scroll, Back, axe on every view | `ui2/guards` | `b5702e6`, `fbc4b1d`, `9a4e870` | Not opened; branch is local (from `main` `dba572c`) | Done locally; e2e 408 / 0; before numbers recorded, "after" to fill once Tasks 20–29 are done | [task-30.md](task-30.md) |
+| 30 Guards: page length, sideways scroll, Back, axe on every view | `ui2/guards` | `b5702e6`, `fbc4b1d`, `9a4e870` | [#22](https://github.com/AmjdFouad/KAMIN/pull/22) (`main`) | Open, needs review; e2e 408 / 0; "after" numbers to fill once Tasks 20–29 are done | [task-30.md](task-30.md) |
 
 Starting point (original copy): `89ec64f Copy of KAMIN` on `main`. `main` has not been changed.
 

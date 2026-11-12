@@ -6,7 +6,7 @@
   - `b5702e6`: one unit test accepts Windows line endings (see "Found during the work").
   - `fbc4b1d`: the guards, the budget, the baseline document and the raw data.
   - `9a4e870`: `public/tests.html`, generated from the runs at `fbc4b1d`.
-- **PR:** not opened. The branch is local only; nothing was pushed.
+- **PR:** https://github.com/AmjdFouad/KAMIN/pull/22 (base `main`).
 - **Size:** 10 files changed, +962 / −9 (616 of the added lines are the raw data file).
 - **Supervisor approval needed:** no. Tests and documents only; no app code, consent text, evidence, storage or ontology changed.
 
@@ -83,7 +83,7 @@ Desktop 1280×720, phone Pixel 7 412×839. The full tables are in `docs/USABILIT
 - E2E: **408 passed, 0 failed, 0 on retry** (was 388; +20 = 10 tests × 2 projects). The 388 were run and green on this machine before any change.
 
 ## How to undo
-- **Not pushed yet:** delete the local branch: `git checkout main && git branch -D ui2/guards`.
+- **Not merged yet:** close PR #22.
 - **Revert the guards and the page,** page first:
   ```bash
   git revert 9a4e870 fbc4b1d
