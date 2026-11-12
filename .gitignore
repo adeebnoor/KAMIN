@@ -20,6 +20,7 @@ public/og-kamin-*.jpg
 public/models/
 public/ai-runtime/
 public/semantic-tools.css
+public/tokens.css
 
 visual-candidates/
 review-candidates/

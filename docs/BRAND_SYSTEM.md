@@ -16,8 +16,12 @@ The reviewed PNG baselines live in `e2e/visual-baselines/{project}/{lang}/`. Mis
 
 `src/tokens.css` is imported right after `public/brand.css` and holds the app's spacing scale
 (`--space-1..6` = 4/8/12/16/24/32px), text sizes (`--text-sm/base/lg/xl`), the card radius, the
-control height (`--control-h`: 40px, 44px on touch screens) and the one card style (`.card`, with
-`.panel` as an alias; 16px padding, 12px on phones). Brand colours, fonts, `--radius` and
+control height (`--control-h`: 40px, 44px on touch screens). The one card style (`.card`, with
+`.panel` as an alias; 16px padding, 12px on phones) is in `src/cards.css`, imported right after it.
+`src/tokens.css` holds custom properties on `:root` only: the build copies it to `public/tokens.css`
+and the public pages load it before `semantic-tools.css`, which uses `--space-*` (without it the
+public tables lost their padding; `e2e/visual.spec.js` now fails on any undefined `var()` on a
+public page). Brand colours, fonts, `--radius` and
 `--shadow` stay in `public/brand.css`. App CSS uses the tokens for padding, margin and gap;
 `tests/designTokens.test.js` rejects new hard-coded spacing between 4px and 40px. Buttons animate
 only movement and shadow, never colour, so contrast holds at every moment.
