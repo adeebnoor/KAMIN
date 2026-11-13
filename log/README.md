@@ -28,7 +28,7 @@ This folder is local only (not committed), like `Tasks/` and `resources/`.
 | 19 Suggested learning path (skeleton, planned) | `feat/learning-path` | `702364f`, `1b713b8` | [#19](https://github.com/AmjdFouad/KAMIN/pull/19) (`feat/pilot-ready`) | Open, needs review | [task-19.md](task-19.md) |
 | Audit of 01–19 | `chore/task-audit` | `7b758ab`, `80fed46`, `a41303b`, `29d1ae9` | [#20](https://github.com/AmjdFouad/KAMIN/pull/20) (`feat/learning-path`) | Open; baselines CI run to re-run | [audit-2026-11-11.md](audit-2026-11-11.md) |
 | Supervisor approvals applied | `chore/apply-approvals` | `86a82eb` | [#21](https://github.com/AmjdFouad/KAMIN/pull/21) (`chore/task-audit`) | Open; e2e 388 / 0 | [approvals-2026-11-11.md](approvals-2026-11-11.md) |
-| 30 Guards: page length, sideways scroll, Back, axe on every view | `ui2/guards` | `b5702e6`, `fbc4b1d`, `9a4e870`, `05d36d9`, `51f973a` | [#22](https://github.com/AmjdFouad/KAMIN/pull/22) (`main`) | Open, needs review, do not merge yet; budget now the Linux (CI) numbers; e2e 408 / 0 on Linux, 405 / 3 on Windows (line breaks, see log); CI visual gate fails as on `main` (separate) | [task-30.md](task-30.md) |
+| 30 Guards: page length, sideways scroll, Back, axe on every view | `ui2/guards` | rebased on `main` `62640a5` (2026-11-13): `af41215`, `2a6fe62`, `e27b408`, `ebb9cf6`, `3626ab0`, `458199e` | [#22](https://github.com/AmjdFouad/KAMIN/pull/22) (`main`) | Open, needs review; budget is the Linux (CI) numbers, My data updated after PR #27; on Linux unit 383 / 0, e2e 408 / 0, visual 96 / 0; on Windows e2e 405 / 3 (line breaks, see log) | [task-30.md](task-30.md) |
 
 Starting point (original copy): `89ec64f Copy of KAMIN` on `main`. `main` has not been changed.
 
@@ -81,7 +81,7 @@ git checkout <commit>~1 -- path/to/file
 ```
 
 ## Dependencies to keep in mind when reverting
-- Task 30: `e2e/usability-budget.json` now also holds page-length budgets, the 360px counts and `knownProblems`. Tasks 20–29 lower or delete entries there (20: `back-button`; 25: `message-covers-heading`; 22: review and my data counts). A new app view must be added to `APP_VIEWS` in `e2e/nav.js` and given a `screens` budget, or `e2e/page-length.spec.js` fails.
+- Task 30: `e2e/usability-budget.json` now also holds page-length budgets, the 360px counts and `knownProblems`. Tasks 20–29 lower or delete entries there (20: `back-button`; 25: `message-covers-heading`; 22: the review counts, my data's cut-off fields, and my data's one remaining table scroll box). A new app view must be added to `APP_VIEWS` in `e2e/nav.js` and given a `screens` budget, or `e2e/page-length.spec.js` fails.
 - Task 02 uses the course map, `courseIri()` and mapping status from Task 01. Reverting 01 alone breaks 02.
 - Task 03 adds a check to the Task 02 browser test (`e2e/evidence-levels.spec.js`). Reverting 02 alone conflicts with 03 in that file and in `src/App.jsx` / `src/styles.css`.
 - Task 03 can be reverted on its own with no conflicts.

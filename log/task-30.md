@@ -8,6 +8,7 @@
   - `9a4e870`: `public/tests.html`, generated from the runs at `fbc4b1d`.
   - `05d36d9`: the page-length and 360px numbers are attached to `reports/playwright.json`, so they can be read from CI.
   - `51f973a`: the budget uses the Linux numbers measured by CI (see "CI on Linux").
+  - Rebased on `main` `62640a5` on 2026-11-13; the commits above got new IDs and two were added (see "Rebased on `main`").
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/22 (base `main`).
 - **Size:** 10 files changed, +962 / −9 (616 of the added lines are the raw data file).
 - **Supervisor approval needed:** no. Tests and documents only; no app code, consent text, evidence, storage or ontology changed.
@@ -114,6 +115,47 @@ docker run --rm --ipc=host -e CI=true -v "$PWD/../kamin-linux-src:/src:ro" mcr.m
 
 **Seen in CI, not changed here:** `e2e/compact-layout.spec.js` (Task 13) was flaky once on the phone ("بياناتي: app content", passed on retry). It is the My data sideways scroll recorded above, which the 150ms check sometimes catches. Task 22 fixes the page. **Update 2026-11-13:** PR #27 fixed the page and made this test wait for the loaded view.
 
+## Rebased on `main` (2026-11-13)
+`main` moved on while this PR waited: #25 (public pages load the spacing tokens), #26 and #23 (visual baselines, the gate is 96/96), #27 (My data fits phone screens; the 360px test waits for the loaded view) and #24 (CI timeout 20 → 30 minutes). The branch was rebased on `main` at `62640a5`.
+
+**Commits after the rebase** (same content unless noted):
+
+| Before | After | What |
+|---|---|---|
+| `b5702e6` | `af41215` | Windows line endings in one unit test (conflict resolved, below) |
+| `fbc4b1d` | `2a6fe62` | The guards, the budget, the baseline document and the raw data |
+| `9a4e870` | `8e26708` | `public/tests.html` measured at `fbc4b1d` (replaced by `458199e`) |
+| `b439ed1`, `0e054f6` | `db70669`, `2017e12` | Log |
+| `05d36d9` | `e27b408` | Numbers attached to the Playwright JSON report |
+| `51f973a` | `ebb9cf6` | Budget uses the Linux numbers |
+| `ecc326a`, `bc184fd` | `aa6a391`, `31e6d74` | Log |
+| new | `3626ab0` | My data budget and notes follow PR #27; `compact-layout.spec.js` imports `settle()` |
+| new | `458199e` | `public/tests.html` measured at `3626ab0` |
+
+**The one conflict:** `tests/designTokens.test.js`. #25 moved the card rule from `tokens.css` to `cards.css` and added checks next to the line this PR changed. Kept all of #25's checks (card rule in `cards.css`, `tokens.css` only `:root` custom properties, `tokens.css` then `cards.css` imported in `src/main.jsx`) and applied this PR's `\r?\n` to the `brand.css` → `tokens.css` import check. Against `main` the file now differs by that one line. Every other file of this PR is byte-identical to before the rebase, and every file this PR does not touch equals `main`.
+
+**My data, measured again** (loaded page, Linux in `mcr.microsoft.com/playwright:v1.63.0-noble` and Windows, the same numbers on both):
+
+| | Before (2026-11-12, `dba572c`) | After PR #27 |
+|---|---|---|
+| Wider than its box at 360px | 3: `div.app-content-wrap 702>360`, `section.app-content 702>360`, `div[data-testid="my-data"] 686>328` (the whole page) | **1**: `div.table-scroll 650>292` (the course table in its own scroll box), both projects, both languages |
+| Screens, desktop AR / EN | 2.9 / 2.9 (1797 / 1787px) | 2.9 / 2.9 (unchanged) |
+| Screens, phone AR / EN | 2.6 / 2.6 (1787 / 1808px) | **2.7 / 2.9** (1863 / 1994px) |
+| Cut-off text fields AR / EN | 2 / 6 | 2 / 6 (unchanged; Task 22) |
+
+- `sidewaysScroll360.mydata` 3 → 1.
+- `screens` phone `mydata` raised, ar 2.6 → 2.7 and en 2.6 → 2.9, with the reason in the budget note: the page now fits the screen, so its text wraps at the phone's width instead of running off the side. Without it the suite fails on the fixed page (`mydata (en) is 2.9 screens long (1994px in a 693px window). Budget: 2.6`).
+- Every other page-length, sideways and cut-off number measured the same as on 2026-11-12, to the pixel, in two Linux runs.
+
+**`e2e/compact-layout.spec.js`:** PR #27 held a word-for-word copy of `settle()` until this PR was merged; it now imports it from `e2e/nav.js` (the same function, so the same timing).
+
+**`e2e/zz-probe.spec.js`** (the local timing probe) is still not in git and not in this PR. It was not present where these runs were made.
+
+**Results at `3626ab0`:**
+- Linux (`mcr.microsoft.com/playwright:v1.63.0-noble`, the steps of `ci.yml` in order, run twice): unit 383/383, build passes (218.7 of 228 KiB), e2e **408 passed, 0 failed, 0 on retry**, `test:report --check-committed` passes, visual **96/96**.
+- Windows (this machine): unit **383/383** (the line-ending fix), build passes. The Task 30 and `compact-layout` specs: 19 passed, 3 failed, the three Windows line breaks described in "CI on Linux" (phone AR courses 6.7 > 6.4; English review cut-off fields 18 > 17 on both projects). My data passes on Windows too.
+- `public/tests.html` was generated by `npm run test:report` from the Linux run. `e2e/redesign.spec.js` rewrites the 8 committed screenshots in `design-review/` on every run; they were restored before the report and are not part of this PR.
+
 ## Not done here (belongs to later tasks, as the brief says)
 - Task 20 deletes `knownProblems["back-button"]`. Task 25 deletes `knownProblems["message-covers-heading"]`.
 - Task 22 sets `sidewaysScroll360.review` and `cutOffInputs360` for review and my data to 0. `sidewaysScroll360.mydata` is 1 since PR #27: the course table inside its own scroll box (`div.table-scroll`), as on Review. Task 22 decides whether that table changes or is marked `data-scroll-x` as wanted sideways scroll.
@@ -129,8 +171,8 @@ docker run --rm --ipc=host -e CI=true -v "$PWD/../kamin-linux-src:/src:ro" mcr.m
 - **Not merged yet:** close PR #22.
 - **Revert the guards and the page,** page first:
   ```bash
-  git revert 9a4e870 fbc4b1d
+  git revert 458199e 3626ab0 ebb9cf6 e27b408 8e26708 2a6fe62
   ```
-  `e2e/usability-journeys.spec.js` keeps working with the older `writeResults`.
-- **Revert only the line-ending change:** `git revert b5702e6`. On a Windows checkout `npm test` then shows 1 failure again.
+  (newest first; commit IDs after the rebase of 2026-11-13, they change again if the branch is rebased before merging.) Reverting `3626ab0` puts the `settle()` copy back into `e2e/compact-layout.spec.js`, which it needs once `2a6fe62` removes `settle()` from `e2e/nav.js`. `e2e/usability-journeys.spec.js` keeps working with the older `writeResults`.
+- **Revert only the line-ending change:** `git revert af41215`. On a Windows checkout `npm test` then shows 1 failure again.
 - **Later UI tasks:** Tasks 20–29 edit `e2e/usability-budget.json`. If the guards are reverted after one of them, expect a conflict in that file.
