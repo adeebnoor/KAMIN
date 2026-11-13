@@ -34,6 +34,22 @@ for(const lang of ['ar','en'])for(const file of pages){
     expect(typography.color).toBe(file==='index.html'?'rgb(33, 93, 90)':'rgb(11, 47, 91)')
     expect(typography.faces).toEqual(expect.arrayContaining([expect.objectContaining({family:lang==='ar'?'Noto Sans Arabic Variable':'Inter',weight:'100 900',status:'loaded'})]))
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+    // The public pages load app CSS (tokens.css, semantic-tools.css). A var() that is not defined on the page
+    // silently becomes 0 or the initial value: after Task 13 every table cell here lost its padding this way.
+    // Every var(--x) without a fallback, in a rule that applies on this page, must be defined there.
+    const undefinedVars=await page.evaluate(()=>{
+      const missing=new Set()
+      const visit=rules=>{for(const rule of rules){
+        if(!(rule instanceof CSSStyleRule)){if(rule.cssRules)visit(rule.cssRules);continue}
+        const used=[...rule.style.cssText.matchAll(/var\((--[\w-]+)\s*\)/g)].map(m=>m[1])
+        if(!used.length)continue
+        let elements=[];try{elements=[...document.querySelectorAll(rule.selectorText)]}catch{continue}
+        for(const el of elements.slice(0,20))for(const name of used)if(!getComputedStyle(el).getPropertyValue(name).trim())missing.add(`${name} in ${rule.selectorText}`)
+      }}
+      for(const sheet of document.styleSheets){try{visit(sheet.cssRules)}catch{}}
+      return [...missing]
+    })
+    expect(undefinedVars,'CSS custom properties used on this page but not defined').toEqual([])
     if(['guide.html','services.html','404.html','interoperability.html'].includes(file)){
       const result=await new AxeBuilder({page}).analyze()
       expect(result.violations.filter(v=>['serious','critical'].includes(v.impact)),JSON.stringify(result.violations)).toEqual([])

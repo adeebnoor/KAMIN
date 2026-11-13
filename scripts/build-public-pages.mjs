@@ -53,7 +53,7 @@ for(const file of files){
    }
    prepend(body,`<a class="k-skip" href="#main">${text(lang,'تجاوز إلى المحتوى','Skip to content')}</a>${headerHtml(lang,file)}`);append(body,footerHtml(lang))
    for(const n of all(head,n=>n.tagName==='script'&&attrs(n).src==='/static-i18n.js'))set(n,'type','module')
-   append(head,'<link rel="stylesheet" href="/semantic-tools.css">')
+   append(head,'<link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/semantic-tools.css">')
   }else{
    const skip=all(body,n=>n.tagName==='a'&&attrs(n).class==='skip-link')[0];if(skip){skip.childNodes=[];append(skip,text(lang,'تجاوز إلى المحتوى','Skip to content'))}
   }
