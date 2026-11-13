@@ -96,11 +96,13 @@ Task 15 counts clicks and choices. It did not see a 28-screen Matches page, a ta
 | Compare (empty) | 1.1 | 1.1 | 1.0 | 1.2 | not measured yet |
 | Show connections | 4.7 | 5.1 | 5.6 | 6.4 | not measured yet |
 | Interests & goal (before consent) | 1.3 | 1.4 | 1.6 | 1.8 | not measured yet |
-| My data: review & correct | 2.9 | 2.9 | 2.6 | 2.6 | not measured yet |
+| My data: review & correct | 2.9 | 2.9 | 2.6 (2.7 since PR #27) | 2.6 (2.9 since PR #27) | not measured yet |
 | Consent, saving & deletion | 6.3 | 6.6 | 7.1 | 7.9 | not measured yet |
 | Usage log | 1.3 | 1.3 | 1.2 | 1.3 | not measured yet |
 
 The "before" columns are the budget in [`e2e/usability-budget.json`](../e2e/usability-budget.json) (`screens`). The test allows 3% on top (at least a tenth of a screen), because the same page comes out a few pixels longer or shorter with another machine's fonts.
+
+**My data on the phone is the one budget that went up, and why.** The "before" numbers were measured while My data was 702px wide on the phone (see "Known layout problems" below), so its text ran in long lines off the side of the screen. PR #27 (merged 2026-11-13) made the page fit the screen; the text now wraps at the phone's width and the page is taller. Measured on Linux on 2026-11-13: phone AR 1787 → 1863px (2.6 → 2.7 screens), phone EN 1808 → 1994px (2.6 → 2.9 screens); desktop unchanged (1797px and 1787px, 2.9). The budget uses the new Linux numbers. Every other view measured the same as before, to the pixel.
 
 **Not the same numbers as the task brief.** The brief (`Tasks/ui/30-…`) lists numbers from a hand walk-through in other window sizes: desktop 1366×768 English and phone 390×844 Arabic (for example Matches 13.4 and 27.2 screens). Those were measured by the brief's author, not by this suite, and are not repeated here. Window size changes the result, so compare a later run only with the table above.
 
@@ -124,7 +126,7 @@ The same counts were measured in both projects.
 | View | Wider than its box | Cut-off text fields (AR / EN) | What it is | Fixed by |
 |---|---|---|---|---|
 | Review | 1 | 14 / 17 | The course table is 650px (AR) or 717px (EN) wide in a 292px box. Code and name fields are 40–42px wide, so every code and name is cut; in English three grades are cut too (four on Windows). | Task 22 |
-| My data: review & correct | 3 | 2 / 6 | **The whole page scrolls sideways**: the content is 702px wide in a 360px window. Course names are cut. | Task 22 |
+| My data: review & correct | 1 (was 3) | 2 / 6 | Was: **the whole page scrolled sideways** (content 702px wide in a 360px window: `div.app-content-wrap`, `section.app-content` and the My data block). **Fixed by PR #27** (2026-11-13): the page fits, and the one element left is the course table inside its own scroll box (`div.table-scroll`, 650px in 292px), like Review. Course names are still cut. | Page: PR #27. Table and cut names: Task 22 |
 | Matches | 1 | 0 | The pathway comparison table (600px in a 292px box). It is a labelled scroll region. | No task yet |
 | Show connections | 2 | 0 | The relationship map (1000px in a 326px box, a labelled scroll region) and the RDF list (650px in 294px). | No task yet |
 | Interests & goal | 1 | 0 | The intro block is 14px wider than its box (342px in 328px). | No task yet |
@@ -132,7 +134,7 @@ The same counts were measured in both projects.
 
 Each count is the budget for its view (`sidewaysScroll360`, `cutOffInputs360`), so a view fails the suite if it gets worse, and a view that is clean today fails on its first overflow. The task that fixes a view sets its count to 0 in the same PR. For the three "no task yet" rows the team has to decide: fix the layout, or mark the element `data-scroll-x` because the sideways scroll is wanted.
 
-**An older test missed the My data problem.** `e2e/compact-layout.spec.js` (Task 13) checks sideways scroll 150ms after opening each view. On "My data" the page content had not loaded yet at that moment, so the check passed on an empty page. The new check waits until the view stops changing height. The older test is unchanged.
+**An older test missed the My data problem.** `e2e/compact-layout.spec.js` (Task 13) checked sideways scroll 150ms after opening each view. On "My data" the page content had not loaded yet at that moment, so the check passed on an empty page. The new check waits until the view stops changing height. PR #27 changed the older test too: it now waits until the view's loading placeholder is gone and then for the same `settle()` (imported from `e2e/nav.js`), so both tests measure the loaded page.
 
 ### Back button and messages
 | Check | Today (both projects) | Fixed by |

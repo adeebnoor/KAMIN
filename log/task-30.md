@@ -68,7 +68,7 @@ Desktop 1280×720, phone Pixel 7 412×839. The full tables are in `docs/USABILIT
 - `src/App.jsx` was restored with `git checkout` and compared byte for byte with a copy taken before; the app was rebuilt before the final run.
 
 ## Found during the work
-- **My data scrolls the whole page sideways at 360px** (content 702px wide in a 360px window). This breaks the fixed rule "Phone at 360px has no horizontal page scroll". The Task 13 test `e2e/compact-layout.spec.js` did not see it: it measures 150ms after opening each view, and on My data the content had not loaded yet, so it measured an empty page. The new check waits until the view stops changing height. The old test is unchanged. Recorded as known; Task 22 fixes it.
+- **My data scrolls the whole page sideways at 360px** (content 702px wide in a 360px window). This breaks the fixed rule "Phone at 360px has no horizontal page scroll". The Task 13 test `e2e/compact-layout.spec.js` did not see it: it measures 150ms after opening each view, and on My data the content had not loaded yet, so it measured an empty page. The new check waits until the view stops changing height. The old test is unchanged. Recorded as known; Task 22 fixes it. **Update 2026-11-13:** fixed since by PR #27 (page and old test), not by Task 22; see "Rebased on `main`" below.
 - **Three sideways-scroll findings have no task:** the pathway comparison table on Matches, the relationship map and RDF list on Show connections, and the Interests intro (14px too wide). The first two are labelled scroll regions and may be wanted. The team should either fix them or mark them `data-scroll-x`. Until then their counts are in the budget and cannot grow.
 - **`npm test` was not green on this machine at the start:** 1 of 383 failed. Git here checks files out with Windows line endings (`core.autocrlf=true`) and `tests/designTokens.test.js` expected `\n` between two import lines of `src/main.jsx`. The check now accepts both line endings (commit `b5702e6`, separate so it can be dropped). It passes on Linux CI either way.
 - **Playwright could not download its browser on this machine** (its downloader timed out). The same file was downloaded with `curl` and unpacked into the Playwright cache. No project file changed for this.
@@ -112,11 +112,11 @@ docker run --rm --ipc=host -e CI=true -v "$PWD/../kamin-linux-src:/src:ro" mcr.m
 - Windows (this machine): unit 383/383, build passes, e2e 405 passed, 3 failed (the three Windows line breaks above), 0 flaky.
 - CI on GitHub (run 43277179441, `ecc326a`): unit 383/383, build passes, e2e **408 passed, 0 failed** (1 flaky: the Task 13 `compact-layout` My data check below, passed on retry); the page-length test passed. The job still fails, only at the visual gate (74 failed, 22 passed, the same 74 as on `main`), until the baselines are renewed. The job took 19 min 15 s of its 20-minute limit (separate, see `log/visual-gate-2026-11-12.md` on branch `chore/visual-gate-investigation`, commit `fddc415`, kept apart from this PR).
 
-**Seen in CI, not changed here:** `e2e/compact-layout.spec.js` (Task 13) was flaky once on the phone ("بياناتي: app content", passed on retry). It is the My data sideways scroll recorded above, which the 150ms check sometimes catches. Task 22 fixes the page.
+**Seen in CI, not changed here:** `e2e/compact-layout.spec.js` (Task 13) was flaky once on the phone ("بياناتي: app content", passed on retry). It is the My data sideways scroll recorded above, which the 150ms check sometimes catches. Task 22 fixes the page. **Update 2026-11-13:** PR #27 fixed the page and made this test wait for the loaded view.
 
 ## Not done here (belongs to later tasks, as the brief says)
 - Task 20 deletes `knownProblems["back-button"]`. Task 25 deletes `knownProblems["message-covers-heading"]`.
-- Task 22 sets `sidewaysScroll360` and `cutOffInputs360` for review and my data to 0.
+- Task 22 sets `sidewaysScroll360.review` and `cutOffInputs360` for review and my data to 0. `sidewaysScroll360.mydata` is 1 since PR #27: the course table inside its own scroll box (`div.table-scroll`), as on Review. Task 22 decides whether that table changes or is marked `data-scroll-x` as wanted sideways scroll.
 - Each UI task lowers the `screens` budget of the view it shortens.
 - After Tasks 20–29: rerun and fill the "After" column in `docs/USABILITY_BASELINE.md`.
 

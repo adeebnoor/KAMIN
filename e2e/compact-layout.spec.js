@@ -1,26 +1,12 @@
 import {test,expect} from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { openView } from './nav.js'
+// settle(): wait until the fonts are loaded and the view has stopped changing height (lazy parts are in).
+// Shared with Task 30's checks; until Task 30 was merged this file held a word-for-word copy.
+import { openView, settle } from './nav.js'
 
 // Task 13: compact tokens must not break any screen: no horizontal scroll at 360px on any app
 // screen, and contrast passes axe (WCAG 2 AA) on the main screens.
 test.use({viewport:{width:360,height:740}})
-
-// Copied word for word from Task 30's e2e/nav.js (branch ui2/guards, PR #22), which is not on main
-// yet. Once #22 is merged, delete this copy and import settle from './nav.js'.
-// Wait until the fonts are loaded and the view has stopped changing height (lazy parts are in).
-async function settle(page) {
-  await page.evaluate(async () => {
-    await document.fonts.ready
-    const wrap = document.querySelector('.app-content-wrap')
-    for (let i = 0, last = -1, same = 0; i < 40 && same < 3; i++) {
-      await new Promise(resolve => setTimeout(resolve, 100))
-      const height = wrap ? wrap.scrollHeight : 0
-      same = height === last ? same + 1 : 0
-      last = height
-    }
-  })
-}
 
 // Measure the view itself, not its loading placeholder. My data, Privacy and the knowledge explorer
 // load lazily, and React keeps their placeholder (data-testid="view-loading") on screen for at least
