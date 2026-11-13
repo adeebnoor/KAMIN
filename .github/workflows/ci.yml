@@ -9,7 +9,8 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # 30: the job takes 16.5-20+ min (run 43259280915 was cancelled at 20 min while uploading artifacts).
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
