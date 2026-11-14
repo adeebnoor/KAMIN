@@ -3,8 +3,8 @@ import {test,expect} from '@playwright/test'
 // Task 11: a compact "My capabilities" page — at most one alert, the capability list and the
 // next-step card above the fold, evidence one click away, no percentages.
 const T={
- ar:{open:/افتح مساحة العمل/,demo:'جرّب المثال التوضيحي',consent:/أوافق صراحةً/,approve:/أعتمد السجل/,notNow:'ليس الآن',hide:'إخفاء ملخص التغييرات',source:'المصدر: ',keep:'نعم، احتفظ بملفي'},
- en:{open:/Open workspace/,demo:'Try synthetic demo',consent:/I explicitly consent/,approve:/Approve transcript/,notNow:'Not now',hide:'Hide the summary of changes',source:'Source: ',keep:'Yes, keep my profile'},
+ ar:{open:/افتح مساحة العمل/,demo:'جرّب المثال التوضيحي',consent:/أوافق صراحةً/,approve:/أعتمد السجل/,notNow:'ليس الآن',hide:'فهمت',source:'المصدر: ',keep:'نعم، احتفظ بملفي'},
+ en:{open:/Open workspace/,demo:'Try synthetic demo',consent:/I explicitly consent/,approve:/Approve transcript/,notNow:'Not now',hide:'Got it',source:'Source: ',keep:'Yes, keep my profile'},
 }
 for(const lang of ['ar','en']){
  const t=T[lang]

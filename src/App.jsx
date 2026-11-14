@@ -15,6 +15,7 @@ import ProjectEvidencePanel from './components/ProjectEvidence.jsx'
 import { normalizeProjectEvidence, projectsForSkill } from './utils/projectEvidence.js'
 import { buildClrExport, clrExportFilename } from './utils/clrExport.js'
 import Dashboard from './components/Dashboard.jsx'
+import Notice, { useNotice } from './components/Notice.jsx'
 import PathwayCompare from './components/PathwayCompare.jsx'
 import { relationGovernance, governanceLine } from './catalog/governance.js'
 import { normalizeCredentialRecords, verifiedSkillIds } from './credentials/records.js'
@@ -351,7 +352,8 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
   const [processing,setProcessing] = useState(false)
   const [progress,setProgress] = useState(0)
   const [compareIds,setCompareIds] = useState([])
-  const [notice,setNotice] = useState('')
+  // Task 25: one message at a time, in the page flow (src/components/Notice.jsx).
+  const { notice, show: setNotice, hide: hideNotice } = useNotice()
   const [storageError,setStorageError] = useState('')
   const [selectedMatch,setSelectedMatch] = useState(null)
   const [reviewConsent,setReviewConsent] = useState(false)
@@ -359,6 +361,8 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
   const [validation,setValidation] = useState(entry==='sample'?{recognized:demoCourses.length,rejected:[],usedOcr:false,mode:'demo'}:null)
   const [persistenceDismissed,setPersistenceDismissed] = useState(false)
   const [changeSummary,setChangeSummary] = useState(null)
+  // Task 25: "Got it" on the dashboard's "What changed" is remembered for that change (its ts).
+  const [dismissedChangeTs,setDismissedChangeTs] = useState(null)
   // Task 05: one-step undo for "My data" edits and a key that resets the screen after save/undo.
   const [undoSnapshot,setUndoSnapshot] = useState(null)
   const [myDataVersion,setMyDataVersion] = useState(0)
@@ -409,11 +413,6 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
     }catch{setStorageError('session')}
     if(state.localPersistence) void writeLocalProfile(state).catch(()=>setStorageError('device'))
   },[state])
-  useEffect(()=>{
-    if (!notice) return undefined
-    const timer = setTimeout(()=>setNotice(''), 4200)
-    return ()=>clearTimeout(timer)
-  },[notice])
   useEffect(()=>{
     closeButtonRef.current?.focus()
     const dialog=dialogRef.current
@@ -510,7 +509,8 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
     if(reapproval) void applyRecompute(prev,next)
     setView('dashboard')
     trackPilotEvent('profile_completed')
-    setNotice(lang==='ar' ? 'تم اعتماد السجل. اختر “الاحتفاظ بملفي على هذا الجهاز” إذا أردت العودة إليه بعد إغلاق المتصفح.' : 'Transcript approved. Choose “Keep my profile on this device” if you want it available after closing the browser.')
+    // Task 25: no message here. The dashboard's one alert ("What changed", with the save offer inside
+    // it) already says what happened and what to do next.
   }
   // Task 05: "My data" saves go through the same recompute path and can be undone once.
   const saveMyData = ({courses,college,lines}) => {
@@ -675,7 +675,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
         {pilotLayer /* Task 18: the trial bar is the first row of the app, so it never covers the navigation */}
         <header className="app-topbar"><div><small>{t.app.title}</small><strong>{state.approved?(lang==='ar'?'ملف راجعته أنت':'Student-reviewed profile'):(lang==='ar'?'إصدار عام':'Public release')}</strong></div><div><button ref={closeButtonRef} className="icon-button" onClick={onClose} aria-label={lang==='ar'?'إغلاق':'Close'}><X/></button></div></header>
         <p className="sr-only" aria-live="polite" data-testid="view-announcement">{announcement}</p>
-        {notice&&<div className="toast" role="status" aria-live="polite"><Check size={18}/><span>{notice}</span></div>}
+        <Notice notice={notice} onClose={hideNotice} lang={lang}/>
         {storageError&&<div className="storage-recovery" role="alert"><strong>{lang==='ar'?(storageError==='delete'?'تعذر إكمال حذف النسخة المحلية':'تعذر الوصول إلى التخزين أو حفظ آخر التغييرات'):(storageError==='delete'?'Could not finish deleting the local copy':'Storage is unavailable or recent changes could not be saved')}</strong><p>{lang==='ar'?'أبقِ الصفحة مفتوحة. راجع إعدادات المتصفح، وصدّر نسخة مشفّرة قبل المغادرة.':'Keep this page open. Check browser settings and export an encrypted backup before leaving.'}</p><button className="text-button" onClick={()=>setView('privacy')}>{lang==='ar'?'افتح خيارات الحفظ والنسخ':'Open saving & backup options'}</button><a href={pageHref('guide.html#recovery',lang)} target="_blank" rel="noreferrer">{lang==='ar'?'خطوات حل المشكلة':'Recovery steps'}</a></div>}
         <div className="app-content-wrap" role="main" ref={contentRef}>
           <SectionTabs lang={lang} view={view} onNavigate={navigate}/>
@@ -688,7 +688,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
           {['dashboard','skills'].includes(view) && !state.approved && <section className="app-content"><NeedsRecord lang={lang} onAdd={()=>setView('start')}/></section>}
           {state.approved && ['dashboard','skills'].includes(view) && <section className="app-content dashboard">
             <Dashboard lang={lang} state={state} skills={skills} matches={matches}
-              change={['approve','recompute'].includes(changeSummary?.type)?changeSummary:null} onDismissChange={()=>setChangeSummary(null)}
+              change={['approve','recompute'].includes(changeSummary?.type)&&changeSummary.ts!==dismissedChangeTs?changeSummary:null} onDismissChange={()=>setDismissedChangeTs(changeSummary?.ts??null)}
               offerSave={!state.localPersistence&&!persistenceDismissed} onKeep={()=>changePersistence(true)} onNotNow={()=>setPersistenceDismissed(true)}
               expandAll={view==='skills'} onOpenMyData={()=>setView('mydata')} onCollege={changeCollege} onChooseGoal={chooseGoal} onOpenNext={()=>navigate('next')}
               projectsFor={id=>projectsForSkill(state.projects,id)} verifiedIds={verifiedSkillIds(state.credentials)}
