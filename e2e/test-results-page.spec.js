@@ -1,6 +1,12 @@
 // Task 17 · the public test results page, as the supervisor opens it from a link.
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { renderTestsPage } from '../scripts/test-report-lib.mjs'
+
+// Commit titles are printed as written in git. Some have no place to break a line:
+// 9f9b024 joins page names with commas and no spaces (211 characters).
+const LONG_TITLE = 'Propose visual baselines for 404,about,admin,advisor,business-model,capstone,catalog,changelog,contact,faq,guide,index,interoperability,mapping,methodology,privacy,sample-report,services,stories,trust,validation'
+const ONE_WORD = `Rename_${'x'.repeat(160)}`
 
 for (const lang of ['ar', 'en']) {
   test(`test results page shows measured numbers, the version and the changes: ${lang}`, async ({ page }) => {
@@ -31,5 +37,31 @@ for (const lang of ['ar', 'en']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     const report = await new AxeBuilder({ page }).analyze()
     expect(report.violations.filter(v => ['serious', 'critical'].includes(v.impact)), JSON.stringify(report.violations)).toEqual([])
+  })
+
+  test(`a long commit title with no spaces wraps inside the list at 360px: ${lang}`, async ({ page }) => {
+    // The page is made by the real renderer and served at its real address, so the real stylesheets apply.
+    const html = renderTestsPage({
+      generatedAt: '2026-11-14T00:00:00.000Z', commit: 'abcdef1', dirty: false, repository: 'https://github.com/example/kamin',
+      unit: null, e2e: null, evaluation: null, appMethod: null, changesSince: '89ec64f',
+      changes: [{ sha: 'abcdef1', date: '2026-11-12', subject: LONG_TITLE }, { sha: 'abcdef2', date: '2026-11-12', subject: ONE_WORD }],
+    })
+    await page.route(new RegExp(`/${lang}/tests(\\.html)?$`), route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }))
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto(`/${lang}/tests.html`)
+    const items = page.locator(`section[data-kamin-lang="${lang}"] #changes li`)
+    await expect(items).toHaveCount(2)
+    await expect(items.first()).toBeVisible()
+    await expect(items.first()).toContainText(LONG_TITLE)
+    await expect(items.last()).toContainText(ONE_WORD)
+    // Measured on each item, not only on the page: in Arabic the page is right-to-left and the list left-to-right,
+    // so a title running off the right side does not make the page scroll and the page check alone misses it.
+    for (const item of await items.all()) {
+      const box = await item.evaluate(el => { const r = el.getBoundingClientRect(); return { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, left: r.left, right: r.right } })
+      expect(box.scrollWidth, 'the title runs past the end of its line').toBeLessThanOrEqual(box.clientWidth)
+      expect(box.left).toBeGreaterThanOrEqual(0)
+      expect(box.right).toBeLessThanOrEqual(360)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   })
 }
