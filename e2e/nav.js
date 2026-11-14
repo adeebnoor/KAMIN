@@ -91,6 +91,16 @@ export async function openAppView(page, view, lang = 'ar') {
   if (tab) await openTab(page, tab.labels[lang])
 }
 
+// Task 20: a refresh now reopens the app on the view it showed (?app=<view>). Tests that model a
+// student coming back to the site and opening the workspace again load the landing page itself:
+// the same full page load as page.reload() (session and device storage untouched), without ?app,
+// as a bookmark or a typed address would. e2e/history.spec.js checks what a refresh does.
+export async function reloadLanding(page) {
+  const url = new URL(page.url())
+  url.searchParams.delete('app')
+  await page.goto(url.pathname + url.search + url.hash)
+}
+
 // Wait until the fonts are loaded and the view has stopped changing height (lazy parts are in).
 export async function settle(page) {
   await page.evaluate(async () => {

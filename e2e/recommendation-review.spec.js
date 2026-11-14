@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openView, openOtherOptions } from './nav.js'
+import { openView, openOtherOptions, reloadLanding } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile, mkdir } from 'node:fs/promises'
 
@@ -88,7 +88,7 @@ for (const lang of ['ar', 'en']) {
     await save.click()
     await expect.poll(async () => (await reviews(page))[0]?.action).toBe('accepted')
     expect((await reviews(page))[0].timing).toMatchObject({ consented: true, interrupted: false })
-    await page.reload()
+    await reloadLanding(page)
     await page.getByRole('button', { name: text(lang, /افتح مساحة العمل/, /Open workspace/) }).first().click()
     await openView(page, text(lang, 'فرصي', 'Matches'))
     await expect(review.locator('.review-status')).toHaveText(text(lang, 'أقبلها كخطوة استكشافية', 'Accept as an exploratory step'))
@@ -119,7 +119,7 @@ for (const lang of ['ar', 'en']) {
     const backup = await (await download).path()
     expect(await readFile(backup, 'utf8')).not.toContain('PRIVATE')
     await page.evaluate(() => sessionStorage.clear())
-    await page.reload()
+    await reloadLanding(page)
     await page.getByRole('button', { name: text(lang, /افتح مساحة العمل/, /Open workspace/) }).first().click()
     await openOtherOptions(page)
     await click(page, text(lang, 'استعد ملفك المحفوظ', 'Restore your saved profile'))
