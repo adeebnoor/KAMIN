@@ -30,7 +30,8 @@ import { profileSkills, judgeOpportunities, awaitingEvidence } from './utils/eng
 import { mergeNeedsReview } from './evidence/needsReview.js'
 import AppNav, { SectionTabs, NeedsRecord } from './components/AppNav.jsx'
 import StartScreen from './components/StartScreen.jsx'
-import { resolveView, sectionOf } from './navigation.js'
+import { pageName, paramToView, resolveView, sectionOf } from './navigation.js'
+import { appParamInUrl, consumeEntryParams, replaceUrl, urlWithApp, useAppHistory, usePageHistory } from './utils/useAppHistory.js'
 import { normalizeCollege, collegeHasMap } from './catalog/colleges.js'
 import { levelLabel, basisLabel, evidenceSentence } from './evidence/levels.js'
 import { inferTranscriptSsces, ssceForCourse, ssceReference } from './reference/ssce.js'
@@ -344,7 +345,7 @@ function Compare({ lang, items, onChoose, onSuggest }) {
 function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilot = false, pilotLayer = null }) {
   const t = copy[lang]
   const [state,setState] = useState(getSaved)
-  const [view,setView] = useState(entry==='sample'?'review':entry!=='default'?resolveView(entry,state):state.approved?'dashboard':state.consents.insight?'insight':'start')
+  const [view,setView] = useState(entry==='sample'?'review':entry!=='default'?paramToView(entry,state):state.approved?'dashboard':state.consents.insight?'insight':'start')
   const [draft,setDraft] = useState(entry==='sample'?demoCourses:[])
   const [draftCollege,setDraftCollege] = useState(entry==='sample'?'FCIT':state.college)
   const [processing,setProcessing] = useState(false)
@@ -367,6 +368,8 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
   const [deletion,setDeletion] = useState(null)
   const stateRef = useRef(state)
   stateRef.current = state
+  // Task 20: the view is in the URL (?app=<view>); each view change adds one history entry.
+  const appHistory = useAppHistory({ view, setView, getState: () => stateRef.current })
   const fileRef = useRef(null)
   const cameraRef = useRef(null)
   const initialSessionRef = useRef((()=>{try{return Boolean(sessionStorage.getItem(STORAGE_KEY)||sessionStorage.getItem(LEGACY_SESSION_KEY))}catch{return false}})())
@@ -392,7 +395,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
       const next=normalizeState(saved)
       setState(next)
       if(entry!=='sample'){setDraft(next.courses||[]);setDraftCollege(next.college)}
-      setView(entry==='sample'?'review':entry!=='default'?resolveView(entry,next):next.approved?'dashboard':next.consents.insight?'insight':'start')
+      appHistory.replaceView(entry==='sample'?'review':entry!=='default'?paramToView(entry,next):next.approved?'dashboard':next.consents.insight?'insight':'start')
       setPersistenceDismissed(true)
       trackPilotEvent('profile_returned_to')
       setNotice(lang==='ar'?'أعدنا ملفك المحفوظ محليًا على هذا الجهاز.':'Your locally saved profile was restored on this device.')
@@ -633,6 +636,29 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
   // Each page opens at its top (the content area kept the previous page's scroll position).
   const contentRef = useRef(null)
   useEffect(()=>{if(view!=='skills')contentRef.current?.scrollTo?.(0,0)},[view])
+  // Task 20: after a view change (not on the first open, where the close button keeps focus), read
+  // out the page name and move focus to the page heading. Lazy views get their heading a moment
+  // later, so wait for it; if focus moved elsewhere meanwhile (arrow keys keep it on the tabs), leave it.
+  const [announcement,setAnnouncement]=useState('')
+  const announcedViewRef=useRef(view)
+  useEffect(()=>{
+    if(announcedViewRef.current===view)return undefined
+    announcedViewRef.current=view
+    setAnnouncement(pageName(view,lang))
+    const from=document.activeElement
+    let frame=0,tries=0
+    const focusHeading=()=>{
+      const content=contentRef.current
+      const heading=content?.querySelector('.app-content h2')||content?.querySelector('.app-content h3')
+      if(!heading){if(++tries<120)frame=requestAnimationFrame(focusHeading);return}
+      const active=document.activeElement
+      if(active!==from&&active&&active!==document.body)return
+      heading.setAttribute('tabindex','-1')
+      heading.focus({preventScroll:true})
+    }
+    focusHeading()
+    return()=>cancelAnimationFrame(frame)
+  },[view])
   // The old "skills" page is now the lower half of "My capabilities".
   useEffect(()=>{if(view==='skills')requestAnimationFrame(()=>document.getElementById('my-skills')?.scrollIntoView({block:'start'}))},[view])
 
@@ -648,6 +674,7 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
       <div className="app-main">
         {pilotLayer /* Task 18: the trial bar is the first row of the app, so it never covers the navigation */}
         <header className="app-topbar"><div><small>{t.app.title}</small><strong>{state.approved?(lang==='ar'?'ملف راجعته أنت':'Student-reviewed profile'):(lang==='ar'?'إصدار عام':'Public release')}</strong></div><div><button ref={closeButtonRef} className="icon-button" onClick={onClose} aria-label={lang==='ar'?'إغلاق':'Close'}><X/></button></div></header>
+        <p className="sr-only" aria-live="polite" data-testid="view-announcement">{announcement}</p>
         {notice&&<div className="toast" role="status" aria-live="polite"><Check size={18}/><span>{notice}</span></div>}
         {storageError&&<div className="storage-recovery" role="alert"><strong>{lang==='ar'?(storageError==='delete'?'تعذر إكمال حذف النسخة المحلية':'تعذر الوصول إلى التخزين أو حفظ آخر التغييرات'):(storageError==='delete'?'Could not finish deleting the local copy':'Storage is unavailable or recent changes could not be saved')}</strong><p>{lang==='ar'?'أبقِ الصفحة مفتوحة. راجع إعدادات المتصفح، وصدّر نسخة مشفّرة قبل المغادرة.':'Keep this page open. Check browser settings and export an encrypted backup before leaving.'}</p><button className="text-button" onClick={()=>setView('privacy')}>{lang==='ar'?'افتح خيارات الحفظ والنسخ':'Open saving & backup options'}</button><a href={pageHref('guide.html#recovery',lang)} target="_blank" rel="noreferrer">{lang==='ar'?'خطوات حل المشكلة':'Recovery steps'}</a></div>}
         <div className="app-content-wrap" role="main" ref={contentRef}>
@@ -706,20 +733,24 @@ export default function App({incomingSnapshot=null}) {
   const [knowledgeSearch,setKnowledgeSearch]=useState('')
   const openApp=(entry='default')=>{setSharedPacket(null);appTriggerRef.current=document.activeElement;setAppEntry(typeof entry==='string'?entry:'default');setAppOpen(true)}
   const openKnowledge=(search='')=>{setKnowledgeSearch(typeof search==='string'?search:'');openApp('knowledge')}
-  const closeApp=()=>{setAppOpen(false);requestAnimationFrame(()=>appTriggerRef.current?.focus?.())}
+  const finishClose=()=>{setAppOpen(false);requestAnimationFrame(()=>appTriggerRef.current?.focus?.())}
+  // Task 20: Back from the first view closes the window; X and Escape leave no app entry behind.
+  const closeApp=usePageHistory({appOpen,openApp,finishClose})
   const t = copy[lang]
   // Task 18: pilot mode. The study record lives in localStorage (src/utils/pilotAnalytics.js); this keeps
   // the session bar and its dialogs in one place whether the app window is open or not.
   const [pilot,setPilot]=useState(()=>pilotModeOn()?{study:readStudy(),panel:null}:null)
   const [pilotNotice,setPilotNotice]=useState('')
-  const dropPilotFlag=()=>{const url=new URL(location.href);if(url.searchParams.has('pilot')){url.searchParams.delete('pilot');history.replaceState(null,'',url.pathname+url.search+url.hash)}}
+  const dropPilotFlag=()=>{const url=new URL(location.href);if(url.searchParams.has('pilot')){url.searchParams.delete('pilot');replaceUrl(url.pathname+url.search+url.hash)}}
   const pilotLayer=inApp=>pilot&&<Suspense fallback={null}><PilotStudy lang={lang} inApp={inApp} study={pilot.study} panel={pilot.panel}
     setPanel={panel=>setPilot(p=>({...p,panel}))}
     onJoin={study=>{setPilot({study,panel:null});trackPilotEvent('landing');openApp('default')}}
     onDecline={()=>{setPilot(null);dropPilotFlag()}}
     onChange={study=>setPilot(p=>({...p,study}))}
     onLeft={message=>{setPilot(null);dropPilotFlag();setPilotNotice(message||'')}}/></Suspense>
-  useEffect(()=>{if(incomingSnapshot)return;trackPilotEvent('landing');const params=new URLSearchParams(location.search);if(params.get('view')==='knowledge')openKnowledge();else if(params.get('start')==='sample')openApp('sample');else if(params.get('start')==='profile')openApp('insight')},[])
+  // Entry links: start=sample, start=profile and view=knowledge are read once and removed (Task 20);
+  // ?app=<view> (a link or a refresh) opens the app on that view.
+  useEffect(()=>{if(incomingSnapshot)return;trackPilotEvent('landing');const entry=consumeEntryParams();const linked=appParamInUrl();if(entry==='knowledge')openKnowledge();else if(entry)openApp(entry);else if(linked)openApp(linked)},[])
   useEffect(()=>{
     // A second shared link can arrive through same-document navigation.
     // Consume it immediately and remount the receiver so an old decrypted
@@ -727,7 +758,7 @@ export default function App({incomingSnapshot=null}) {
     const receive=()=>{
       const packet=parseSnapshotFragment(location.hash)
       if(!packet)return
-      history.replaceState(null,'',location.pathname+location.search)
+      history.replaceState(null,'',urlWithApp(null,{keepHash:false}))
       setAppOpen(false);setSharedPacket(packet);setSnapshotVersion(version=>version+1)
     }
     window.addEventListener('hashchange',receive)
@@ -773,7 +804,7 @@ export default function App({incomingSnapshot=null}) {
     })
     try{localStorage.setItem('kamin-lang',lang)}catch{}
     const url=new URL(window.location.href)
-    history.replaceState(null,'',pageHref(url.pathname+url.search+url.hash,lang))
+    replaceUrl(pageHref(url.pathname+url.search+url.hash,lang))
   },[lang])
   useEffect(()=>{ document.body.style.overflow=appOpen?'hidden':''; return()=>{document.body.style.overflow=''} },[appOpen])
   return <>

@@ -47,3 +47,31 @@ export function resolveView(id, state) {
 // Views that show their content only after a transcript is approved; before that they show an
 // empty state with one action instead of a disabled menu item.
 export const NEEDS_RECORD = Object.freeze(['dashboard', 'skills', 'courses', 'compare', 'mydata'])
+
+// ---------- Task 20 · the app view in the URL (?app=<view>) ----------
+// Only the view id ever goes into the URL: never personal data.
+export const APP_PARAM = 'app'
+
+// The URL value for a view: the view id itself, or null for anything that is not a view.
+export const viewToParam = view => (view === 'knowledge' || LEGACY_VIEWS[view]) ? view : null
+
+// The view to open for a URL value (a link, a refresh, Back/Forward). Unknown values fall back to
+// resolveView's default. "review" shows a transcript that is being checked; it lives only in memory
+// (never in the URL or in storage), so a link or refresh to it opens the start screen instead of an
+// empty review table.
+export function paramToView(value, state) {
+  if (!value) return null
+  if (value === 'review') return 'start'
+  return resolveView(value, state)
+}
+
+const KNOWLEDGE_LABELS = { ar: 'مستكشف المعرفة', en: 'Knowledge explorer' }
+
+// The page name read out after a view change: "My data: Consent, saving & deletion".
+export function pageName(view, lang) {
+  if (view === 'knowledge') return KNOWLEDGE_LABELS[lang]
+  const section = SECTIONS.find(s => s.id === sectionOf(view))
+  if (!section) return ''
+  const tab = TABS[section.id]?.find(item => item.view === view)
+  return tab ? `${section.labels[lang]}: ${tab.labels[lang]}` : section.labels[lang]
+}
