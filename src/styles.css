@@ -362,7 +362,7 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 @media(max-width:600px){.start-title p{font-size:.92rem}.onboarding-upload h3{font-size:1.25rem}.onboarding-upload{padding:var(--space-4)}}
 /* Task 11: compact dashboard — one alert, capability list + next step above the fold, "More" folded */
 .dashboard-title{margin-bottom:var(--space-3)}.dashboard-title h2{font-size:1.45rem}
-.dashboard-alert{position:relative;margin:0 0 var(--space-3)}.dashboard-alert .what-changed{margin:0}.alert-dismiss{display:flex;justify-content:flex-end;margin-top:var(--space-2)}
+.dashboard-alert{position:relative;margin:0 0 var(--space-3)}.dashboard-alert .what-changed{margin:0}.what-changed-dismiss{margin-inline-start:auto}
 .alert-save{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;padding:var(--space-3) var(--space-3);margin-top:var(--space-2);border:1px solid #c7e7db;border-radius:12px;background:#edf8f4;color:#275c4e}.alert-save>span{display:grid;gap:2px;flex:1 1 240px}.alert-save small{color:var(--muted)}.alert-actions{display:flex!important;flex-wrap:wrap;gap:var(--space-2);flex:0 0 auto!important}
 .dashboard-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--space-4);align-items:start}
 @media(max-width:900px){.dashboard-main{grid-template-columns:1fr}}

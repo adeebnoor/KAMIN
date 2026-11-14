@@ -50,12 +50,13 @@ function NoticeMessage({ notice, onClose, lang }) {
   </div>
 }
 
-// The status region is always there (empty when there is no message), so screen readers announce a
-// new message; focus never moves to it. Error messages use their own role="alert".
+// A message is a polite status (role="status", aria-live="polite"); an error is role="alert". Focus never
+// moves to it. The region exists only while there is a message, as the old toast did, so the page
+// has no extra empty status region the rest of the time.
 export default function Notice({ notice, onClose, lang }) {
-  const error = notice?.tone === 'error'
-  return <>
-    <div className="notice-slot" role="status" aria-live="polite">{notice && !error && <NoticeMessage key={notice.id} notice={notice} onClose={onClose} lang={lang}/>}</div>
-    {error && <div className="notice-slot" role="alert"><NoticeMessage key={notice.id} notice={notice} onClose={onClose} lang={lang}/></div>}
-  </>
+  if (!notice) return null
+  const error = notice.tone === 'error'
+  return <div className="notice-slot" role={error ? 'alert' : 'status'} aria-live={error ? undefined : 'polite'}>
+    <NoticeMessage key={notice.id} notice={notice} onClose={onClose} lang={lang}/>
+  </div>
 }
