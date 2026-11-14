@@ -42,11 +42,6 @@
   },
   "knownProblems": {
     "note": "Task 30: checks that fail today, measured on 2026-11-12. Each check still runs in every e2e run and writes what it saw to test-results/usability.json; while a problem is listed here for a project, the test does not fail on it. The task that fixes a problem deletes its entry in the same PR, and from then on the test fails if the problem comes back.",
-    "back-button": {
-      "fixedBy": "Task 20",
-      "what": "Back leaves KAMIN instead of going to the previous app screen.",
-      "projects": ["desktop-chromium", "mobile-chromium"]
-    },
     "message-covers-heading": {
       "fixedBy": "Task 25",
       "what": "Right after approval the toast lies on top of the page heading.",

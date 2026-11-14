@@ -29,6 +29,7 @@ This folder is local only (not committed), like `Tasks/` and `resources/`.
 | Audit of 01–19 | `chore/task-audit` | `7b758ab`, `80fed46`, `a41303b`, `29d1ae9` | [#20](https://github.com/AmjdFouad/KAMIN/pull/20) (`feat/learning-path`) | Open; baselines CI run to re-run | [audit-2026-11-11.md](audit-2026-11-11.md) |
 | Supervisor approvals applied | `chore/apply-approvals` | `86a82eb` | [#21](https://github.com/AmjdFouad/KAMIN/pull/21) (`chore/task-audit`) | Open; e2e 388 / 0 | [approvals-2026-11-11.md](approvals-2026-11-11.md) |
 | 30 Guards: page length, sideways scroll, Back, axe on every view | `ui2/guards` | rebased on `main` `258b3cb` (2026-11-14, after PR #28): `0004380`, `c524788`, `4405d47`, `b514b73`, `4e097a7`, `b38eeb8` | [#22](https://github.com/AmjdFouad/KAMIN/pull/22) (`main`) | Open, needs review; budget is the Linux (CI) numbers, My data updated after PR #27; on Linux unit 383 / 0, e2e 412 / 0, visual 96 / 0; on Windows e2e 409 / 3 (line breaks, see log) | [task-30.md](task-30.md) |
+| 20 Back, refresh and links (`?app=<view>`) | `ui2/url-history` | `183b0ee`, `830e5d1` + page and log | [#29](https://github.com/AmjdFouad/KAMIN/pull/29) (`main`) | Open, needs review; on Linux unit 387 / 0, e2e 442 / 0, visual 96 / 0; on Windows e2e 439 / 3 (Task 30's known line breaks); 10 existing tests now load the landing page instead of reloading into the app (see log) | [task-20.md](task-20.md) |
 
 Starting point (original copy): `89ec64f Copy of KAMIN` on `main`. `main` has not been changed.
 

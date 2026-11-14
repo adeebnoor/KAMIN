@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import { openView, openDashboardMore } from './nav.js'
+import { openView, openDashboardMore, reloadLanding } from './nav.js'
 
 // Red-team inputs for the two places a student can feed the app arbitrary text:
 // transcript upload and the SPARQL lab. Each case states the behaviour a reviewer
@@ -237,7 +237,7 @@ test.describe('task → evidence → review loop',()=>{
   await expect(card).toHaveAttribute('data-status','reviewed')
   await expect(card.getByTestId('task-proof')).toContainText('رأي مراجع محلي مصرح به')
   // Reload: progress is reopened, and the record still carries only the declared level.
-  await page.reload()
+  await reloadLanding(page)
   await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
   await openDashboardMore(page)
   const again=page.getByTestId('task-loop').locator('[data-task="task-backup-restore"]')

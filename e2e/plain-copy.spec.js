@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import { openView } from './nav.js'
+import { openView, reloadLanding } from './nav.js'
 import { TECHNICAL_TERMS } from '../src/content/plainTerms.js'
 
 // Task 12: the start, review, dashboard and My data screens show no developer terms outside a
@@ -30,7 +30,7 @@ for(const lang of ['ar','en']){
   const details=page.locator('.tech-details').first()
   await details.locator('summary').click()
   await expect(details).toContainText(/JSON-LD|AES-GCM|IndexedDB/)
-  await page.reload()
+  await reloadLanding(page)
   await page.getByRole('button',{name:t.open}).first().click()
   await openView(page,t.audit); await expectPlain(page,'usage log')
  })

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openView } from './nav.js'
+import { openView, reloadLanding } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 
 async function start(page,lang='ar'){
@@ -70,7 +70,7 @@ test('privacy withdrawal removes confirmed topics from persistent storage and th
   })
   await expect.poll(async()=>(await persisted())?.analysisConsent).toBe(false)
   expect((await persisted()).confirmed).toEqual([])
-  await page.reload()
+  await reloadLanding(page)
   await page.getByRole('button',{name:'ابدأ بناء ملفك',exact:true}).first().click()
   await page.getByRole('button',{name:'استكشف شبكتي',exact:true}).click()
   await expect(page.locator('.decision-studio .inference-proof')).not.toContainText('R4')

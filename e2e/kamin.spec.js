@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openView, openOtherOptions, openDashboardMore } from './nav.js'
+import { openView, openOtherOptions, openDashboardMore, reloadLanding } from './nav.js'
 
 import AxeBuilder from '@axe-core/playwright'
 
@@ -348,7 +348,7 @@ test('encrypted local backup survives session loss and restores source-of-truth 
   expect(backupPath).toBeTruthy()
 
   await page.evaluate(()=>sessionStorage.clear())
-  await page.reload()
+  await reloadLanding(page)
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
   await openOtherOptions(page)
   await page.getByRole('button', { name: /استعد ملفك/ }).click()
@@ -429,7 +429,7 @@ test('opt-in IndexedDB profile survives session loss and returns on the same dev
   expect(persisted.state.localPersistence).toBe(true)
 
   await page.evaluate(()=>sessionStorage.clear())
-  await page.reload()
+  await reloadLanding(page)
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
   await expect(page.getByText(/هذه قدراتك/)).toBeVisible()
   await expect(page.getByText(/أعدنا ملفك المحفوظ محليًا/)).toBeVisible()
