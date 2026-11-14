@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { BookOpen, ChevronDown, FolderGit2, LockKeyhole, PencilLine, SearchCheck, ShieldCheck, Target, X } from 'lucide-react'
+import { BookOpen, ChevronDown, FolderGit2, LockKeyhole, PencilLine, SearchCheck, ShieldCheck, Target } from 'lucide-react'
 import { copy, fill } from '../i18n.js'
 import TechDetails from './TechDetails.jsx'
 import { levelLabel, basisLabel, evidenceSentence } from '../evidence/levels.js'
@@ -66,7 +66,9 @@ export function EducationClassificationCard({ lang, classification }) {
 function AlertSlot({ lang, change, needsReview, offerSave, onKeep, onNotNow, onDismissChange }) {
   const save = offerSave && <div className="alert-save"><LockKeyhole size={18}/><span><strong>{tr(lang, 'ملفك مؤقت في هذه الجلسة. هل تريد الاحتفاظ به على هذا الجهاز؟', 'Your profile lasts only for this session. Keep it on this device?')}</strong><small>{tr(lang, 'يُحفظ على جهازك فقط بعد موافقتك، ويمكنك حذفه في أي وقت.', 'It is stored on this device only, with your consent, and you can delete it at any time.')}</small></span><span className="alert-actions"><button type="button" className="button primary" onClick={onKeep}>{tr(lang, 'نعم، احتفظ بملفي', 'Yes, keep my profile')}</button><button type="button" className="button secondary" onClick={onNotNow}>{tr(lang, 'ليس الآن', 'Not now')}</button></span></div>
   let body = null
-  if (change) body = <><Suspense fallback={null}><WhatChanged change={change} lang={lang}/></Suspense>{save}<button type="button" className="icon-button alert-close" onClick={onDismissChange} aria-label={tr(lang, 'إخفاء ملخص التغييرات', 'Hide the summary of changes')}><X size={16}/></button></>
+  // Task 25: "Got it" hides "What changed" for this change (the app remembers it by the change's ts).
+  // It replaces the ×, so the dashboard keeps its 22 choices (e2e/usability-budget.json).
+  if (change) body = <><Suspense fallback={null}><WhatChanged change={change} lang={lang}/></Suspense><div className="alert-dismiss"><button type="button" className="button secondary" data-testid="what-changed-got-it" onClick={onDismissChange}>{tr(lang, 'فهمت', 'Got it')}</button></div>{save}</>
   else if (needsReview?.length) body = <Suspense fallback={null}><NeedsReview lang={lang} items={needsReview}/></Suspense>
   else if (offerSave) body = save
   if (!body) return null

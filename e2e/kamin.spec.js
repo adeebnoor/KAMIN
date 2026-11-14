@@ -60,7 +60,10 @@ test('approved Kamin session gives explicit local-save confirmation', async ({ p
   await page.getByRole('dialog').getByRole('button', { name: /جرّب المثال التوضيحي/ }).click()
   await page.getByRole('checkbox', { name: /أوافق صراحةً/ }).check()
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
-  await expect(page.getByRole('status')).toContainText(/تم اعتماد السجل/)
+  // Task 25: no toast after approval. The dashboard's one alert says the profile lasts only for this
+  // session and offers to keep it on this device (the toast said the same).
+  await expect(page.getByTestId('dashboard-alert')).toContainText(/ملفك مؤقت في هذه الجلسة\. هل تريد الاحتفاظ به على هذا الجهاز؟/)
+  await expect(page.getByTestId('dashboard-alert').getByRole('button', { name: 'نعم، احتفظ بملفي', exact: true })).toBeVisible()
   const storage = await page.evaluate(() => ({
     session: sessionStorage.getItem('kamin-session-v3'),
     legacy: localStorage.getItem('kamin-pilot-v1')
