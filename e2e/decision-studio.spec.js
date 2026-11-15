@@ -54,7 +54,8 @@ test('invalid grades and repeated courses cannot be approved',async({page})=>{
  await page.getByLabel('الدرجة 1',{exact:true}).fill('AAA')
  await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
  await expect(page.getByRole('button',{name:/أعتمد السجل/})).toBeDisabled()
- await expect(page.locator('.quality-review')).toContainText('صيغة درجة غير معروفة')
+ // Task 22: the problem is named on the course's row (it was in a box above the table).
+ await expect(page.getByTestId('course-reason').filter({hasText:'صيغة درجة غير معروفة'})).toBeVisible()
 })
 test('English network and guide retain grounded explanations',async({page})=>{
  await page.goto('/?lang=en')

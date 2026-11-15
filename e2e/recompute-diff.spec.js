@@ -8,7 +8,8 @@ async function approveDemo(page){
  await page.goto('/ar/')
  await page.getByRole('button',{name:/افتح مساحة العمل/}).first().click()
  await page.getByRole('dialog').getByRole('button',{name:/جرّب المثال التوضيحي/}).click()
- await expect(page.getByTestId('college-picker').getByRole('combobox')).toHaveValue('FCIT')
+ // Task 22: a college that is already set (the example's) is one line with "Change" instead of the list.
+ await expect(page.getByTestId('college-current')).toContainText('كلية الحاسبات وتقنية المعلومات')
  await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
  await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
  await expect(page.getByTestId('open-my-data')).toBeVisible()
@@ -40,6 +41,9 @@ test('switching college to one without an approved map drops capabilities; switc
  await approveDemo(page)
  await page.getByTestId('open-my-data').click()
  await page.getByRole('button',{name:'أعد مراجعة السجل كاملًا'}).click()
+ // Task 22: the college is one line with "Change" when set; Change shows the list.
+ await page.getByTestId('college-current').getByRole('button',{name:'تغيير'}).click()
+ await expect(page.getByTestId('college-picker').getByRole('combobox')).toHaveValue('FCIT')
  await page.getByTestId('college-picker').getByRole('combobox').selectOption('SCI')
  await expect(page.locator('.mapping-badge.unmapped').first()).toContainText('لا خريطة معتمدة لكليتك بعد')
  await reapprove(page)

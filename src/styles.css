@@ -110,6 +110,85 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
   .step-bar .step-mark,.step-bar li::before{display:none}
   .start-error-actions .button{flex:1 1 100%}
 }
+/* Task 22: the review screen you can read. One summary card (college first), one sentence with "Why?",
+   the "clue" sentence, an attention line, the course list and a sticky approve bar. The course list is
+   shared with My data: a 4-column table from 760px, one card per course below. Codes and names are never
+   cut: inputs size to their content and the name is a text area that wraps. */
+.course-review{display:grid;gap:var(--space-2);min-width:0}
+.review-summary{display:grid;gap:var(--space-2);padding:var(--space-3)}
+/* The upload summary (What changed after deposit?) is the first line of the card, not a box of its own. */
+.review-summary .what-changed{background:none;border:0;border-radius:0;padding:0;margin:0}
+.college-current{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:0}
+.college-current .text-button{display:inline-flex;padding-block:var(--space-1)}
+.review-facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-1);margin:0;color:var(--muted);font-size:var(--text-sm)}
+.review-facts .mapping-coverage{display:inline;background:none;border:0;padding:0;margin:0}
+.review-facts .mapping-coverage strong{font-size:inherit}
+.review-facts a{color:var(--navy);font-weight:800}
+.review-facts-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-1) var(--space-3)}
+.review-facts-row .tech-details[open]{flex-basis:100%}
+.review-summary .sasced-candidate,.review-summary .document-signals{margin:0}
+.review-summary .pilot-sample-note{margin:0;max-width:none;padding:var(--space-1) var(--space-2);border-radius:8px;font-size:var(--text-sm);line-height:1.5}
+.review-national{margin:var(--space-1) 0 0;padding-inline-start:var(--space-4)}
+.review-national li{overflow-wrap:anywhere}
+.review-national .ssce-inline{display:inline;min-width:0}
+.review-check{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-2)}
+.review-check-line{margin:0;font-weight:700;color:var(--navy)}
+.review-why summary{cursor:pointer;color:var(--navy);font-weight:800}
+.review-why[open]{flex-basis:100%}
+.review-why p{margin:var(--space-1) 0;color:var(--muted);font-size:var(--text-sm);overflow-wrap:anywhere}
+.course-review>.evidence-principle{margin:0}
+.review-attention-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2) var(--space-4)}
+.review-attention{margin:0;font-weight:800;color:var(--navy)}
+.review-filter{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm)}
+.course-list-wrap{border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+.course-table{width:100%;min-width:0;border-collapse:collapse}
+.course-table thead th{font-size:.78rem;color:var(--muted);font-weight:800;padding-block:var(--space-1)}
+.course-table td{vertical-align:top;padding-block:var(--space-1)}
+.course-table .course-cell{display:grid;gap:var(--space-1);justify-items:start;min-width:0}
+.course-table input,.course-table textarea{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:32px;padding:2px var(--space-2);color:var(--ink);font:inherit;max-width:100%;box-sizing:border-box}
+.course-table input{width:auto;min-width:5ch;field-sizing:content}
+.course-table .course-code{font-weight:800;color:var(--navy)}
+.course-table .course-name{width:100%;resize:none;overflow:hidden;line-height:1.45;field-sizing:content;overflow-wrap:anywhere}
+.course-table .course-grade{min-width:5ch}
+.course-table .status-cell{width:34%}
+.course-table .delete-cell{width:48px}
+.course-status{display:inline-flex;flex-wrap:wrap;gap:var(--space-1)}
+.course-status .mapping-badge,.course-status .provenance-badge{white-space:normal}
+.course-reason{margin:2px 0 0;font-size:.8rem;line-height:1.4;color:var(--muted)}
+.course-reason.issue{color:var(--danger);font-weight:700}
+.course-reason.edited{color:var(--warn)}
+.course-row[data-attention]>td:first-child{border-inline-start:3px solid var(--warn)}
+.course-row.tone-issue>td:first-child{border-inline-start-color:var(--danger)}
+.course-row.is-deleted input,.course-row.is-deleted textarea{text-decoration:line-through;opacity:.6}
+.review-add{display:grid;gap:var(--space-2);justify-items:start}
+.review-add .manual-row{width:100%;margin:0}
+.course-review>.mapping-note{margin:0}
+.review-approve{position:sticky;bottom:0;z-index:3;margin:0;padding:var(--space-2) var(--space-3);background:#fff;border:1px solid var(--line);box-shadow:0 -8px 24px rgba(11,47,91,.10)}
+.review-approve label{max-width:none}
+.review-approve-action{display:grid;justify-items:end;gap:var(--space-1);flex:0 0 auto}
+.review-approve-reason{margin:0;font-size:.82rem;color:var(--warn);font-weight:700}
+@media(max-width:759px){
+  /* Phones: one card per course. Line 1: code, grade and delete; line 2: the full name; then the status. */
+  .course-list-wrap{border:0;background:none}
+  .course-table,.course-table tbody{display:block}
+  .course-table thead{display:none}
+  .course-table tr{display:block;position:relative;padding:var(--space-2) var(--space-3);margin-bottom:var(--space-2);border:1px solid var(--line);border-radius:12px;background:#fff}
+  .course-table td{display:block;padding:0;border:0;width:auto}
+  .course-table .course-cell{gap:var(--space-1);justify-items:stretch}
+  .course-table .course-code{justify-self:start;max-width:calc(100% - 9rem)}
+  .course-table .grade-cell{position:absolute;top:var(--space-2);inset-inline-end:calc(var(--space-3) + 44px)}
+  .course-table .delete-cell{position:absolute;top:var(--space-2);inset-inline-end:var(--space-3);width:auto}
+  .course-table .status-cell{width:auto;margin-top:var(--space-1)}
+  .course-row[data-attention]>td:first-child{border:0}
+  .course-row[data-attention]{border-inline-start:4px solid var(--warn)}
+  .course-row.tone-issue{border-inline-start-color:var(--danger)}
+  /* A compact bar: the consent sentence, then one row with the reason (one line) and the button. */
+  .review-approve{gap:var(--space-2)}
+  .review-approve label{font-size:.8rem;line-height:1.4}
+  .review-approve-action{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+  .review-approve-reason{font-size:.75rem;line-height:1.3}
+  .review-approve .button{width:auto;flex:0 0 auto;margin-inline-start:auto;padding-inline:var(--space-3)}
+}
 .processing-row{display:flex;align-items:center;gap:var(--space-2)}
 .processing-row b{margin-inline-start:auto;color:var(--navy)}
 .compare-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff}

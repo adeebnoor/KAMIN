@@ -2,10 +2,11 @@ import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from 
 import {
   ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Check, ChevronDown, ClipboardCheck,
   Download, FileCheck2, Fingerprint, GraduationCap, Languages, LayoutDashboard,
-  LockKeyhole, Menu, Plus, SearchCheck, ShieldCheck, Sparkles, Target, Trash2,
+  LockKeyhole, Menu, Plus, SearchCheck, ShieldCheck, Sparkles, Target,
   UploadCloud, X, FolderGit2, Info } from 'lucide-react'
 import { copy, fill } from './i18n.js'
 import TechDetails from './components/TechDetails.jsx'
+import DocumentSignals from './components/DocumentSignals.jsx'
 import {SiteHeader,SiteFooter} from './site/SiteChrome.jsx'
 import {pageHref} from '../public/site-content.js'
 import LandingExperience from './components/LandingExperience.jsx'
@@ -26,7 +27,7 @@ import { normalizeTaskProgress } from './tasks/progress.js'
 import {normalizeRecommendationReviews, appendRecommendationReview} from './review/recommendations.js'
 import StudentInsight from './components/StudentInsight.jsx'
 import { canonicalCourseCode, reviewProfileQuality } from './utils/profileQuality.js'
-import { editCourseRow, rowProvenance, skillProvenance, provenanceLabel } from './utils/provenance.js'
+import { skillProvenance } from './utils/provenance.js'
 import { courseSkillMap, demoCourses, skills as skillsCatalog } from './data.js'
 import { profileSkills, judgeOpportunities, awaitingEvidence } from './utils/engine.js'
 import { mergeNeedsReview } from './evidence/needsReview.js'
@@ -34,20 +35,22 @@ import AppNav, { SectionTabs, NeedsRecord } from './components/AppNav.jsx'
 import StartScreen from './components/StartScreen.jsx'
 import { pageName, paramToView, resolveView, sectionOf, topbarTitle } from './navigation.js'
 import { appParamInUrl, consumeEntryParams, replaceUrl, urlWithApp, useAppHistory, usePageHistory } from './utils/useAppHistory.js'
-import { normalizeCollege, collegeHasMap } from './catalog/colleges.js'
+import { normalizeCollege } from './catalog/colleges.js'
 import { levelLabel, basisLabel, evidenceSentence } from './evidence/levels.js'
-import { inferTranscriptSsces, ssceForCourse, ssceReference } from './reference/ssce.js'
+import { inferTranscriptSsces, ssceReference } from './reference/ssce.js'
 import { emptyInsightState } from './insight.js'
 import { emptyDigitalInterests, normalizeDigitalInterests } from './digitalInterests.js'
 import { buildMatchingProfile, matchTargets } from './matching/engine.js'
 import { projectStateToPerson360 } from './ontology/projector.js'
 import { clearLocalProfile, readLocalProfile, writeLocalProfile } from './utils/localProfileStore.js'
-import { trustMicrocopy, courseEvidencePrinciple } from './content/trustCopy.js'
+import { trustMicrocopy } from './content/trustCopy.js'
 import {parseSnapshotFragment} from './utils/capabilitySnapshot.js'
 import { STUDY_KEY, clearPilotLocalData, noteSyntheticTranscript, pilotModeOn, readStudy, trackPilotEvent } from './utils/pilotAnalytics.js'
 
 const KnowledgeWorkspace = lazy(()=>import('./components/KnowledgeWorkspace.jsx'))
 const CollegePicker = lazy(()=>import('./components/CollegePicker.jsx'))
+// Task 22: the review screen (and its summary card) loads when it opens; My data shares its course list.
+const CourseReview = lazy(()=>import('./components/CourseReview.jsx'))
 const WhatChanged = lazy(()=>import('./components/WhatChanged.jsx'))
 const Privacy = lazy(()=>import('./components/Privacy.jsx'))
 const MyData = lazy(()=>import('./components/MyData.jsx'))
@@ -157,94 +160,6 @@ function Logo({ lang = 'ar' }) {
       height="430"
     />
   </span>
-}
-
-function ValidationSummary({lang,validation}) {
-  if(!validation) return null
-  const rejected=validation.rejected||[]
-  const ssceText=validation.ssceCandidates?.[0]||null
-  const ssceLevel=validation.ssceLevelCandidates?.[0]||null
-  return <div className="validation-summary" role="status" aria-live="polite">
-    <div><strong>{lang==='ar'?'ملخص التحقق':'Validation summary'}</strong><span>{lang==='ar'? `${validation.recognized||0} مقرر تم التعرف عليه` : `${validation.recognized||0} courses recognized`}</span></div>
-    <div className="validation-badges">
-      <span>{validation.usedOcr?copy[lang].screens.review.imageRead:copy[lang].screens.review.digitalText}</span>
-      <span>{rejected.length ? (lang==='ar'? `${rejected.length} سطر يحتاج مراجعة` : `${rejected.length} rows need review`) : (lang==='ar'?'لا توجد أسطر مشتبهة':'No suspicious rows')}</span>
-      {Number.isFinite(validation.extractionCoverage)&&<span>{lang==='ar'? `تغطية الاستخراج: ${Math.round(validation.extractionCoverage*100)}%` : `Extraction coverage: ${Math.round(validation.extractionCoverage*100)}%`}</span>}
-    </div>
-    {(ssceText||ssceLevel)&&<div className="sasced-candidate">
-      <div><strong>{copy[lang].screens.review.contextTitle}</strong>
-        <span>{[
-          ssceLevel ? (lang==='ar'? `المستوى ${ssceLevel.code}: ${ssceLevel.labels.ar}` : `Level ${ssceLevel.code}: ${ssceLevel.labels.en}`) : null,
-          ssceText ? `${ssceText.code} · ${ssceText.labels[lang]}` : null
-        ].filter(Boolean).join(' · ')}</span>
-      </div>
-      <small>{copy[lang].screens.review.contextNote}</small><TechDetails lang={lang}>{copy[lang].screens.review.technical.context}</TechDetails>
-    </div>}
-    {validation.usedOcr&&<TechDetails lang={lang}>{copy[lang].screens.review.technical.ocr}</TechDetails>}
-    {rejected.length>0&&<details><summary>{lang==='ar'?'عرض الأسطر التي تعذر تحليلها':'Show rows that could not be parsed'}</summary>{rejected.slice(0,12).map((r,i)=><code key={i}>{r.line}</code>)}</details>}
-    <DocumentSignals lang={lang} document={validation.document}/>
-  </div>
-}
-
-// Signals, not verdicts: shown so silent tampering is harder and reviewers can verify at the source.
-function DocumentSignals({lang,document:doc}){
-  if(!doc) return null
-  const ar=lang==='ar'
-  const rows=[]
-  if(doc.kind==='pdf'){
-    rows.push(doc.signed
-      ? (doc.signatureCoversFile===false
-        ? {tone:'warn',text:ar?'يحمل توقيعًا رقميًا، لكن الملف حُفظ مرة أخرى بعد التوقيع؛ قد يكون المحتوى تغيّر بعده.':'Carries a digital signature, but the file was saved again after signing; content may have changed since.'}
-        : {tone:'ok',text:ar?'يحمل توقيعًا رقميًا يغطي الملف كاملًا. لم نتحقق من شهادة الموقّع.':'Carries a digital signature covering the whole file. The signer’s certificate was not verified.'})
-      : {tone:'neutral',text:ar?'لا توقيع رقمي في الملف. كثير من الجامعات تصدر كشوفًا دون توقيع.':'No digital signature in the file. Many universities issue transcripts without one.'})
-    if(doc.incrementalUpdates>0) rows.push({tone:'warn',text:ar?`حُفظ الملف ${doc.incrementalUpdates} مرة بعد إنشائه الأول.`:`The file was re-saved ${doc.incrementalUpdates} time(s) after it was first created.`})
-    if(doc.editorSoftware) rows.push({tone:'warn',text:ar?`أُنتج أو عُدّل ببرنامج تحرير عام: ${doc.producer||doc.creator}.`:`Produced or edited with general-purpose software: ${doc.producer||doc.creator}.`})
-    else if(doc.producer||doc.creator) rows.push({tone:'neutral',text:ar?`المنتج: ${doc.producer||doc.creator}.`:`Producer: ${doc.producer||doc.creator}.`})
-    if(doc.modifiedAfterCreation) rows.push({tone:'warn',text:ar?'تاريخ آخر تعديل يأتي بعد تاريخ الإنشاء.':'The last-modified date is later than the creation date.'})
-  }
-  for(const qr of doc.qr||[]){
-    rows.push(qr.url
-      ? {tone:'ok',link:qr.url,text:ar?`رمز QR يشير إلى ${qr.host}. الفتح يرسل الرابط إلى ذلك الموقع فقط عند نقرك.`:`A QR code points to ${qr.host}. Opening it sends the link to that site only when you click.`}
-      : {tone:'neutral',text:ar?`رمز QR يحمل نصًا: ${qr.text.slice(0,80)}`:`A QR code carries text: ${qr.text.slice(0,80)}`})
-  }
-  if(!rows.length) return null
-  return <div className="document-signals" data-testid="document-signals">
-    <strong>{ar?'إشارات سلامة المستند — تُحسب محليًا ولا تُثبت الأصالة':'Document integrity signals — computed locally; they do not prove authenticity'}</strong>
-    <ul>{rows.map((row,i)=><li key={i} className={row.tone}>{row.text}{row.link&&<> <a href={row.link} target="_blank" rel="noopener noreferrer">{ar?'تحقق من المصدر':'Verify at the source'}</a></>}</li>)}</ul>
-    <small>{ar?'الإشارات لا تُغيّر أي حكم. مستوى الإثبات يبقى «مدعومًا بمستند» حتى يتحقق مُصدر معتمد.':'Signals change no judgment. The evidence level stays “document-backed” until an authorized issuer verifies it.'}</small>
-  </div>
-}
-
-
-function CourseReview({ lang, rows, setRows, onApprove, consent, setConsent, college, setCollege }) {
-  const t = copy[lang].app
-  const R = copy[lang].screens.review
-  const noMap = !!college && !collegeHasMap(college)
-  const mapped = code => !noMap && isMappedCourse(code)
-  const [formOpen, setFormOpen] = useState(false)
-  const [form, setForm] = useState({ code:'', name:'', grade:'' })
-  const quality = reviewProfileQuality(rows)
-  const update = (i,key,value) => setRows(rows.map((r,idx) => idx === i ? editCourseRow(r,key,value) : r))
-  const signalText = signal => signal.kind==='grade-raised'
-    ? (lang==='ar' ? `رفعت درجة ${signal.code} من ${signal.from} إلى ${signal.to} بعد الاستخراج؛ ستُعامل كتصريح ذاتي لا كدليل من المستند.` : `You raised the grade of ${signal.code} from ${signal.from} to ${signal.to} after extraction; it will count as self-declared, not document evidence.`)
-    : (lang==='ar' ? `عدّلت ${signal.fields.map(f=>({code:'الرمز',name:'الاسم',grade:'الدرجة'})[f]).join(' و')} في ${signal.code}؛ يصبح الصف تصريحًا ذاتيًا حتى تعيده إلى قيمته المستخرجة.` : `You edited the ${signal.fields.join(' and ')} of ${signal.code}; the row counts as self-declared until you restore the extracted value.`)
-  const add = () => {
-    if (!form.code.trim() || !form.name.trim() || !form.grade.trim()) return
-    setRows([...rows, { ...form, code: canonicalCourseCode(form.code), source:'manual' }]); setForm({code:'',name:'',grade:''}); setFormOpen(false)
-  }
-  return <div className="panel">
-    <div className="panel-head"><div><small>{t.review}</small><h3>{fill(R.extractedCount,{n:rows.length})}</h3></div><button className="text-button" onClick={() => setFormOpen(v => !v)}><Plus size={17}/>{t.addRow}</button></div>
-    <div className={`quality-review ${quality.issues.length?'has-issues':''}`} role="status"><h4>{R.qualityTitle}</h4><p>{R.qualityText}</p>{quality.issues.length>0&&<ul>{quality.issues.map((issue,i)=><li key={i}>{lang==='ar'?`السطر ${issue.index+1}: `:`Row ${issue.index+1}: `}{issue.kind==='duplicate'?(R.duplicate):issue.kind==='grade'?(R.badGrade):(R.incomplete)}</li>)}</ul>}{quality.signals?.length>0&&<ul className="provenance-signals" data-testid="provenance-signals">{quality.signals.map((signal,i)=><li key={i}>{signalText(signal)}</li>)}</ul>}<p>{R.consistencyNote}</p></div>
-    <p className="evidence-principle" data-testid="course-evidence-principle"><Info size={16} aria-hidden="true"/><span>{courseEvidencePrinciple(lang)}</span></p>
-    <Suspense fallback={null}><CollegePicker lang={lang} college={college} onChange={setCollege}/></Suspense>
-    <div className="mapping-coverage" role="status"><strong>{rows.filter(row=>mapped(row.code)).length}/{rows.length||0}</strong><span>{copy[lang].screens.review.coverage}</span><a href={pageHref('mapping.html',lang)} target="_blank" rel="noreferrer">{R.mappingMethod}</a></div>
-    {formOpen && <div className="manual-row"><input aria-label={t.courseCode} placeholder="CPIT-251" value={form.code} onChange={e=>setForm({...form,code:e.target.value})}/><input aria-label={t.courseName} placeholder={t.courseName} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/><input aria-label={t.grade} placeholder="A / B+" value={form.grade} onChange={e=>setForm({...form,grade:e.target.value})}/><button onClick={add}>{t.save}</button></div>}
-    <div className="table-scroll"><table><thead><tr><th>{t.courseCode}</th><th>{t.courseName}</th><th>{t.grade}</th><th>{R.provenanceHead}</th><th>{R.mappingHead}</th><th>{R.nationalHead}</th><th><span className="sr-only">remove</span></th></tr></thead><tbody>
-      {rows.map((r,i)=>{const national=ssceForCourse(r);const provenance=rowProvenance(r);return <tr key={i}><td><input value={r.code} aria-label={`${t.courseCode} ${i+1}`} onChange={e=>update(i,'code',e.target.value)}/></td><td><input value={localized(r.name,lang)} aria-label={`${t.courseName} ${i+1}`} onChange={e=>update(i,'name',e.target.value)}/></td><td><input value={r.grade} aria-label={`${t.grade} ${i+1}`} onChange={e=>update(i,'grade',e.target.value)}/></td><td><span className={`provenance-badge ${provenance.level}`} title={provenance.edits.length?(lang==='ar'?`القيم المستخرجة: ${provenance.edits.map(f=>`${f}=${r.edits[f]}`).join('، ')}`:`Extracted values: ${provenance.edits.map(f=>`${f}=${r.edits[f]}`).join(', ')}`):undefined}>{provenanceLabel(provenance.level,lang)}{provenance.gradeRaised&&<> · {R.gradeRaised}</>}</span></td><td>{noMap?<span className="mapping-badge unmapped">{R.noMap}</span>:isMappedCourse(r.code)&&provenance.level==='declared'?<span className="mapping-badge pending">{R.pendingBadge}</span>:<span className={isMappedCourse(r.code)?'mapping-badge mapped':'mapping-badge unmapped'}>{isMappedCourse(r.code)?copy[lang].screens.review.mappedBadge:(R.unmappedBadge)}</span>}</td><td>{national?<span className="ssce-inline"><b>{national.code}</b><small>{national.labels[lang]}</small></span>:<span className="ssce-none">{copy[lang].screens.review.noNational}</span>}</td><td><button className="icon-danger" onClick={()=>setRows(rows.filter((_,idx)=>idx!==i))} aria-label={lang==='ar'?`حذف ${r.code}`:`Delete ${r.code}`}><Trash2 size={16}/></button></td></tr>})}
-    </tbody></table></div>
-    {rows.some(r=>!mapped(r.code))&&<div className="mapping-note"><SearchCheck size={17}/><span>{R.unmappedNote}</span></div>}
-    <div className="approval approval-consent"><label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{R.consent}</span></label><button className="button primary" disabled={!quality.canApprove || !consent} onClick={onApprove}><Check size={17}/>{t.approve}</button></div>
-  </div>
 }
 
 function FitCard({ item, lang, compared, toggle, state, onSaveReview }) {
@@ -719,7 +634,7 @@ function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch =
               steps={!state.approved} stage={readingStage} onCancel={cancelUpload} error={fileError} onRejectFile={()=>failUpload(uploadErrorText('UNSUPPORTED_FILE_TYPE'))}
               errorDetails={uploadDocument?.qr?.length?<DocumentSignals lang={lang} document={uploadDocument}/>:null}/>
           </section>}
-          {view==='review' && <section className="app-content"><div className="app-title">{!state.approved&&<StepBar lang={lang} step={2}/>}<h2>{t.screens.review.title}</h2>{validation?.rejected?.length>0&&<p className="review-found" data-testid="review-found">{fill(t.screens.start.found,{n:validation.recognized??draft.length,m:validation.rejected.length})}</p>}<p>{t.screens.review.intro}</p></div>{validation?.mode==='demo'&&<p className="pilot-sample-note" role="status">{lang==='ar'?'هذه بيانات وهمية. لن تستبدل سجلك الحالي إلا عند اعتمادها. يمكنك الإغلاق للاحتفاظ بملفك.':'These are synthetic data. They replace your current record only if you approve them. Close to keep your profile.'}</p>}<ValidationSummary lang={lang} validation={validation}/><Suspense fallback={null}><WhatChanged change={changeSummary?.type==='upload'?changeSummary:null} lang={lang}/></Suspense><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent} college={draftCollege} setCollege={setDraftCollege}/></section>}
+          {view==='review' && <section className="app-content"><div className="app-title">{!state.approved&&<StepBar lang={lang} step={2}/>}<h2>{t.screens.review.title}</h2>{validation?.rejected?.length>0&&<p className="review-found" data-testid="review-found">{fill(t.screens.start.found,{n:validation.recognized??draft.length,m:validation.rejected.length})}</p>}<p>{t.screens.review.intro}</p></div><Suspense fallback={<p role="status" data-testid="view-loading">{lang==='ar'?'جارٍ التحميل…':'Loading…'}</p>}><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent} college={draftCollege} setCollege={setDraftCollege} validation={validation} change={changeSummary?.type==='upload'?changeSummary:null}/></Suspense></section>}
           {['dashboard','skills'].includes(view) && !state.approved && <section className="app-content"><NeedsRecord lang={lang} onAdd={()=>setView('start')}/></section>}
           {state.approved && ['dashboard','skills'].includes(view) && <section className="app-content dashboard">
             {changeSummary?.type==='approve'&&changeSummary.ts!==stepBarDoneTs&&<StepBar lang={lang} step={3}/>}

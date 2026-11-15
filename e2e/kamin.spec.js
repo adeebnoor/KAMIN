@@ -170,7 +170,8 @@ test('upload validation surfaces a non-binding SASCED academic context candidate
   })
   // Task 12: plain wording on screen; the SASCED-20 name is under "Technical details".
   await expect(page.getByText('تخصصك الأكاديمي المقترح')).toBeVisible()
-  await expect(page.getByText(/061303/).first()).toBeVisible()
+  // Task 22: each course's national context is also listed, closed, under Technical details; read the suggestion itself.
+  await expect(page.locator('.sasced-candidate').getByText(/061303/).first()).toBeVisible()
   await expect(page.getByText(/لا يؤثر في النتيجة حتى تؤكده/)).toBeVisible()
   const technical=page.locator('.sasced-candidate .tech-details')
   await technical.locator('summary').click()
