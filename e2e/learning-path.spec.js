@@ -18,6 +18,9 @@ async function approveDemo(page, lang) {
   await page.getByRole('button', { name: l.approve }).last().click()
   await expect(page.locator('.capability-list')).toBeVisible()
   await openView(page, l.courses)
+  // Task 24: the path starts as a one-line summary (with its "planned" label); open it.
+  await expect(page.getByTestId('learning-path').getByTestId('path-planned')).toBeVisible()
+  await page.getByTestId('learning-path-details').locator(':scope > summary').click()
 }
 
 for (const lang of ['ar', 'en']) {

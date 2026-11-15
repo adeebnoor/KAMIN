@@ -2,6 +2,9 @@
 // items that close that gap, each with its reason. The list is local (src/catalog/learning-opportunities.json);
 // nothing is fetched. Items not yet reviewed by two team members carry an "illustrative example" label.
 import { useEffect, useMemo, useState } from 'react'
+// Task 24: on the Courses tab the path starts as a one-line summary ("Suggested learning path · Planned
+// feature · 1 suggested step for Business Analyst · Show"), so the course cards are on the first screen.
+// Its content and the "planned" label are unchanged when it is opened.
 import { PATH_FIELDS, computeGap } from '../path/gap.js'
 import { suggestPath, catalogItem, uncoveredGaps } from '../path/suggest.js'
 import { levelLabel } from '../evidence/levels.js'
@@ -10,6 +13,8 @@ import '../path.css'
 const T = {
   ar: {
     planned: 'ميزة مخطط لها', title: 'مسار تعلم مقترح',
+    // Task 24: the one-line summary shown while the path is closed.
+    show: 'اعرض', hide: 'أخفِ', stepsFor: n => `${n} ${n === 1 ? 'خطوة مقترحة' : 'خطوات مقترحة'} لمسار`, noGapShort: 'لا فجوة ظاهرة لمسار',
     intro: 'هذه نسخة أولية من ميزة مخطط لها للمرحلة القادمة. تأتي الاقتراحات من قائمة صغيرة يبنيها الفريق ويراجعها بنفسه داخل الموقع، ولا يُجلب شيء من أي خدمة خارجية. كل اقتراح يذكر الفجوة التي يسدّها.',
     field: 'المجال الذي تريده', needs: 'ما يتطلبه هذا المجال منك',
     status: { sufficient: 'دليل كافٍ', limited: 'دليل محدود', missing: 'لا يوجد دليل في سجلك' },
@@ -23,6 +28,8 @@ const T = {
   },
   en: {
     planned: 'Planned feature', title: 'Suggested learning path',
+    // Task 24: the one-line summary shown while the path is closed.
+    show: 'Show', hide: 'Hide', stepsFor: n => `${n} suggested ${n === 1 ? 'step' : 'steps'} for`, noGapShort: 'No visible gap for',
     intro: 'This is an early version of a feature planned for the next phase. Suggestions come from a small list the team builds and reviews itself, inside the site; nothing is fetched from any outside service. Every suggestion names the gap it closes.',
     field: 'The field you want', needs: 'What this field needs from you',
     status: { sufficient: 'Enough evidence', limited: 'Limited evidence', missing: 'No evidence in your record' },
@@ -46,11 +53,17 @@ export default function LearningPath({ lang, skills, goal, takenCourses = [] }) 
   const suggestions = useMemo(() => suggestPath(gap, undefined, { skills, takenCourses }), [gap, skills, takenCourses])
   const uncovered = uncoveredGaps(gap, suggestions)
   const label = (ids) => ids.map(id => gap.requirements.find(r => r.capability === id)?.labels[lang] || id).join(lang === 'ar' ? '، ' : ', ')
+  const [open, setOpen] = useState(false)
+  const fieldTitle = PATH_FIELDS.find(field => field.id === fieldId)?.title[lang] || ''
+  const summary = suggestions.length ? `${t.stepsFor(suggestions.length)} ${fieldTitle}` : !gap.hasGap ? `${t.noGapShort} ${fieldTitle}` : ''
   return <section className="panel learning-path" data-testid="learning-path" aria-labelledby="learning-path-title">
-    <div className="learning-path-head">
+    <details className="learning-path-details" data-testid="learning-path-details" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
+    <summary className="learning-path-head">
       <span className="path-badge" data-testid="path-planned">{t.planned}</span>
       <h3 id="learning-path-title">{t.title}</h3>
-    </div>
+      {summary && <span className="path-summary" data-testid="path-summary">{summary}</span>}
+      <span className="path-toggle" aria-hidden="true">{open ? t.hide : t.show}</span>
+    </summary>
     <p>{t.intro}</p>
     <label className="path-field"><span>{t.field}</span>
       <select value={fieldId} onChange={e => setFieldId(e.target.value)} data-testid="path-field">
@@ -87,5 +100,6 @@ export default function LearningPath({ lang, skills, goal, takenCourses = [] }) 
         })}
       </ol>
     </>}
+    </details>
   </section>
 }

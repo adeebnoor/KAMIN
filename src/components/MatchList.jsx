@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { BookOpen, Check, ChevronDown, Columns3, SearchCheck, Sparkles, Target } from 'lucide-react'
+import { BookOpen, Check, ChevronDown, Columns3, SearchCheck, Sparkles } from 'lucide-react'
 import { copy, fill } from '../i18n.js'
 import { pageHref } from '../../public/site-content.js'
 import { relationGovernance, governanceLine } from '../catalog/governance.js'
 import { opportunityStatus } from '../market/localOpportunities.js'
 import RecommendationReview from './RecommendationReview.jsx'
+import { GoalPicker } from './GoalChips.jsx'
 import { MATCH_GROUPS, groupMatches, matchReason } from '../utils/matchReason.js'
 
 // Task 23 · "My next step → Matches" as a short list you can scan: the goal first, three groups (fits,
@@ -114,18 +115,14 @@ function MatchGroup({ id, items, lang, openId, setOpenId, details, compareFor })
 
 export default function MatchList({ lang, matches, state, onSaveReview, onPlan, onChooseGoal, compareIds = null, onToggleCompare = null, onOpenCompare = null }) {
   const S = copy[lang].screens.matches
-  const goals = copy[lang].app.goals
   const [openId, setOpenId] = useState(null)
-  const [changingGoal, setChangingGoal] = useState(false)
   const groups = groupMatches(matches)
   const chosen = compareIds || []
   const compareFor = onToggleCompare ? id => ({ has: chosen.includes(id), full: chosen.length >= 3, toggle: onToggleCompare }) : () => null
   const details = { state, onSaveReview, onPlan }
   return <div className="match-explorer match-list">
     <div className="app-title"><small>{lang==='ar'?'من ملفك إلى مسارك':'FROM YOUR PROFILE TO A PATHWAY'}</small><h2>{lang==='ar'?'فرصك المفسّرة':'Your explained matches'}</h2></div>
-    {state.goal && !changingGoal
-      ? <p className="match-goal-current" data-testid="match-goal"><Target size={16} aria-hidden="true"/><span>{fill(S.goalCurrent, { goal: goals[state.goal] || state.goal })}</span><button type="button" className="text-button" onClick={() => setChangingGoal(true)}>{S.changeGoal}</button></p>
-      : <div className="match-goal" data-testid="match-goal"><p>{S.goalPrompt}</p><div className="goal-options">{Object.entries(goals).map(([id, label]) => <button key={id} type="button" className={state.goal === id ? 'active' : ''} aria-pressed={state.goal === id} onClick={() => { onChooseGoal(id); setChangingGoal(false) }}><Target size={15}/>{label}</button>)}</div></div>}
+    <GoalPicker lang={lang} goal={state.goal} onChoose={onChooseGoal} testId="match-goal"/>
     {MATCH_GROUPS.map(id => <MatchGroup key={id} id={id} items={groups[id]} lang={lang} openId={openId} setOpenId={setOpenId} details={details} compareFor={compareFor}/>)}
     <p className="opportunity-status" data-testid="opportunity-status">{opportunityStatus().note[lang]}</p>
     {chosen.length > 0 && onOpenCompare && <div className="match-compare-bar"><button type="button" className="button primary" data-testid="open-compare" onClick={onOpenCompare}><Columns3 size={16}/>{fill(S.openCompare, { n: chosen.length })}</button></div>}
