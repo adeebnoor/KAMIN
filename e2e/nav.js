@@ -115,6 +115,21 @@ export async function settle(page) {
   })
 }
 
+// Task 23: Matches is a short list; a pathway's full explanation, plan button and Review/Contest are in its
+// opened row. Open a row by pathway id: expand its group if it is collapsed ("Not for now"), show the rest
+// of the group if the row is beyond the first three, then open the row.
+export async function openMatch(page, id) {
+  const row = page.locator(`[data-match-id="${id}"]`)
+  await row.waitFor({ state: 'attached' })
+  const group = row.locator('xpath=ancestor::section[contains(@class,"match-group")]')
+  const groupToggle = group.locator('.match-group-toggle')
+  if (await groupToggle.count() && (await groupToggle.getAttribute('aria-expanded')) === 'false') await groupToggle.click()
+  if (await row.evaluate(el => el.hidden)) await group.locator('.match-more').click()
+  const toggle = row.locator('.match-toggle')
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
+  await row.locator('.match-row-panel').waitFor()
+}
+
 // Walk every app view once with the synthetic example and call visit(view) on each one.
 export async function walkAppViews(page, lang, visit) {
   const stop = async view => { await settle(page); await visit(view) }

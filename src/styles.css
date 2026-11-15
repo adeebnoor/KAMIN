@@ -189,6 +189,57 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
   .review-approve-reason{font-size:.75rem;line-height:1.3}
   .review-approve .button{width:auto;flex:0 0 auto;margin-inline-start:auto;padding-inline:var(--space-3)}
 }
+/* Task 23: My next step → Matches as a short list. The goal first, three groups with a count, one compact
+   row per pathway (title, type, judgment, one reason line), the full explanation in the opened row, a
+   sticky "Compare (n)" button. The four section tabs stay on one line on phones. */
+.match-list{gap:var(--space-4)}
+.match-list>.app-title{margin-bottom:0}
+.match-goal{display:grid;gap:var(--space-2)}
+.match-goal>p{margin:0;font-weight:700;color:var(--navy)}
+.match-goal .goal-options{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.match-goal .goal-options button{flex:0 1 auto;min-height:var(--control-h)}
+.match-goal-current{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:0;font-weight:700;color:var(--navy)}
+.match-group{gap:var(--space-2)}
+.match-group-head{margin:0;font-size:var(--text-lg);color:var(--navy)}
+.match-count{color:var(--muted);font-weight:700}
+.match-group-toggle{display:inline-flex;align-items:center;gap:var(--space-2);border:0;background:none;padding:0;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;min-height:var(--control-h)}
+.match-group-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.match-rows{display:grid;gap:var(--space-2)}
+.match-rows .match-more{justify-self:start}
+.match-row{gap:0;padding:var(--space-3) var(--space-4)}
+.match-row-head{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"title type badge" "reason reason chevron";align-items:center;gap:var(--space-1) var(--space-3)}
+.match-row-title{grid-area:title;margin:0;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+.match-toggle{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--navy);text-align:start;cursor:pointer}
+.match-toggle::after{content:"";position:absolute;inset:0}
+.match-toggle:focus-visible{outline:none}
+.match-row-head:has(.match-toggle:focus-visible){outline:3px solid rgba(201,154,61,.48);outline-offset:3px;border-radius:8px}
+.match-type{grid-area:type;font-size:.78rem;font-weight:700;color:var(--muted)}
+.match-row-head .status{grid-area:badge}
+.match-reason{grid-area:reason;margin:0;font-size:.88rem;line-height:1.5;color:var(--text-secondary)}
+.match-chevron{grid-area:chevron;color:var(--muted);transition:transform .15s}
+.match-row.is-open .match-chevron{transform:rotate(180deg)}
+.match-row-panel{display:grid;gap:var(--space-3);margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--line)}
+.match-row-panel[hidden]{display:none}
+.match-row-panel .match-context,.match-row-panel .match-next{margin:0}
+.match-subtitle{margin:0;font-size:.82rem;color:var(--muted)}
+.match-next-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.match-evidence-title{display:block;margin-bottom:var(--space-2);color:#294e43}
+.match-list .opportunity-status{margin:0}
+.match-compare-bar{position:sticky;bottom:var(--space-3);z-index:3;display:flex;justify-content:flex-end;pointer-events:none}
+.match-compare-bar .button{pointer-events:auto;box-shadow:0 8px 24px rgba(11,47,91,.18)}
+.compare-courses{display:grid;gap:var(--space-2);margin-top:var(--space-5)}
+.compare-courses>h3{margin:0;color:var(--navy)}
+.compare-courses>p{margin:0;color:var(--muted)}
+@media(max-width:600px){
+  .match-row{padding:var(--space-3)}
+  /* Line 1: title and judgment; line 2: type, the reason, the chevron. */
+  .match-row-head{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"title title badge" "type reason chevron";column-gap:var(--space-2)}
+  .match-type::after{content:" ·"}
+  /* One line of tabs; if they do not fit, only the tab bar scrolls. */
+  .app-content-wrap .section-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:var(--space-1)}
+  .app-content-wrap .section-tabs::-webkit-scrollbar{display:none}
+  .app-content-wrap .section-tabs [role=tab]{flex:0 0 auto;white-space:nowrap;padding-inline:var(--space-2);font-size:.85rem}
+}
 .processing-row{display:flex;align-items:center;gap:var(--space-2)}
 .processing-row b{margin-inline-start:auto;color:var(--navy)}
 .compare-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff}

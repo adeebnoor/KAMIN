@@ -17,7 +17,8 @@ for(const lang of ['ar','en']){
     await page.getByRole('button',{name:t('جرّب مثالًا حيًا','Try a live example'),exact:true}).click()
     await page.getByRole('checkbox',{name:lang==='ar'?/أوافق صراحةً/:/I explicitly consent/}).check()
     await page.getByRole('button',{name:t('أعتمد السجل','Approve transcript'),exact:true}).click()
-    await openView(page,t('فرصي','Matches'))
+    // Task 23: the pathway comparison moved from Matches to the Compare tab.
+    await openView(page,t('المقارنة','Compare'))
     const panel=page.getByRole('region',{name:t('مقارنة المسارات','Pathway comparison'),exact:true})
     await panel.getByRole('checkbox',{name:t('مسؤول قواعد البيانات','Database Administrator'),exact:true}).check()
     const scroll=page.getByRole('region',{name:t('جدول مقارنة المسارات — قابل للتمرير','Pathway comparison table — scrollable'),exact:true})
