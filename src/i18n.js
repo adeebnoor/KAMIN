@@ -126,6 +126,24 @@ export const copy = {
           technical: 'فُحص تخزين الجلسة (sessionStorage) والتخزين المحلي (localStorage) وقاعدة IndexedDB الخاصة بكامن.',
         },
       },
+      // Task 24: My next step → Courses with clear cards.
+      courses: {
+        title: 'دورات لخطوتك التالية',
+        goalPrompt: 'هدفك لهذه الدورات:',
+        intro: 'تقول كل بطاقة أي فجوة تسدّها وهل تناسبك الآن.',
+        rule: 'ترتيب الدورات بقواعد مكتوبة لا بدرجة. لا نعرض نسبة حتى تُعايَر.',
+        ruleWhy: 'لماذا؟',
+        ruleDetail: 'نرتب ما يناسبك أولًا، ثم ما يناسبك بشروط، ثم ما ليس لك الآن. النسبة مخفية حتى المعايرة البحثية: لا توجد بعد دراسة تثبت أن رقمًا يعبّر عن جاهزيتك.',
+        closes: 'تسدّ: {gap}',
+        illustrative: 'مثال توضيحي',
+        noProvider: 'بلا مزوّد حقيقي',
+        addCompare: 'أضف إلى المقارنة',
+        inCompare: 'في المقارنة — أزلها',
+        compareFull: 'المقارنة ممتلئة (3 دورات)',
+        details: 'التفاصيل',
+        showLater: 'اعرض الدورات التي ليست لك الآن ({n})',
+        hideLater: 'أخفِ الدورات التي ليست لك الآن',
+      },
       // Task 23: My next step → Matches as a short list.
       matches: {
         groups: { fits: 'تناسبك', conditional: 'تناسبك بشروط', later: 'ليس الآن' },
@@ -358,6 +376,24 @@ export const copy = {
           incompleteText: 'Some data remain in your browser; close other KAMIN tabs and try again from My data.',
           technical: 'Checked: sessionStorage, localStorage and KAMIN’s IndexedDB database.',
         },
+      },
+      // Task 24: My next step → Courses with clear cards.
+      courses: {
+        title: 'Courses for your next step',
+        goalPrompt: 'Your goal for these courses:',
+        intro: 'Each card says which gap it closes and whether it suits you now.',
+        rule: 'Courses are ordered by rules, not by a score. No percentage is shown until it is calibrated.',
+        ruleWhy: 'Why?',
+        ruleDetail: 'What suits you comes first, then what suits you with conditions, then what is not for now. The percentage is hidden until research calibration: no study yet shows that a number reflects your readiness.',
+        closes: 'Closes: {gap}',
+        illustrative: 'Illustrative',
+        noProvider: 'No real provider',
+        addCompare: 'Add to compare',
+        inCompare: 'In compare — remove',
+        compareFull: 'Compare is full (3 courses)',
+        details: 'Details',
+        showLater: 'Show courses that are not for now ({n})',
+        hideLater: 'Hide courses that are not for now',
       },
       // Task 23: My next step → Matches as a short list.
       matches: {

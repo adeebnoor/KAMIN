@@ -13,7 +13,9 @@ test('Arabic core journey is usable and explainable', async ({ page }) => {
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
   await expect(page.getByText(/هذه قدراتك/)).toBeVisible()
   await openView(page,'الدورات')
-  await expect(page.getByText(/لا نرتب الدورات فقط/)).toBeVisible()
+  // Task 24: the title asks the real question; courses that are not for now are behind one button.
+  await expect(page.getByRole('heading',{name:'دورات لخطوتك التالية'})).toBeVisible()
+  await page.getByRole('button',{name:/اعرض الدورات التي ليست لك الآن/}).click()
   await expect(page.getByText(/PMP/).first()).toBeVisible()
   await expect(page.getByText(/لا تناسبك الآن/).first()).toBeVisible()
 })
@@ -154,7 +156,9 @@ test('Kamin does not present heuristic mastery or fit percentages as calibrated 
   await expect(page.locator('.skill-row').first()).toContainText(/مرتفعة|متوسطة|محدودة|مبدئية/)
   await expect(page.locator('.capability-list')).not.toContainText(/\d+%/)
   await openView(page,'الدورات')
-  await expect(page.locator('.fit-card').first()).toContainText(/النسبة مخفية حتى المعايرة البحثية/)
+  // Task 24: the "no calibrated percentage" rule is said once, under the title (it was on every card).
+  await expect(page.getByTestId('course-rule')).toContainText(/النسبة مخفية حتى المعايرة البحثية/)
+  expect(((await page.locator('.app-content').textContent()).match(/النسبة مخفية/g)||[]).length).toBe(1)
   expect((await page.locator('.fit-card').allTextContents()).join('\n')).not.toMatch(/\d+%/)
 })
 

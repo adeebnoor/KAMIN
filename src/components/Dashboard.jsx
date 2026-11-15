@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { BookOpen, ChevronDown, FolderGit2, LockKeyhole, PencilLine, SearchCheck, ShieldCheck, Target } from 'lucide-react'
+import { BookOpen, ChevronDown, FolderGit2, LockKeyhole, PencilLine, SearchCheck, ShieldCheck } from 'lucide-react'
+import GoalChips from './GoalChips.jsx'
 import { copy, fill } from '../i18n.js'
 import TechDetails from './TechDetails.jsx'
 import { levelLabel, basisLabel, evidenceSentence } from '../evidence/levels.js'
@@ -120,7 +121,7 @@ function NextStepCard({ lang, state, matches, onChooseGoal, onOpen }) {
   return <section className="panel next-step-card" aria-labelledby="next-step-title" data-testid="next-step-card">
     <small>{tr(lang, 'خطوتك التالية', 'Your next step')}</small>
     <h3 id="next-step-title">{tr(lang, 'ما الذي تريد الوصول إليه؟', 'Where do you want to go?')}</h3>
-    <div className="goal-options">{Object.entries(t.goals).map(([id, label]) => <button key={id} type="button" className={state.goal === id ? 'active' : ''} aria-pressed={state.goal === id} onClick={() => onChooseGoal(id)}><Target size={15}/>{label}</button>)}</div>
+    <GoalChips lang={lang} goal={state.goal} onChoose={onChooseGoal}/>
     {goalLabel && <p className="next-step-goal">{tr(lang, `هدفك: ${goalLabel}`, `Your goal: ${goalLabel}`)}</p>}
     <p className="next-step-gap" data-testid="next-step-gap">{gap ? tr(lang, `أهم فجوة: «${gap}» لمسار «${localized(gapMatch.title, lang)}».`, `Most important gap: “${gap}” for “${localized(gapMatch.title, lang)}”.`) : tr(lang, 'لا فجوة في المتطلبات الأساسية للمسارات المعروضة حاليًا.', 'No gap in the basic requirements of the pathways shown now.')}</p>
     <button type="button" className="button primary" onClick={onOpen}>{tr(lang, 'افتح خطوتي التالية', 'Open my next step')}</button>

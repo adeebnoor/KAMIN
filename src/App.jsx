@@ -2,7 +2,7 @@ import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from 
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Check, ChevronDown, ClipboardCheck,
   Download, FileCheck2, Fingerprint, GraduationCap, Languages, LayoutDashboard,
-  LockKeyhole, Menu, Plus, SearchCheck, ShieldCheck,
+  LockKeyhole, Menu, SearchCheck, ShieldCheck,
   UploadCloud, X, FolderGit2, Info } from 'lucide-react'
 import { copy, fill } from './i18n.js'
 import TechDetails from './components/TechDetails.jsx'
@@ -11,7 +11,7 @@ import {SiteHeader,SiteFooter} from './site/SiteChrome.jsx'
 import {pageHref} from '../public/site-content.js'
 import LandingExperience from './components/LandingExperience.jsx'
 import DecisionStudio from './components/DecisionStudio.jsx'
-import RecommendationReview, {RecommendationReviewHistory} from './components/RecommendationReview.jsx'
+import {RecommendationReviewHistory} from './components/RecommendationReview.jsx'
 import ProjectEvidencePanel from './components/ProjectEvidence.jsx'
 import { normalizeProjectEvidence, projectsForSkill } from './utils/projectEvidence.js'
 import { buildClrExport, clrExportFilename } from './utils/clrExport.js'
@@ -57,7 +57,8 @@ const MyData = lazy(()=>import('./components/MyData.jsx'))
 const NeedsReview = lazy(()=>import('./components/NeedsReview.jsx'))
 const CapabilitySnapshot = lazy(()=>import('./components/CapabilitySnapshot.jsx'))
 // Task 19: the suggested learning path (planned feature) loads with the Courses tab.
-const LearningPath = lazy(()=>import('./components/LearningPath.jsx'))
+// Task 24: My next step → Courses (cards, the learning path summary) loads when the tab opens.
+const CourseCards = lazy(()=>import('./components/CourseCards.jsx'))
 // Task 18: the trial layer loads only in pilot mode (?pilot=1).
 const PilotStudy = lazy(()=>import('./components/PilotStudy.jsx'))
 const SnapshotReceiver = lazy(()=>import('./components/CapabilitySnapshot.jsx').then(m=>({default:m.SnapshotReceiver})))
@@ -159,19 +160,6 @@ function Logo({ lang = 'ar' }) {
       height="430"
     />
   </span>
-}
-
-function FitCard({ item, lang, compared, toggle, state, onSaveReview }) {
-  const t = copy[lang].app
-  return <article className="fit-card">
-    <div className="fit-head"><div><small>{item.provider}</small><h3>{item.title[lang]}</h3></div><span className={`status ${item.status}`}>{t.fit[item.status]}</span></div>
-    <div className="fit-score"><strong>{lang==='ar'?'ترتيب مبدئي':'Preliminary ranking'}</strong><span>{lang==='ar'?'النسبة مخفية حتى المعايرة البحثية':'percentage hidden until research calibration'}</span></div>
-    <div className="why"><h4>{t.why}</h4>{item.reasons.map((r,i)=><p key={i}><Check size={15}/>{r}</p>)}</div>
-    <div className="gap"><small>{item.gapType}</small><p><strong>{t.becomes}</strong> {item.becomes}</p></div>
-    <div className="fit-meta"><span>{item.duration[lang]}</span><span>{item.cost[lang]}</span></div>
-    <button className={compared?'compare-button selected':'compare-button'} onClick={()=>toggle(item.id)}>{compared?<Check size={16}/>:<Plus size={16}/>} {lang==='ar'?'قارن':'Compare'}</button>
-    <RecommendationReview item={item} kind="course" lang={lang} state={state} onSave={onSaveReview}/>
-  </article>
 }
 
 function Audit({ lang, entries }) {
@@ -593,7 +581,7 @@ function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch =
           {view==='matches' && <section className="app-content"><Suspense fallback={<p role="status" data-testid="view-loading">{lang==='ar'?'جارٍ التحميل…':'Loading…'}</p>}><MatchList state={state} onSaveReview={saveRecommendationReview} lang={lang} matches={matches} onChooseGoal={chooseGoal} onPlan={id=>{setSelectedMatch(id);setView('studio')}}
             compareIds={pathwayIds} onToggleCompare={state.approved?togglePathway:null} onOpenCompare={state.approved?()=>setView('compare'):null}/></Suspense></section>}
           {!state.approved && ['courses','compare','mydata'].includes(view) && <section className="app-content"><NeedsRecord lang={lang} onAdd={()=>setView('start')}/></section>}
-          {state.approved && view==='courses' && <section className="app-content"><div className="app-title app-title-row"><div><small>{t.app.courses}</small><h2>{lang==='ar'?'لا نرتب الدورات فقط؛ نشرح القرار':'We do not just rank courses; we explain the decision'}</h2></div><select value={state.goal||''} onChange={e=>chooseGoal(e.target.value||null)} aria-label={t.app.goal}><option value="">{lang==='ar'?'اختر هدفًا أولًا':'Choose a goal first'}</option>{Object.entries(t.app.goals).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div><Suspense fallback={null}><LearningPath lang={lang} skills={skills} goal={state.goal} takenCourses={state.courses.map(c=>c.code)}/></Suspense><div className="fit-grid">{recs.map(r=><FitCard state={state} onSaveReview={saveRecommendationReview} key={r.id} item={r} lang={lang} compared={compareIds.includes(r.id)} toggle={toggleCompare}/>)}</div></section>}
+          {state.approved && view==='courses' && <section className="app-content"><Suspense fallback={<p role="status" data-testid="view-loading">{lang==='ar'?'جارٍ التحميل…':'Loading…'}</p>}><CourseCards lang={lang} state={state} recs={recs} skills={skills} compareIds={compareIds} onToggleCompare={toggleCompare} onOpenCompare={()=>setView('compare')} onChooseGoal={chooseGoal} onSaveReview={saveRecommendationReview}/></Suspense></section>}
           {state.approved && view==='compare' && <section className="app-content"><div className="app-title"><small>{t.app.compare}</small><h2>{lang==='ar'?'نفس الأبعاد. قرار أسهل.':'Same dimensions. Easier decision.'}</h2></div>
             <PathwayCompare lang={lang} matches={matches} profile={matchProfile} selected={pathwayIds} onChange={setPathwayIds} title={t.screens.matches.comparePathways}/>
             <section className="compare-courses" aria-labelledby="compare-courses-title"><h3 id="compare-courses-title">{t.screens.matches.compareCourses}</h3><p>{lang==='ar'?'اختر حتى ثلاث دورات من صفحة الدورات.':'Choose up to three courses from the courses page.'}</p><Compare lang={lang} items={compared} onChoose={()=>setView('courses')} onSuggest={()=>setCompareIds(recs.slice(0,2).map(item=>item.id))}/></section></section>}

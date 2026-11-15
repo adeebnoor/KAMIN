@@ -6,6 +6,7 @@
   - `70c6792`: the Matches list, pathway comparison in the Compare tab, one-line tabs on phones, styles, tests, budgets; Task 22's merge recorded in `log/task-22.md` and `log/README.md`.
   - The page-and-log commit(s): `public/tests.html` regenerated with `npm run test:report` from the GitHub CI run's reports, and this log.
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/34 (base `main`).
+- **Merged:** 2026-11-15 18:18 UTC, with the project owner's approval. Merge commit `f359fb4e31d338f94dc5f86aab7226d05744fb09` (parents `99ac777`, the previous `main`, and `45d11b5`, this branch); `origin/main` = `f359fb4`, whose tree is identical to `45d11b5`. Recorded from the Task 24 branch (`main` is never pushed to directly).
 - **Size:** code and tests 19 files, +522 / −99 (2 new source files: `MatchList.jsx`, `matchReason.js`; 1 new spec); then `public/tests.html`, the Linux page-length numbers and 2 log files.
 - **Supervisor approval needed:** no (layout only). Every judgment, source, governance line, evidence path, gap and the Review / Contest controls are kept; they moved into the opened row. No percentage or score is shown.
 - **Owner decisions (asked during the work):** (1) the Compare page's page-length budget is raised (the pathway comparison moved there, as the task requires) and Matches' is lowered; (2) pathways judged "exploratory" (nothing missing, but outside the chosen goal) go in the "Not for now" group, keeping their own "Exploratory" badge.
