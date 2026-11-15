@@ -82,6 +82,34 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 .save-chip.session{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
 .save-chip>svg,.app-lang>svg{flex:0 0 auto}
 .save-chip:hover,.app-lang:hover{border-color:var(--navy)}
+/* Task 21: the onboarding step bar (Upload → Review → Your capabilities), the drop state of the upload
+   area, the reading stage with Cancel, and an upload error that stays on the start screen. */
+.step-bar{margin-bottom:var(--space-3)}
+.step-bar ol{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);margin:0;padding:0;list-style:none;font-size:var(--text-sm);color:var(--muted)}
+.step-bar li{display:inline-flex;align-items:center;gap:var(--space-2)}
+.step-bar li+li::before{content:"";width:var(--space-5);height:2px;background:var(--line);margin-inline-end:var(--space-2)}
+.step-mark{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:var(--radius-pill);border:1px solid var(--line);background:#fff;font-weight:800;font-size:.78rem}
+.step-current{color:var(--navy);font-weight:800}
+.step-current .step-mark{background:var(--navy);border-color:var(--navy);color:#fff}
+.step-done{color:var(--success)}
+.step-done .step-mark{background:var(--success-bg);border-color:var(--success);color:var(--success)}
+.step-count{display:none}
+.onboarding-upload.is-dragging{border-style:dashed;background:var(--navy-3)}
+.processing-cancel{justify-self:start}
+.start-error{display:grid;gap:var(--space-3);max-width:var(--width-text);margin-bottom:var(--space-4);padding:var(--space-4);border:1px solid var(--danger);border-inline-start-width:4px;border-radius:var(--radius);background:var(--danger-bg);color:var(--danger)}
+.start-error:focus-visible{outline:3px solid var(--danger);outline-offset:2px}
+.start-error-text{display:flex;align-items:flex-start;gap:var(--space-2);margin:0;font-weight:700}
+.start-error-text svg{flex:0 0 auto;margin-top:var(--space-1)}
+.start-error-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.start-error .document-signals{color:var(--ink)}
+.review-found{font-weight:700;color:var(--navy)}
+@media(max-width:600px){
+  /* Phones: one line, "Step 2 of 3 · Review". */
+  .step-bar li:not(.step-current){display:none}
+  .step-bar .step-count{display:inline}
+  .step-bar .step-mark,.step-bar li::before{display:none}
+  .start-error-actions .button{flex:1 1 100%}
+}
 .processing-row{display:flex;align-items:center;gap:var(--space-2)}
 .processing-row b{margin-inline-start:auto;color:var(--navy)}
 .compare-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff}

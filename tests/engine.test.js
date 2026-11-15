@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { demoCourses } from '../src/data.js'
 import { inferSkills, judgeOpportunities } from '../src/utils/engine.js'
-import { parseTranscriptText, parseTranscriptTextDetailed } from '../src/utils/transcript.js'
+import { parseTranscriptText, parseTranscriptTextDetailed, extractTranscript, READING_STAGES } from '../src/utils/transcript.js'
+import { acceptsTranscriptFile, TRANSCRIPT_ACCEPT } from '../src/utils/transcriptAccept.js'
 import { inferTranscriptSsces, ssceForCourse, ssceIct, findSsceSpecializationCandidates, findSsceLevelCandidates, getSsceSpecialization, courseSsceContexts } from '../src/reference/ssce.js'
 
 describe('Kamin deterministic engine', () => {
@@ -160,5 +161,34 @@ describe('Saudi education classification context', () => {
     expect(result.primary.count).toBe(3)
     expect(result.mappedCourses).toBe(3)
     expect(result.totalCourses).toBe(4)
+  })
+})
+
+// Task 21 · reading stages for the start screen, and the file types a dropped file must match.
+describe('upload: reading stages and accepted files', () => {
+  it('reports named stages in order, and still returns the same result', async () => {
+    const calls = []
+    const text = 'CPIT-260 Database Systems B\nSTAT-201 Statistics B+'
+    const result = await extractTranscript(new File([text], 'record.txt', { type: 'text/plain' }), (percent, stage) => calls.push([percent, stage]))
+    expect(READING_STAGES).toEqual(['open', 'read', 'find'])
+    expect(calls.map(c => c[1])).toEqual(['open', 'find'])
+    expect(calls.at(-1)[0]).toBe(100)
+    for (const [percent, stage] of calls) { expect(READING_STAGES).toContain(stage); expect(percent).toBeGreaterThanOrEqual(0); expect(percent).toBeLessThanOrEqual(100) }
+    // Backward compatible: a callback that reads only the percentage gets the same numbers.
+    const percents = []
+    const again = await extractTranscript(new File([text], 'record.txt', { type: 'text/plain' }), percent => percents.push(percent))
+    expect(percents).toEqual(calls.map(c => c[0]))
+    expect(again.courses).toEqual(result.courses)
+    expect(result.courses.map(c => c.code)).toEqual(['CPIT-260', 'STAT-201'])
+  })
+  it('an unsupported file still fails with the same error; no file is NO_FILE', async () => {
+    await expect(extractTranscript(new File(['x'], 'notes.docx', { type: 'application/msword' }))).rejects.toThrow('UNSUPPORTED_FILE_TYPE')
+    await expect(extractTranscript(null)).rejects.toThrow('NO_FILE')
+  })
+  it('a dropped file is accepted only if the file picker would offer it', () => {
+    expect(TRANSCRIPT_ACCEPT).toBe('.pdf,image/png,image/jpeg,image/webp,.txt')
+    for (const [name, type] of [['t.pdf', 'application/pdf'], ['T.PDF', ''], ['scan.png', 'image/png'], ['photo.jpg', 'image/jpeg'], ['p.webp', 'image/webp'], ['notes.txt', 'text/plain']]) expect(acceptsTranscriptFile({ name, type }), name).toBe(true)
+    for (const [name, type] of [['anim.gif', 'image/gif'], ['doc.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], ['data.json', 'application/json'], ['x', '']]) expect(acceptsTranscriptFile({ name, type }), name).toBe(false)
+    expect(acceptsTranscriptFile(null)).toBe(false)
   })
 })

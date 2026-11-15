@@ -108,6 +108,15 @@ export const copy = {
       start: {
         title: 'ابدأ ملف قدراتك',
         intro: 'ارفع كشف درجاتك؛ نقرؤه على جهازك ونقترح قدراتك مع مصدر كل قدرة، وأنت تراجع وتعتمد.',
+        // Task 21: the three onboarding steps, drag and drop, reading stages, errors that stay here.
+        steps: { label: 'خطوات البدء', upload: 'الرفع', review: 'المراجعة', capabilities: 'قدراتك', count: 'الخطوة {n} من {total}' },
+        drop: 'أفلت ملفك هنا',
+        stages: { open: 'نفتح الملف', read: 'نقرأ النص (الصور تستغرق وقتًا أطول)', find: 'نبحث عن مقرراتك' },
+        progressLabel: 'تقدم قراءة الملف',
+        cancel: 'إلغاء',
+        noCourses: 'لم نتعرف على مقررات قابلة للاعتماد في هذا الملف.',
+        retry: { another: 'جرّب ملفًا آخر', manual: 'أدخل المقررات بنفسك', demo: 'استخدم المثال التوضيحي' },
+        found: 'وجدنا {n} مقرر. {m} سطر يحتاج إلى نظرة.',
         deleted: {
           title: 'حُذفت بياناتك من هذا الجهاز',
           text: 'تحققنا: لا توجد نسخة من ملفك على هذا الجهاز؛ بقي اختيار لغة الواجهة فقط.',
@@ -290,6 +299,15 @@ export const copy = {
       start: {
         title: 'Start your capability profile',
         intro: 'Upload your transcript; we read it on your device and suggest your capabilities with the source of each.',
+        // Task 21: the three onboarding steps, drag and drop, reading stages, errors that stay here.
+        steps: { label: 'Getting started', upload: 'Upload', review: 'Review', capabilities: 'Your capabilities', count: 'Step {n} of {total}' },
+        drop: 'Drop your file here',
+        stages: { open: 'Opening the file', read: 'Reading the text (photos take longer)', find: 'Finding your courses' },
+        progressLabel: 'File reading progress',
+        cancel: 'Cancel',
+        noCourses: 'No approvable courses were recognized in this file.',
+        retry: { another: 'Try another file', manual: 'Enter courses by hand', demo: 'Try the synthetic example' },
+        found: 'We found {n} courses. {m} lines need a look.',
         deleted: {
           title: 'Deleted from this device',
           text: 'Checked: no copy of your profile remains on this device; only your interface language is kept.',
