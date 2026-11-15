@@ -53,7 +53,8 @@ test('changing a grade to F drops the capability with its reason, and undo resto
  await expect(changed).toContainText('أُزيلت قدرة «قواعد البيانات»')
  await expect(changed).toContainText('أصبحت الدرجة لا تُعد دليلًا')
  // the edit keeps the value from the record and is logged
- await expect(page.locator('tr[data-course="CPIT-240"] input').nth(2)).toHaveValue('F')
+ // Task 22: the name is a text area now, so the grade is no longer the third input; read it by its label.
+ await expect(page.getByLabel('درجة CPIT-240')).toHaveValue('F')
  await page.getByTestId('undo-last-change').click()
  await expect(changed).toContainText('أُضيفت قدرة «قواعد البيانات»')
  await expect(page.getByTestId('undo-last-change')).toHaveCount(0)

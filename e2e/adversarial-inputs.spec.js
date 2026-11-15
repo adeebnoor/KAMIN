@@ -11,7 +11,8 @@ async function openWorkspace(page){
  await expect(page.locator('#kamin-transcript-file')).toBeAttached()
 }
 const upload=(page,name,text)=>page.locator('#kamin-transcript-file').setInputFiles({name,mimeType:'text/plain',buffer:Buffer.from(text,'utf8')})
-const rowValues=page=>page.locator('.app-overlay table input').evaluateAll(inputs=>inputs.map(i=>i.value))
+// Task 22: the course name is a text area (it wraps instead of being cut), so read text areas too.
+const rowValues=page=>page.locator('.app-overlay table input, .app-overlay table textarea').evaluateAll(inputs=>inputs.map(i=>i.value))
 
 test.describe('transcript upload under hostile input',()=>{
  test('markup inside a course title is shown as text, never executed',async({page})=>{
@@ -31,7 +32,9 @@ test.describe('transcript upload under hostile input',()=>{
   await openWorkspace(page)
   await upload(page,'duplicates.txt','CPIT-260 Database Systems B\nCPIT-260 Database Systems A\nCPIT-250 Software Engineering B+')
   await expect(page.getByText(/3 مقررات مستخرجة/)).toBeVisible()
-  await expect(page.locator('.quality-review.has-issues')).toBeVisible()
+  // Task 22: the problem is named on the row itself, and the approve bar says what to fix.
+  await expect(page.getByTestId('course-reason').filter({hasText:'رمز مقرر مكرر'})).toBeVisible()
+  await expect(page.getByTestId('approve-reason')).toHaveText('أصلح مقررًا واحدًا أولًا')
   await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
   await expect(page.getByRole('button',{name:/أعتمد السجل/}).last()).toBeDisabled()
  })
@@ -111,12 +114,14 @@ test.describe('field-level provenance',()=>{
   await expect(page.locator('.provenance-badge.document')).toHaveCount(2)
   const grade=page.getByLabel(/^الدرجة 1$/)
   await grade.fill('A+')
-  await expect(page.getByTestId('provenance-signals')).toContainText('رفعت درجة CPIT-240 من B إلى A+')
+  // Task 22: the sentence is on the course's own row (it was in a list above the table).
+  const raised=page.getByTestId('course-reason').filter({hasText:'رفعت درجة'})
+  await expect(raised).toContainText('رفعت درجة CPIT-240 من B إلى A+')
   await expect(page.locator('.provenance-badge.edited')).toHaveCount(1)
   await expect(page.locator('.provenance-badge.edited')).toContainText('درجة مرفوعة')
   // Restoring the extracted value clears the signal: provenance follows the value, not the click.
   await grade.fill('B')
-  await expect(page.getByTestId('provenance-signals')).toHaveCount(0)
+  await expect(raised).toHaveCount(0)
   await grade.fill('A')
   // Task 04: the college is never assumed; an uploaded record needs the student's choice.
   await page.getByTestId('college-picker').getByRole('combobox').selectOption('FCIT')

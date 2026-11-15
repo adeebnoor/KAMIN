@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Check, FileCheck2, FolderGit2, Pencil, Plus, RotateCcw, ShieldCheck, Trash2, X } from 'lucide-react'
 import { copy } from '../i18n.js'
-import { editCourseRow, rowProvenance, provenanceLabel } from '../utils/provenance.js'
+import { editCourseRow } from '../utils/provenance.js'
 import { canonicalCourseCode, reviewProfileQuality } from '../utils/profileQuality.js'
 import { collegeLabel } from '../catalog/colleges.js'
 import { normalizeDigitalInterests, DIGITAL_TOPICS } from '../digitalInterests.js'
 import CollegePicker from './CollegePicker.jsx'
+import { CourseList, issuesByRow } from './CourseReview.jsx'
 import WhatChanged from './WhatChanged.jsx'
 import './MyData.css'
 import { deleteItem } from '../utils/dataControl.js'
@@ -47,6 +48,8 @@ export default function MyData({ lang, state, change, canUndo, onSave, onUndo, o
   const live = rows.filter(r => !r.deleted)
   const quality = reviewProfileQuality(live.map(({ key, deleted, ...row }) => row))
   const pending = useMemo(() => ({ ar: describeEdits(state.courses || [], rows, state.college, college, 'ar'), en: describeEdits(state.courses || [], rows, state.college, college, 'en') }), [rows, college, state.courses, state.college])
+  // Problems by row index (deleted rows are not checked), shown on the row (Task 22).
+  const issues = useMemo(() => { const liveIndex = rows.flatMap((r, i) => r.deleted ? [] : [i]); const byLive = issuesByRow(live.map(({ key, deleted, ...row }) => row)); return Object.fromEntries(Object.entries(byLive).map(([k, v]) => [liveIndex[k], v])) }, [rows])
   const blocked = live.length > 0 && !quality.canApprove
   const digital = normalizeDigitalInterests(state.insight?.digitalInterests)
   const preferences = Object.keys(state.insight?.declaredPreferences || {}).length
@@ -88,19 +91,12 @@ export default function MyData({ lang, state, change, canUndo, onSave, onUndo, o
     <section className="panel" aria-labelledby="my-data-courses"><div className="panel-head"><div><small>{tr(lang, 'السجل المعتمد', 'Approved record')}</small><h3 id="my-data-courses">{tr(lang, 'مقرراتك', 'Your courses')}</h3></div><button className="text-button" onClick={() => setForm(form ? null : { code: '', name: '', grade: '' })}><Plus size={17}/>{t.addRow}</button></div>
       <p className="my-data-hint">{tr(lang, 'عدّل الرمز أو الاسم أو الدرجة، أو احذف صفًا. نحتفظ بالقيمة الأصلية من المستند، والتعديل لا يرفع مستوى الدليل.', 'Edit a code, name or grade, or delete a row. The value from your document is kept, and an edit never raises the evidence level.')}</p>
       {form && <div className="manual-row"><input aria-label={tr(lang, 'رمز المقرر الجديد', 'New course code')} placeholder="CPIT-251" value={form.code} onChange={e => setForm({ ...form, code: e.target.value })}/><input aria-label={tr(lang, 'اسم المقرر الجديد', 'New course name')} placeholder={t.courseName} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}/><input aria-label={tr(lang, 'درجة المقرر الجديد', 'New course grade')} placeholder="A / B+" value={form.grade} onChange={e => setForm({ ...form, grade: e.target.value })}/><button onClick={addRow}>{t.save}</button></div>}
-      <div className="table-scroll"><table><thead><tr><th>{t.courseCode}</th><th>{t.courseName}</th><th>{t.grade}</th><th>{tr(lang, 'المصدر', 'Source')}</th><th><span className="sr-only">{tr(lang, 'حذف', 'Delete')}</span></th></tr></thead><tbody>
-        {rows.map((row, i) => {
-          const code = canonicalCourseCode(row.code) || row.code
-          const provenance = rowProvenance(row)
-          return <tr key={row.key ?? `new-${i}`} className={row.deleted ? 'is-deleted' : ''} data-course={code}>
-            <td><input value={row.code} disabled={row.deleted} aria-label={tr(lang, `رمز المقرر ${code}`, `Course code ${code}`)} onChange={e => update(i, 'code', e.target.value)}/></td>
-            <td><input value={localized(row.name, lang)} disabled={row.deleted} aria-label={tr(lang, `اسم المقرر ${code}`, `Course name ${code}`)} onChange={e => update(i, 'name', e.target.value)}/></td>
-            <td><input value={row.grade} disabled={row.deleted} aria-label={tr(lang, `درجة ${code}`, `Grade ${code}`)} onChange={e => update(i, 'grade', e.target.value)}/></td>
-            <td><span className={`provenance-badge ${provenance.level}`}>{provenanceLabel(provenance.level, lang)}</span></td>
-            <td><button className="icon-button" onClick={() => row.key == null ? removeUnsaved(i) : askDelete('course', canonicalCourseCode(state.courses[row.key]?.code), canonicalCourseCode(state.courses[row.key]?.code), row.key)} aria-label={tr(lang, `حذف ${code}`, `Delete ${code}`)}><Trash2 size={16}/></button></td>
-          </tr>
-        })}
-      </tbody></table></div>
+      {/* Task 22: the same course rows as the review screen (cards on phones, full names everywhere). */}
+      <CourseList lang={lang} rows={rows} college={college} issues={issues} testId="my-data-courses"
+        label={(field, i, row) => { const code = canonicalCourseCode(row.code) || row.code; return field === 'code' ? tr(lang, `رمز المقرر ${code}`, `Course code ${code}`) : field === 'name' ? tr(lang, `اسم المقرر ${code}`, `Course name ${code}`) : tr(lang, `درجة ${code}`, `Grade ${code}`) }}
+        deleteLabel={(i, row) => { const code = canonicalCourseCode(row.code) || row.code; return tr(lang, `حذف ${code}`, `Delete ${code}`) }}
+        onEdit={update} isDeleted={row => !!row.deleted} rowKey={(row, i) => row.key ?? `new-${i}`}
+        onDelete={(i, row) => row.key == null ? removeUnsaved(i) : askDelete('course', canonicalCourseCode(state.courses[row.key]?.code), canonicalCourseCode(state.courses[row.key]?.code), row.key)}/>
       {pendingDelete?.kind === 'course' && deleteConfirm(pendingDelete)}
       <CollegePicker lang={lang} college={college} onChange={value => { setConfirming(false); setCollege(value) }} testId="college-picker-my-data"/>
       {blocked && <p className="field-error" role="alert">{tr(lang, 'أكمل كل صف بدرجة صحيحة ولا تكرر رمز مقرر قبل الحفظ.', 'Complete every row with a valid grade and avoid repeated course codes before saving.')}</p>}
