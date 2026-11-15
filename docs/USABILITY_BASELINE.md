@@ -47,6 +47,8 @@ These are the six tasks from the 13 Oct usability run. Each journey starts with 
 | Start screen (no record yet) | 21 | **10** | 16 | **9** | 10 |
 | Dashboard (approved record) | 35 | **22** | 30 | **21** | 22 |
 
+Task 26 (2026-11-15) raised these two budgets to **11** and **24**: the app top bar now has a language button on every screen and a save status chip once there is data (`e2e/usability-budget.json` gives the reason).
+
 ## Reading the numbers honestly
 - **Fewer choices, by the most:** the start screen shows about half as many controls, and the dashboard about a third fewer. This answers the 13 Oct complaint that "the options were too many and distracting".
 - **Evidence is closer:** a capability's evidence opens in place on the dashboard. That is 1 click on both devices, where the phone used to need 2 ("More" then "My skills").

@@ -50,7 +50,7 @@
 .app-sidebar{background:#082d3a}
 .app-sidebar nav{gap:var(--space-1)}.app-sidebar nav button{min-height:var(--control-h);border-radius:6px;font-size:.91rem}
 .app-sidebar nav button.active{background:#165565;box-shadow:inset 3px 0 0 #a3e2d6}
-.app-topbar{background:#fff;min-height:76px}
+.app-topbar{background:#fff}
 .app-content{padding-block:var(--space-6) 65px}
 .app-title{padding-bottom:var(--space-4);border-bottom:1px solid #d6e2e5}
 .app-title h2{letter-spacing:-.025em;line-height:1.45}

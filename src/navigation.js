@@ -75,3 +75,14 @@ export function pageName(view, lang) {
   const tab = TABS[section.id]?.find(item => item.view === view)
   return tab ? `${section.labels[lang]}: ${tab.labels[lang]}` : section.labels[lang]
 }
+
+// ---------- Task 26 · the app top bar names where the student is ----------
+const REVIEW_LABELS = { ar: 'راجع سجلك', en: 'Review your record' }
+
+// The top bar title: the active section's label. The review screen and the reviewer-only knowledge
+// explorer (outside the four sections) have their own names.
+export function topbarTitle(view, lang) {
+  if (view === 'review') return REVIEW_LABELS[lang]
+  if (view === 'knowledge') return KNOWLEDGE_LABELS[lang]
+  return SECTIONS.find(s => s.id === sectionOf(view))?.labels[lang] || ''
+}

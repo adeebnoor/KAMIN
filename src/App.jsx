@@ -31,7 +31,7 @@ import { profileSkills, judgeOpportunities, awaitingEvidence } from './utils/eng
 import { mergeNeedsReview } from './evidence/needsReview.js'
 import AppNav, { SectionTabs, NeedsRecord } from './components/AppNav.jsx'
 import StartScreen from './components/StartScreen.jsx'
-import { pageName, paramToView, resolveView, sectionOf } from './navigation.js'
+import { pageName, paramToView, resolveView, sectionOf, topbarTitle } from './navigation.js'
 import { appParamInUrl, consumeEntryParams, replaceUrl, urlWithApp, useAppHistory, usePageHistory } from './utils/useAppHistory.js'
 import { normalizeCollege, collegeHasMap } from './catalog/colleges.js'
 import { levelLabel, basisLabel, evidenceSentence } from './evidence/levels.js'
@@ -343,7 +343,7 @@ function Compare({ lang, items, onChoose, onSuggest }) {
   </div>
 }
 
-function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilot = false, pilotLayer = null }) {
+function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch = '', pilot = false, pilotLayer = null }) {
   const t = copy[lang]
   const [state,setState] = useState(getSaved)
   const [view,setView] = useState(entry==='sample'?'review':entry!=='default'?paramToView(entry,state):state.approved?'dashboard':state.consents.insight?'insight':'start')
@@ -413,8 +413,10 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
     }catch{setStorageError('session')}
     if(state.localPersistence) void writeLocalProfile(state).catch(()=>setStorageError('device'))
   },[state])
+  // The close button has focus when the window opens. Only then: onClose is a new function on every
+  // App render (a language switch is one), and focus must stay on the control the student used (Task 26).
+  useEffect(()=>{closeButtonRef.current?.focus()},[])
   useEffect(()=>{
-    closeButtonRef.current?.focus()
     const dialog=dialogRef.current
     const onKey=(event)=>{
       if(event.key==='Escape'){ event.preventDefault(); onClose(); return }
@@ -673,7 +675,16 @@ function KaminApp({ lang, onClose, entry = 'default', knowledgeSearch = '', pilo
       </aside>
       <div className="app-main">
         {pilotLayer /* Task 18: the trial bar is the first row of the app, so it never covers the navigation */}
-        <header className="app-topbar"><div><small>{t.app.title}</small><strong>{state.approved?(lang==='ar'?'ملف راجعته أنت':'Student-reviewed profile'):(lang==='ar'?'إصدار عام':'Public release')}</strong></div><div><button ref={closeButtonRef} className="icon-button" onClick={onClose} aria-label={lang==='ar'?'إغلاق':'Close'}><X/></button></div></header>
+        {/* Task 26: where am I (section title), is my profile saved (chip → My data: consent, saving &
+            deletion), switch language (same setLang as the site header; the app stays open on this view). */}
+        <header className="app-topbar">
+          <p className="app-topbar-title" data-testid="app-topbar-title">{topbarTitle(view,lang)}</p>
+          <div className="app-topbar-actions">
+            {hasMeaningfulProfileState(state)&&<button type="button" className={`save-chip ${state.localPersistence?'saved':'session'}`} data-testid="save-status" data-saved={state.localPersistence?'true':'false'} title={pageName('privacy',lang)} onClick={()=>setView('privacy')}>{state.localPersistence?<Check size={15} aria-hidden="true"/>:<Info size={15} aria-hidden="true"/>}<span>{state.localPersistence?t.app.savedOnDevice:t.app.sessionOnly}</span></button>}
+            <button type="button" className="app-lang" data-testid="app-language" onClick={()=>setLang(lang==='ar'?'en':'ar')}><Languages size={16} aria-hidden="true"/><span lang={lang==='ar'?'en':'ar'}>{lang==='ar'?'English':'العربية'}</span></button>
+            <button ref={closeButtonRef} className="icon-button" onClick={onClose} aria-label={lang==='ar'?'إغلاق':'Close'}><X/></button>
+          </div>
+        </header>
         <p className="sr-only" aria-live="polite" data-testid="view-announcement">{announcement}</p>
         <Notice notice={notice} onClose={hideNotice} lang={lang}/>
         {storageError&&<div className="storage-recovery" role="alert"><strong>{lang==='ar'?(storageError==='delete'?'تعذر إكمال حذف النسخة المحلية':'تعذر الوصول إلى التخزين أو حفظ آخر التغييرات'):(storageError==='delete'?'Could not finish deleting the local copy':'Storage is unavailable or recent changes could not be saved')}</strong><p>{lang==='ar'?'أبقِ الصفحة مفتوحة. راجع إعدادات المتصفح، وصدّر نسخة مشفّرة قبل المغادرة.':'Keep this page open. Check browser settings and export an encrypted backup before leaving.'}</p><button className="text-button" onClick={()=>setView('privacy')}>{lang==='ar'?'افتح خيارات الحفظ والنسخ':'Open saving & backup options'}</button><a href={pageHref('guide.html#recovery',lang)} target="_blank" rel="noreferrer">{lang==='ar'?'خطوات حل المشكلة':'Recovery steps'}</a></div>}
@@ -806,6 +817,16 @@ export default function App({incomingSnapshot=null}) {
     const url=new URL(window.location.href)
     replaceUrl(pageHref(url.pathname+url.search+url.hash,lang))
   },[lang])
+  // Task 26: the language can change inside the app, so Back or Forward can land on an entry whose
+  // address still has the other language (/ar/ vs /en/). The screen keeps the current language;
+  // only the language part of that address is rewritten (no new entry, ?app and the depth stay).
+  const langRef=useRef(lang)
+  langRef.current=lang
+  useEffect(()=>{
+    const onPop=()=>{const here=location.pathname+location.search+location.hash;const want=pageHref(here,langRef.current);if(want!==here)replaceUrl(want)}
+    window.addEventListener('popstate',onPop)
+    return()=>window.removeEventListener('popstate',onPop)
+  },[])
   useEffect(()=>{ document.body.style.overflow=appOpen?'hidden':''; return()=>{document.body.style.overflow=''} },[appOpen])
   return <>
     <div inert={appOpen||(pilot&&!pilot.study)} aria-hidden={appOpen||(pilot&&!pilot.study)?true:undefined}>
@@ -813,7 +834,7 @@ export default function App({incomingSnapshot=null}) {
     <main id="main">{sharedPacket?<Suspense fallback={<p role="status">{lang==='ar'?'جارٍ تحميل قارئ اللقطة…':'Loading snapshot reader…'}</p>}><SnapshotReceiver key={snapshotVersion} lang={lang} packet={sharedPacket} onClose={()=>setSharedPacket(null)}/></Suspense>:<LandingExperience lang={lang} onTry={()=>openApp()} onProfile={()=>openApp('insight')} onSample={()=>openApp('sample')} onKnowledge={openKnowledge}/>}</main>
     <SiteFooter lang={lang}/>
     </div>
-    {appOpen&&<AppErrorBoundary lang={lang} onClose={closeApp}><KaminApp lang={lang} onClose={closeApp} entry={appEntry} knowledgeSearch={knowledgeSearch} pilot={Boolean(pilot?.study)} pilotLayer={pilotLayer(true)}/></AppErrorBoundary>}
+    {appOpen&&<AppErrorBoundary lang={lang} onClose={closeApp}><KaminApp lang={lang} setLang={setLang} onClose={closeApp} entry={appEntry} knowledgeSearch={knowledgeSearch} pilot={Boolean(pilot?.study)} pilotLayer={pilotLayer(true)}/></AppErrorBoundary>}
     {!appOpen&&pilotLayer(false)}
     {pilotNotice&&<div className="pilot-notice" role="status" data-testid="pilot-notice"><span>{pilotNotice}</span><button type="button" className="button secondary" onClick={()=>setPilotNotice('')}>{lang==='ar'?'إغلاق':'Close'}</button></div>}
   </>

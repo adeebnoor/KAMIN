@@ -32,7 +32,7 @@ footer{border-top:1px solid var(--line);padding:var(--space-5) 0;background:#fff
 [dir="rtl"] .app-main{grid-column:1;grid-row:1}.app-brand{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-2)}.app-brand .logo{background:#fff;border-radius:10px;padding:2px}.app-brand strong,.app-brand small{display:block}.app-brand small{color:#cbd8e4;font-size:.72rem}
 .app-sidebar nav{display:grid}.app-sidebar nav button{border:0;background:transparent;color:#d9e4ee;padding:var(--space-3) var(--space-3);display:flex;align-items:center;gap:var(--space-2);text-align:start}.app-sidebar nav button:hover,.app-sidebar nav button.active{background:rgba(255,255,255,.12);color:#fff}
 .sidebar-trust{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding:var(--space-4) var(--space-2) 2px;display:flex;gap:var(--space-2);align-items:flex-start;font-size:.74rem;line-height:1.6;color:#c5d3e0}.sidebar-trust svg{color:var(--gold-2);flex:0 0 auto}
-.app-topbar{height:72px;flex:0 0 72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-5)}.app-topbar small,.app-topbar strong{display:block}.app-topbar small{color:var(--muted)}.icon-button{width:42px;height:42px;padding:0}
+.app-topbar{height:64px;flex:0 0 64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:0 var(--space-5)}.icon-button{width:42px;height:42px;padding:0}
 .app-content-wrap{overflow:auto;flex:1}.app-content{padding:var(--space-6) var(--space-6) 70px;max-width:var(--width-wide);margin:auto}.app-title{margin-bottom:var(--space-5)}.app-title>small,.panel-head small,.decision-head small{font-weight:900}.app-title h2{font-size:clamp(1.75rem,3vw,2.6rem);color:var(--navy);margin:var(--space-1) 0}.app-title p{margin:0;color:var(--muted)}.app-title-row{display:flex;justify-content:space-between;align-items:end;gap:var(--space-4)}.app-title-row select{min-width:220px}.start-icon{width:54px;height:54px;background:var(--navy-3);border-radius:15px;color:var(--navy);display:grid;place-items:center}
 .processing{background:#fff;border:1px solid var(--line);padding:var(--space-4);border-radius:15px;margin-top:var(--space-4);display:grid;gap:var(--space-2)}.spinner{width:25px;height:25px;border:3px solid #dce7ef;border-top-color:var(--navy);border-radius:50%;animation:spin 1s linear infinite}.progress{height:7px;border-radius:99px;background:#e7edf3;overflow:hidden}.progress i{display:block;height:100%;background:var(--gold)}@keyframes spin{to{transform:rotate(360deg)}}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-4)}.panel-head h3{margin:var(--space-1) 0 0;color:var(--navy)}.text-button{border:0;background:var(--navy-3);color:var(--navy);font-weight:800;border-radius:10px;padding:var(--space-2) var(--space-3);display:flex;align-items:center;gap:var(--space-1)}
@@ -71,6 +71,17 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 .notice-close{flex:0 0 auto;color:inherit}
 @media(prefers-reduced-motion:no-preference){.notice{animation:notice-in .2s ease-out}}
 @keyframes notice-in{from{opacity:0}to{opacity:1}}
+/* Task 26: the app top bar says where the student is (section title), whether the profile is saved
+   (chip, opens My data: consent, saving & deletion) and switches language. 64px on desktop, 56px in
+   the phone layout (the .app-topbar rule above and the 900px block below). Only the title shrinks
+   (one line with an ellipsis on desktop, up to two lines on phones); the controls keep their size. */
+.app-topbar-title{flex:1 1 auto;min-width:0;margin:0;font-size:var(--text-lg);font-weight:800;line-height:1.4;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-topbar-actions{display:flex;align-items:center;gap:var(--space-2);flex:0 0 auto}
+.save-chip,.app-lang{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--control-h);padding-block:0;padding-inline:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-pill);background:#fff;color:var(--navy);font:inherit;font-size:var(--text-sm);font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
+.save-chip.saved{background:var(--success-bg);border-color:var(--success);color:var(--success)}
+.save-chip.session{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.save-chip>svg,.app-lang>svg{flex:0 0 auto}
+.save-chip:hover,.app-lang:hover{border-color:var(--navy)}
 .processing-row{display:flex;align-items:center;gap:var(--space-2)}
 .processing-row b{margin-inline-start:auto;color:var(--navy)}
 .compare-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
@@ -83,6 +94,13 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 
 @media(max-width:900px){
   .notice{margin:0;border-radius:0;border-width:0 0 1px;border-inline-start-width:4px}
+  /* Phones: the title may take two lines and the chip wraps its words, so the section name stays
+     readable at 360px next to the chip, the language button (text only) and ×. */
+  .app-topbar{height:56px;flex-basis:56px;gap:var(--space-2);padding-inline:var(--space-3)}
+  .app-topbar-title{font-size:.95rem;line-height:1.4;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:break-word}
+  .save-chip{white-space:normal;max-width:6.5rem;font-size:.75rem;line-height:1.15;padding-inline:var(--space-2);text-align:start}
+  .app-lang{padding-inline:var(--space-2)}
+  .save-chip>svg,.app-lang>svg{display:none}
 }
 @media(prefers-contrast:more){
   :root{--muted:#334a62;--line:#9eafc0}
