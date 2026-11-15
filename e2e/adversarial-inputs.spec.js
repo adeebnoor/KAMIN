@@ -261,7 +261,8 @@ test.describe('pathway comparison',()=>{
   await page.getByRole('checkbox',{name:/أوافق صراحةً/}).check()
   await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
   await expect(page.getByText(/هذه قدراتك/)).toBeVisible()
-  await openView(page,'فرصي')
+  // Task 23: the pathway comparison moved from Matches to the Compare tab.
+  await openView(page,'المقارنة')
   const compare=page.getByTestId('pathway-compare')
   await expect(compare).toBeVisible()
   await expect(compare.locator('thead th')).toHaveCount(3)

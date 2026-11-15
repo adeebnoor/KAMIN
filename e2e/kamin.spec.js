@@ -268,10 +268,13 @@ test('Person 360 drives explainable job and training matches without a magic sco
   await openView(page,'فرصي')
   await expect(page.getByText(/فرصك المفسّرة/)).toBeVisible()
   await expect(page.getByRole('dialog').getByRole('heading',{name:'محلل بيانات',exact:true})).toBeVisible()
-  await page.locator('.match-card').first().locator('.match-evidence-details > summary').click()
-  await expect(page.getByText(/فجوات أو حدود/).first()).toBeVisible()
+  // Task 23: a row opens in place and shows the evidence, gaps and full explanation (was a <details>).
+  // The old page listed jobs first, so its first card was the first job; open the first job row.
+  await page.locator('.match-card').filter({has:page.locator('.match-type',{hasText:'وظيفة'})}).first().locator('.match-toggle').click()
+  const opened=page.locator('.match-row.is-open')
+  await expect(opened.getByText(/فجوات أو حدود/).first()).toBeVisible()
   await expect(page.locator('.match-explorer')).not.toContainText(/\d+%/)
-  await expect(page.getByText(/غير معاير رقميًا/).first()).toBeVisible()
+  await expect(opened.getByText(/غير معاير رقميًا/).first()).toBeVisible()
 })
 
 test('academic evidence can move a reference job from conditional to fits while psychometrics never override gaps', async ({ page }) => {

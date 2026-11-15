@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { Journey, writeResults } from './usability-lib.js'
+import { Journey, visibleChoices, writeResults } from './usability-lib.js'
 import { openSection, openTab } from './nav.js'
 
 // Task 15 · the six tasks of the 13 Oct usability run, by the shortest route, with a click budget
@@ -56,9 +56,15 @@ test('3 · understand a recommendation (its evidence, gaps and explanation)',asy
  await approvedProfile(page)
  const j=new Journey(page,'understand-recommendation'); await j.start()
  await j.click(nav(page,'next'),'my next step')
- const details=page.locator('.match-card .match-evidence-details').first()
- await j.click(details.locator('summary'),'open the explanation')
- expect(await details.evaluate(d=>d.open)).toBe(true)
+ // Task 23: the Matches page at load stays within its choices budget (it had 111 controls).
+ await page.locator('.match-row').first().waitFor()
+ const matchesChoices=await visibleChoices(page)
+ expect(matchesChoices,'choices on the matches page').toBeLessThanOrEqual(BUDGET.choices['matches'])
+ // Task 23: opening a row shows its evidence, gaps and explanation (it was a <details> in a long card).
+ const row=page.locator('.match-row').first()
+ await j.click(row.locator('.match-toggle'),'open the explanation')
+ await expect(row.locator('.match-toggle')).toHaveAttribute('aria-expanded','true')
+ await expect(row.getByTestId('match-evidence')).toBeVisible()
  record('understand-recommendation',j)
 })
 

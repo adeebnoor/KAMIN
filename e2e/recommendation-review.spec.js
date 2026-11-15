@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openView, openOtherOptions, reloadLanding } from './nav.js'
+import { openMatch, openView, openOtherOptions, reloadLanding } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile, mkdir } from 'node:fs/promises'
 
@@ -17,6 +17,8 @@ async function openSample(page, lang) {
   await page.getByRole('checkbox', { name: text(lang, /أوافق صراحةً/, /I explicitly consent/) }).check()
   await click(page, text(lang, 'أعتمد السجل', 'Approve transcript'))
   await openView(page, text(lang, 'فرصي', 'Matches'))
+  // Task 23: Review and Contest are in the pathway's opened row.
+  await openMatch(page, 'job-data-analyst')
   await expect(card(page)).toBeVisible()
 }
 async function saveContest(page, lang, note = 'PRIVATE synthetic reviewer note') {
@@ -91,10 +93,12 @@ for (const lang of ['ar', 'en']) {
     await reloadLanding(page)
     await page.getByRole('button', { name: text(lang, /افتح مساحة العمل/, /Open workspace/) }).first().click()
     await openView(page, text(lang, 'فرصي', 'Matches'))
+    await openMatch(page, 'job-data-analyst')
     await expect(review.locator('.review-status')).toHaveText(text(lang, 'أقبلها كخطوة استكشافية', 'Accept as an exploratory step'))
     await openView(page, text(lang, 'لوحة قدراتي', 'Capability dashboard'))
     await page.locator('.goal-options').getByRole('button', { name: text(lang, 'الإدارة والمشاريع', 'Management & projects'), exact: true }).click()
     await openView(page, text(lang, 'فرصي', 'Matches'))
+    await openMatch(page, 'job-data-analyst')
     await expect(review.locator('.review-status')).toHaveText(text(lang, 'تغيّرت المدخلات أو التوصية؛ أعد المراجعة', 'Inputs or recommendation changed; review again'))
     await review.getByRole('button', { name: text(lang, 'اسحب قراري', 'Withdraw my decision') }).click()
     expect((await reviews(page)).map(r => r.action)).toEqual(['withdrawn', 'accepted'])
@@ -128,6 +132,7 @@ for (const lang of ['ar', 'en']) {
     await page.locator('input[type="file"][accept*=".kamin"]').setInputFiles(backup)
     await expect.poll(async () => (await reviews(page))[0]?.imported).toBe(true)
     await openView(page, text(lang, 'فرصي', 'Matches'))
+    await openMatch(page, 'job-data-analyst')
     await expect(card(page).locator('.review-status')).toHaveText(text(lang, 'مراجعة مستعادة؛ يلزم تأكيد جديد', 'Restored review; fresh confirmation needed'))
     await openView(page, text(lang, 'الخصوصية', 'Privacy'))
     await page.locator('.consents label').first().getByRole('checkbox').uncheck()

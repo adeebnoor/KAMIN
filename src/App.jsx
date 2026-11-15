@@ -1,8 +1,8 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Check, ChevronDown, ClipboardCheck,
+  ArrowLeft, ArrowRight, BadgeCheck, Check, ChevronDown, ClipboardCheck,
   Download, FileCheck2, Fingerprint, GraduationCap, Languages, LayoutDashboard,
-  LockKeyhole, Menu, Plus, SearchCheck, ShieldCheck, Sparkles, Target,
+  LockKeyhole, Menu, Plus, SearchCheck, ShieldCheck,
   UploadCloud, X, FolderGit2, Info } from 'lucide-react'
 import { copy, fill } from './i18n.js'
 import TechDetails from './components/TechDetails.jsx'
@@ -19,10 +19,8 @@ import Dashboard from './components/Dashboard.jsx'
 import Notice, { useNotice } from './components/Notice.jsx'
 import StepBar from './components/StepBar.jsx'
 import PathwayCompare from './components/PathwayCompare.jsx'
-import { relationGovernance, governanceLine } from './catalog/governance.js'
 import { normalizeCredentialRecords, verifiedSkillIds } from './credentials/records.js'
 const CredentialImport = lazy(()=>import('./components/CredentialImport.jsx'))
-import { opportunityStatus } from './market/localOpportunities.js'
 import { normalizeTaskProgress } from './tasks/progress.js'
 import {normalizeRecommendationReviews, appendRecommendationReview} from './review/recommendations.js'
 import StudentInsight from './components/StudentInsight.jsx'
@@ -51,6 +49,8 @@ const KnowledgeWorkspace = lazy(()=>import('./components/KnowledgeWorkspace.jsx'
 const CollegePicker = lazy(()=>import('./components/CollegePicker.jsx'))
 // Task 22: the review screen (and its summary card) loads when it opens; My data shares its course list.
 const CourseReview = lazy(()=>import('./components/CourseReview.jsx'))
+// Task 23: "My next step → Matches" as a short list (loads when the view opens).
+const MatchList = lazy(()=>import('./components/MatchList.jsx'))
 const WhatChanged = lazy(()=>import('./components/WhatChanged.jsx'))
 const Privacy = lazy(()=>import('./components/Privacy.jsx'))
 const MyData = lazy(()=>import('./components/MyData.jsx'))
@@ -134,7 +134,6 @@ const getSaved = () => {
   }
 }
 
-const localized = (value, lang) => typeof value === 'string' ? value : value?.[lang] || value?.ar || value?.en || ''
 const normalizeCourseCode = (code) => String(code||'').trim().toUpperCase().replace(/\s+/g,'-').replace(/^([A-Z]{2,8})-?(\d{2,4})$/,'$1-$2')
 const isMappedCourse = (code) => !!courseSkillMap[normalizeCourseCode(code)]
 const timeText = (ts, lang) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ts))
@@ -175,68 +174,6 @@ function FitCard({ item, lang, compared, toggle, state, onSaveReview }) {
   </article>
 }
 
-function KnowledgeMatchContext({ item, lang }) {
-  const knowledge=item.knowledgeInsights
-  if(!knowledge) return null
-  const external=knowledge.externalOccupations||[]
-  const activities=knowledge.workActivities||[]
-  const gaps=knowledge.developmentGaps||[]
-  const bridges=knowledge.bridges||[]
-  if(!external.length&&!activities.length&&!gaps.length&&!bridges.length) return null
-  return <div className="knowledge-context">
-    <div className="knowledge-context-head">
-      <div><Sparkles size={16}/><span><strong>{lang==='ar'?'شبكة الفرصة':'Opportunity knowledge graph'}</strong><small>{item.graphTrace?.knowledgeGraphVersion||'kamin-ict-kg-v1'}</small></span></div>
-      <div className="knowledge-source-chips">{external.map(ref=><a key={ref.id} href={ref.sourceUrl||'#'} target="_blank" rel="noreferrer" title={ref.reviewStatus||''}>{ref.conceptScheme} {ref.notation}</a>)}</div>
-    </div>
-    {activities.length>0&&<div className="knowledge-activity"><SearchCheck size={15}/><span><strong>{lang==='ar'?'نشاط مهني مرجعي':'Reference work activity'}</strong>{activities.slice(0,2).map(activity=><small key={activity.id}>{activity.label}</small>)}</span></div>}
-    {gaps.length>0&&<div className="knowledge-development">
-      <strong>{lang==='ar'?'إشارات تطويرية — لا تغيّر حكم الملاءمة':'Development signals — do not change Fit'}</strong>
-      <div>{gaps.slice(0,4).map(gap=><span key={gap.capabilityId}>{gap.label}</span>)}</div>
-      <small>{lang==='ar'?'مأخوذة من سياق O*NET السوقي الحالي؛ نستخدمها لتوجيه التعلم فقط، لا كبوابة توظيف.':'Current O*NET market context; used only to guide development, never as a hiring gate.'}</small>
-    </div>}
-    {bridges.length>0&&<div className="knowledge-bridges">
-      <strong>{lang==='ar'?'الجسر التالي المقترح':'Suggested next bridge'}</strong>
-      {bridges.slice(0,3).map(bridge=><div key={bridge.id}><BookOpen size={15}/><span><b>{bridge.label}</b><small>{bridge.develops.map(x=>x.label).join(' · ')}</small></span><em>{bridge.reasons?.includes('required-gap')?(lang==='ar'?'يسد فجوة أساسية':'closes a required gap'):(lang==='ar'?'يقوي ملفك':'strengthens the profile')}</em></div>)}
-    </div>}
-  </div>
-}
-
-function MatchExplorer({ lang, profile, matches, onPlan, state, onSaveReview }) {
-  const labels={
-    fits:{ar:'تناسبك',en:'Fits'},
-    conditional:{ar:'تناسبك بشروط',en:'Fits with conditions'},
-    exploratory:{ar:'استكشافي',en:'Exploratory'},
-    'not-yet':{ar:'ليس الآن',en:'Not yet'},
-  }
-  const groups=['job','training']
-  return <div className="match-explorer">
-    <div className="app-title"><small>{lang==='ar'?'من ملفك إلى مسارك':'FROM YOUR PROFILE TO A PATHWAY'}</small><h2>{lang==='ar'?'فرصك المفسّرة':'Your explained matches'}</h2><p>{lang==='ar'?'افهم سبب ارتباط المسار باهتماماتك وأهدافك، وما تدعمه أدلتك، ثم اختر خطوة تساعدك على التقدم.':'See how a pathway connects to your interests and goals, what your evidence supports, and a practical step forward.'}</p></div>
-    {!profile.goal&&<div className="mapping-note"><Target size={17}/><span>{lang==='ar'?'اختر هدفًا من صفحة اهتماماتي وهدفي لتوجيه استكشاف المسارات.':'Choose a goal in Interests & goal to direct pathway exploration.'}</span></div>}
-    <PathwayCompare lang={lang} matches={matches} profile={profile}/>
-    <p className="opportunity-status" data-testid="opportunity-status">{opportunityStatus().note[lang]}</p>
-    {groups.map(type=>{
-      const items=matches.filter(item=>item.type===type)
-      return <section className="match-group" key={type}><div className="panel-head"><div><small>{type==='job'?(lang==='ar'?'الوظائف والمسارات':'Jobs & careers'):(lang==='ar'?'التدريب والتطبيق':'Training & applied learning')}</small><h3>{lang==='ar'?'مطابقة على أكثر من بُعد':'Multi-dimensional matching'}</h3></div></div>
-        <div className="opportunity-grid">{items.map(item=><article className="panel match-card" key={item.id}>
-          <div className="decision-head"><div><small>{item.subtitle[lang]}</small><h3>{item.title[lang]}</h3></div><span className={`status ${item.judgment==='fits'?'yes':item.judgment==='conditional'?'conditional':'no'}`}>{labels[item.judgment][lang]}</span></div>
-          <p className="match-outcome">{item.outcome[lang]}</p>
-          <div className="match-context"><strong>{lang==='ar'?'لماذا تستكشف هذا المسار؟':'Why explore this pathway?'}</strong><p>{item.semanticPaths?.some(p=>p.kind==='goal-alignment'&&p.status==='supported')?(lang==='ar'?'يرتبط بالهدف الذي اخترته.':'It connects to the goal you chose.'):item.semanticPaths?.some(p=>p.kind==='preference-alignment'&&p.status==='supported')?(lang==='ar'?'يتصل بأحد اهتماماتك أو تفضيلاتك المصرّح بها.':'It connects to one of your declared interests or preferences.'):(lang==='ar'?'مسار من الكتالوج يمكنك استكشافه ومقارنته بما تفضّله.':'A catalog pathway you can explore and compare with your preferences.')}</p></div>
-          <div className="match-next"><strong>{lang==='ar'?'خطوتك التالية':'Your next step'}</strong><p>{item.knowledgeInsights?.bridges?.[0]?.label || (lang==='ar'?'راجع متطلبات المسار واختر تجربة تطبيقية واحدة.':'Review the pathway requirements and choose one applied exercise.')}</p>{item.limitingMechanisms[0]&&<small>{item.limitingMechanisms[0]}</small>}<button className="text-button" onClick={()=>onPlan(item.id)}>{lang==='ar'?'افتح خطة هذا المسار':'Open this pathway’s plan'}</button></div>
-          <details className="match-evidence-details"><summary>{lang==='ar'?'الأدلة والفجوات والتفسير الكامل':'Evidence, gaps and full explanation'}</summary>
-          {item.source&&<p><a href={item.source.url.startsWith('/')?pageHref(item.source.url,lang):item.source.url}>{lang==='ar'?'مرجع المسار':'Pathway reference'}: {item.source.title}</a> · {item.source.checked}<br/>{lang==='ar'?'متطلبات كامن تجريبية؛ ليست تحققًا مؤسسيًا أو معيار أهلية كاملًا.':'Kamin requirements are provisional; not institutional verification or a complete eligibility standard.'}<br/><span className="match-governance">{governanceLine(relationGovernance(item),lang)}</span></p>}
-          <div className="mechanism-block"><strong>{lang==='ar'?'يدعم القرار':'Supporting mechanisms'}</strong>{item.supportingMechanisms.map((m,i)=><p key={i}><Check size={15}/>{m}</p>)}</div>
-          {item.semanticPaths?.some(path=>path.kind==='capability-match')&&<div className="semantic-path-block"><strong>{lang==='ar'?'مسار الدليل في الشبكة':'Evidence paths in the graph'}</strong>{item.semanticPaths.filter(path=>path.kind==='capability-match').map((path,i)=><div className="semantic-path" key={path.claimId||i}><span>{path.courseCode||'Evidence'}</span><b>→</b><span>{localized(path.capabilityLabel,lang)||path.capabilityKey}</span><b>→</b><span>{item.title[lang]}</span></div>)}</div>}
-          <KnowledgeMatchContext item={item} lang={lang}/>
-          {item.limitingMechanisms.length>0&&<div className="mechanism-block limits"><strong>{lang==='ar'?'فجوات أو حدود':'Gaps / limits'}</strong>{item.limitingMechanisms.map((m,i)=><p key={i}><span aria-hidden="true">△</span>{m}</p>)}</div>}
-          <footer className="match-meta"><span>{item.ruleVersion}</span><span>{item.graphTrace?(item.graphTrace.evidencePathCount+'/'+item.graphTrace.requiredCapabilities+' '+(lang==='ar'?'مسارات دليل · غير معاير رقميًا':'evidence paths · not numerically calibrated')):(lang==='ar'?'غير معاير رقميًا':'not numerically calibrated')}</span></footer>
-          </details>
-          <RecommendationReview item={item} lang={lang} state={state} onSave={onSaveReview}/>
-        </article>)}</div>
-      </section>
-    })}
-  </div>
-}
-
 function Audit({ lang, entries }) {
   return <div className="panel audit-list">{entries.length ? entries.map((e,i)=><div className="audit-item" key={i}><ClipboardCheck/><div><strong>{e.label}</strong><small>{timeText(e.ts,lang)}</small></div></div>) : <p>{lang==='ar'?'لا توجد أحداث بعد.':'No events yet.'}</p>}</div>
 }
@@ -272,6 +209,10 @@ function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch =
   const [readingStage,setReadingStage] = useState(null)
   const [uploadDocument,setUploadDocument] = useState(null)
   const [compareIds,setCompareIds] = useState([])
+  // Task 23: pathways chosen for comparison ("Add to compare" on a Matches row). null = not chosen yet:
+  // the Compare tab then shows the first two jobs, as before.
+  const [pathwayIds,setPathwayIds] = useState(null)
+  const togglePathway = id => setPathwayIds(ids => { const current = ids || []; return current.includes(id) ? current.filter(x => x !== id) : current.length >= 3 ? current : [...current, id] })
   // Task 25: one message at a time, in the page flow (src/components/Notice.jsx).
   const { notice, show: setNotice, hide: hideNotice } = useNotice()
   const [storageError,setStorageError] = useState('')
@@ -649,10 +590,13 @@ function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch =
           </section>}
           {view==='studio' && <section className="app-content"><DecisionStudio onSaveReview={saveRecommendationReview} projects={state.projects||[]} onSaveProject={saveProject} onRemoveProject={removeProject} initialTarget={selectedMatch} lang={lang} matches={matches} state={state} graph={personGraph} onReview={()=>{if(!state.approved){setView('start');return}setDraft(state.courses.map(row=>({...row})));setReviewConsent(false);setValidation(null);setView('review')}} onGoal={()=>setView('insight')}/></section>}
           {view==='insight' && <section className="app-content"><StudentInsight matches={matches} onInspect={id=>{setSelectedMatch(id);setView('studio')}} lang={lang} state={state} setState={setState} log={log} onGoal={chooseGoal} onExplore={()=>setView('studio')} onRecord={()=>setView('start')} onSave={()=>setView('privacy')}/></section>}
-          {view==='matches' && <section className="app-content"><MatchExplorer state={state} onSaveReview={saveRecommendationReview} lang={lang} profile={matchProfile} matches={matches} onPlan={id=>{setSelectedMatch(id);setView('studio')}}/></section>}
+          {view==='matches' && <section className="app-content"><Suspense fallback={<p role="status" data-testid="view-loading">{lang==='ar'?'جارٍ التحميل…':'Loading…'}</p>}><MatchList state={state} onSaveReview={saveRecommendationReview} lang={lang} matches={matches} onChooseGoal={chooseGoal} onPlan={id=>{setSelectedMatch(id);setView('studio')}}
+            compareIds={pathwayIds} onToggleCompare={state.approved?togglePathway:null} onOpenCompare={state.approved?()=>setView('compare'):null}/></Suspense></section>}
           {!state.approved && ['courses','compare','mydata'].includes(view) && <section className="app-content"><NeedsRecord lang={lang} onAdd={()=>setView('start')}/></section>}
           {state.approved && view==='courses' && <section className="app-content"><div className="app-title app-title-row"><div><small>{t.app.courses}</small><h2>{lang==='ar'?'لا نرتب الدورات فقط؛ نشرح القرار':'We do not just rank courses; we explain the decision'}</h2></div><select value={state.goal||''} onChange={e=>chooseGoal(e.target.value||null)} aria-label={t.app.goal}><option value="">{lang==='ar'?'اختر هدفًا أولًا':'Choose a goal first'}</option>{Object.entries(t.app.goals).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div><Suspense fallback={null}><LearningPath lang={lang} skills={skills} goal={state.goal} takenCourses={state.courses.map(c=>c.code)}/></Suspense><div className="fit-grid">{recs.map(r=><FitCard state={state} onSaveReview={saveRecommendationReview} key={r.id} item={r} lang={lang} compared={compareIds.includes(r.id)} toggle={toggleCompare}/>)}</div></section>}
-          {state.approved && view==='compare' && <section className="app-content"><div className="app-title"><small>{t.app.compare}</small><h2>{lang==='ar'?'نفس الأبعاد. قرار أسهل.':'Same dimensions. Easier decision.'}</h2><p>{lang==='ar'?'اختر حتى ثلاث دورات من صفحة الدورات.':'Choose up to three courses from the courses page.'}</p></div><Compare lang={lang} items={compared} onChoose={()=>setView('courses')} onSuggest={()=>setCompareIds(recs.slice(0,2).map(item=>item.id))}/></section>}
+          {state.approved && view==='compare' && <section className="app-content"><div className="app-title"><small>{t.app.compare}</small><h2>{lang==='ar'?'نفس الأبعاد. قرار أسهل.':'Same dimensions. Easier decision.'}</h2></div>
+            <PathwayCompare lang={lang} matches={matches} profile={matchProfile} selected={pathwayIds} onChange={setPathwayIds} title={t.screens.matches.comparePathways}/>
+            <section className="compare-courses" aria-labelledby="compare-courses-title"><h3 id="compare-courses-title">{t.screens.matches.compareCourses}</h3><p>{lang==='ar'?'اختر حتى ثلاث دورات من صفحة الدورات.':'Choose up to three courses from the courses page.'}</p><Compare lang={lang} items={compared} onChoose={()=>setView('courses')} onSuggest={()=>setCompareIds(recs.slice(0,2).map(item=>item.id))}/></section></section>}
           {state.approved && view==='mydata' && <section className="app-content"><Suspense fallback={<p role="status" data-testid="view-loading">{lang==='ar'?'جارٍ التحميل…':'Loading…'}</p>}><MyData key={myDataVersion} lang={lang} state={state} change={['recompute','delete-item'].includes(changeSummary?.type)?changeSummary:null} onApplyDelete={applyDataControl} canUndo={!!undoSnapshot} onSave={saveMyData} onUndo={undoMyData} onEditInsight={()=>setView('insight')} onFullReview={openFullReview} onConsents={()=>setView('privacy')} onDeleteAll={()=>{setDeleteRequested(true);setView('privacy')}}/></Suspense></section>}
           {view==='privacy' && <section className="app-content"><div className="app-title"><small>{t.app.privacy}</small><h2>{t.screens.myData.privacyTitle}</h2><p>{t.screens.myData.privacyIntro}</p>{state.approved&&<button className="button secondary" data-testid="open-my-data-privacy" onClick={()=>setView('mydata')}>{lang==='ar'?'بياناتي: مراجعة وتصحيح':'My data: review and correct'}</button>}</div><><Suspense fallback={null}><WhatChanged change={/^(withdraw-|grant$|delete-item$)/.test(changeSummary?.type||'')?changeSummary:null} lang={lang}/></Suspense><Suspense fallback={<p role="status" data-testid="view-loading">{lang==='ar'?'جارٍ التحميل…':'Loading…'}</p>}><Privacy key={deleteRequested?'delete':'privacy'} startWithDeleteConfirm={deleteRequested} lang={lang} state={state} setState={setState} log={log} onExport={exportProfile} onImport={importProfile} onDelete={deleteAll} onPersistenceChange={changePersistence} onChangeSummary={summary=>{setChangeSummary(summary);if(/^withdraw-/.test(summary?.type||''))setUndoSnapshot(null)}} onClearReviews={clearRecommendationReviews} onExportClr={exportClr} onSaveCredential={saveCredential} onRemoveCredential={removeCredential}/></Suspense></></section>}
           {view==='audit' && <section className="app-content"><div className="app-title"><small>{t.app.audit}</small><h2>{t.screens.myData.auditTitle}</h2><p>{t.screens.myData.auditIntro}</p></div><Audit lang={lang} entries={state.audit}/><RecommendationReviewHistory records={state.recommendationReviews} lang={lang}/></section>}

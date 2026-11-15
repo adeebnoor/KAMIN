@@ -6,6 +6,7 @@
   - `99b5b68`: the review screen, the shared course rows (review and My data), styles, tests, budgets.
   - The page-and-log commit(s): `public/tests.html` regenerated with `npm run test:report` from the GitHub CI run's reports, the Linux page-length numbers in the budget, and this log.
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/33 (base `main`).
+- **Merged:** 2026-11-15 16:53 UTC, with the project owner's approval. Merge commit `99ac7771def65af384d8c51aafe678914a4cbc70` (parents `6d2717c`, the previous `main`, and `ef169ed`, this branch); `origin/main` = `99ac777`, whose tree is identical to `ef169ed`. Recorded from the Task 23 branch (`main` is never pushed to directly).
 - **Size:** code and tests 16 files, +616 / −130 (3 new source files: `CourseReview.jsx`, `DocumentSignals.jsx`, `courseStatus.js`; 1 new spec); then `public/tests.html`, the budget note's Linux numbers and 2 log files.
 - **Supervisor approval needed:** no. The consent sentence and the "clue, not a guarantee" sentence are word for word (`R.consent`, `courseEvidencePrinciple`); no evidence, storage or ontology behaviour changed. The provenance and edit signals, the grade-raised warning, `canApprove` and the unmapped note are all kept.
 - **Owner decisions (asked before implementation):** (1) phone cards show the three fields directly editable, with Delete and **no separate "Edit" button**, so the "correct the record" journey stays at 3 clicks; (2) My data's page-length budget is raised and the review's lowered, with the reason in the budget note.

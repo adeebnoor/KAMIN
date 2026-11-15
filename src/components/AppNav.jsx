@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Fingerprint, LayoutDashboard, LockKeyhole, UploadCloud, SearchCheck } from 'lucide-react'
 import { SECTIONS, TABS, sectionOf } from '../navigation.js'
 
@@ -18,12 +19,15 @@ export default function AppNav({ lang, view, onNavigate, variant = 'sidebar' }) 
   </nav>
 }
 
-// Small tabs inside "My next step" and "My data".
+// Small tabs inside "My next step" and "My data". Task 23: on phones they stay on one line; if they do
+// not fit, the tab bar itself scrolls (never the page) and the active tab is scrolled into view.
 export function SectionTabs({ lang, view, onNavigate }) {
   const section = sectionOf(view)
   const tabs = TABS[section]
+  const barRef = useRef(null)
+  useEffect(() => { barRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }) }, [view])
   if (!tabs) return null
-  return <div className="section-tabs" role="tablist" aria-label={SECTIONS.find(s => s.id === section).labels[lang]}>
+  return <div className="section-tabs" ref={barRef} data-scroll-x role="tablist" aria-label={SECTIONS.find(s => s.id === section).labels[lang]}>
     {tabs.map(tab => <button key={tab.view} type="button" role="tab" id={`tab-${tab.view}`} aria-selected={view === tab.view} tabIndex={view === tab.view ? 0 : -1}
       onClick={() => onNavigate(tab.view)}
       onKeyDown={event => {
