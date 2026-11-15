@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { SECTIONS, TABS, LEGACY_VIEWS, sectionOf, defaultView, resolveView, viewToParam, paramToView, pageName, APP_PARAM } from '../src/navigation.js'
+import { SECTIONS, TABS, LEGACY_VIEWS, sectionOf, defaultView, resolveView, viewToParam, paramToView, pageName, topbarTitle, APP_PARAM } from '../src/navigation.js'
+import { copy } from '../src/i18n.js'
 
 // Task 09 · four sections; every older view id still resolves to its section and tab.
 describe('navigation', () => {
@@ -79,5 +80,42 @@ describe('app view in the URL', () => {
     expect(pageName('insight', 'ar')).toBe('اهتماماتي وهدفي')
     expect(pageName('knowledge', 'en')).toBe('Knowledge explorer')
     for (const view of views) for (const lang of ['ar', 'en']) expect(pageName(view, lang), `${view} ${lang}`).toBeTruthy()
+  })
+})
+
+// Task 26 · the app top bar: section title, save status chip, language button.
+describe('app top bar', () => {
+  const views = [...Object.keys(LEGACY_VIEWS), 'knowledge']
+
+  it('the title is the active section label; review and the knowledge explorer have their own names', () => {
+    for (const lang of ['ar', 'en']) for (const view of views.filter(v => !['review', 'knowledge'].includes(v))) {
+      expect(topbarTitle(view, lang), `${view} ${lang}`).toBe(SECTIONS.find(s => s.id === sectionOf(view)).labels[lang])
+    }
+    expect(topbarTitle('review', 'en')).toBe('Review your record')
+    expect(topbarTitle('review', 'ar')).toBe('راجع سجلك')
+    expect(topbarTitle('knowledge', 'en')).toBe('Knowledge explorer')
+    expect(topbarTitle('mydata', 'ar')).toBe('بياناتي')
+    expect(topbarTitle('nonsense', 'en')).toBe('')
+  })
+
+  it('the save chip has its words in both languages, and the old top bar texts are gone', () => {
+    expect(copy.en.app.savedOnDevice).toBe('Saved on this device')
+    expect(copy.en.app.sessionOnly).toBe('This session only')
+    expect(copy.ar.app.savedOnDevice).toBe('محفوظ على هذا الجهاز')
+    expect(copy.ar.app.sessionOnly).toBe('لهذه الجلسة فقط')
+    const app = readFileSync('src/App.jsx', 'utf8')
+    expect(app).not.toMatch(/Student-reviewed profile|'Public release'|ملف راجعته أنت|'إصدار عام'/)
+    // The sidebar keeps its line about local processing.
+    expect(app).toContain('Local processing in public release')
+  })
+
+  it('the language button uses the same setLang as the site header, and the app is not remounted by a language change', () => {
+    const app = readFileSync('src/App.jsx', 'utf8')
+    expect(app).toMatch(/<KaminApp lang=\{lang\} setLang=\{setLang\}/)
+    expect(app).toMatch(/<SiteHeader lang=\{lang\} setLang=\{setLang\}/)
+    // No key that changes with the language on the app window (a remount would lose the review draft).
+    expect(app).not.toMatch(/<(KaminApp|AppErrorBoundary)[^>]*key=/)
+    // The close button gets focus once, when the window opens, not on every App render.
+    expect(app).toContain('useEffect(()=>{closeButtonRef.current?.focus()},[])')
   })
 })

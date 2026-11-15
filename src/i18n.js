@@ -50,6 +50,9 @@ export const copy = {
     ],
     app: {
       title: 'تجربة كامن',
+      // Task 26: the save status chip in the app top bar.
+      savedOnDevice: 'محفوظ على هذا الجهاز',
+      sessionOnly: 'لهذه الجلسة فقط',
       intro: 'اختر بدايتك: اهتماماتك وهدفك، أو سجلك الأكاديمي، أو مثال توضيحي. بياناتك تُعالج محليًا، ويمكنك حفظ ملفك على جهازك باختيارك.',
       demo: 'جرّب المثال التوضيحي',
       upload: 'ارفع كشف الدرجات',
@@ -231,6 +234,9 @@ export const copy = {
     ],
     app: {
       title: 'Try Kamin',
+      // Task 26: the save status chip in the app top bar.
+      savedOnDevice: 'Saved on this device',
+      sessionOnly: 'This session only',
       intro: 'Choose where to start: interests and goals, an academic record, or a synthetic example. Processing stays local, and saving on your device is your choice.',
       demo: 'Try synthetic demo',
       upload: 'Upload transcript',

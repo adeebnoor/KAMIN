@@ -1,5 +1,5 @@
 {
-  "note": "Task 15: maximum clicks per task (shortest route, app already open, checkboxes and confirmations included) and maximum visible controls when a journey starts. Set to the values measured after Tasks 09-15; see docs/USABILITY_BASELINE.md. Raising a number needs a reason in the PR.",
+  "note": "Task 15: maximum clicks per task (shortest route, app already open, checkboxes and confirmations included) and maximum visible controls when a journey starts. Set to the values measured after Tasks 09-15; see docs/USABILITY_BASELINE.md. Raising a number needs a reason in the PR. Raised once, by Task 26 (2026-11-15, approved by the project owner): choices start-screen 10 -> 11 (the language button in the app top bar) and dashboard 22 -> 24 (the language button and the save status chip). Task 26 requires both in the top bar on every screen, and the texts it removed were not controls. No click count changed.",
   "clicks": {
     "reach-upload": 0,
     "build-profile": 3,
@@ -13,8 +13,8 @@
     "delete-all-data": 3
   },
   "choices": {
-    "start-screen": 10,
-    "dashboard": 22
+    "start-screen": 11,
+    "dashboard": 24
   },
   "screens": {
     "note": "Task 30: how many screens long each app view may be with the synthetic example (content height of .app-content-wrap divided by its visible height). Set to the values measured on 2026-11-12, before Tasks 20-29, on Linux (the CI quality gate, ubuntu-24.04; reproduced to the pixel in the mcr.microsoft.com/playwright:v1.63.0-noble image); see docs/USABILITY_BASELINE.md. Windows lays out a few lines differently (text that sits exactly at a line break), so a Windows run can differ; Linux is the reference. The test allows 3% (at least 0.1 screen) for font differences between machines. A number may only go down: the task that shortens a view lowers its number in the same PR. Raising one needs a reason in the PR. Raised once, measured on Linux on 2026-11-13 after PR #27: mydata on the phone, ar 2.6 -> 2.7 (1787 -> 1863px) and en 2.6 -> 2.9 (1808 -> 1994px). PR #27 made My data fit the screen (it was 702px wide), so its text now wraps at the phone's width instead of running off to the side; desktop is unchanged (2.9).",
