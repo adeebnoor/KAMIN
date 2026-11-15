@@ -251,8 +251,13 @@ function finalize(text,source,mode,extra={}){
   }
 }
 
+// Task 21: onProgress(percent, stage) names what is happening, so the start screen can show it. The
+// stage is one of READING_STAGES; callers that read only the percentage keep working as before.
+export const READING_STAGES = Object.freeze(['open', 'read', 'find'])
+
 export async function extractTranscript(file, onProgress = () => {}) {
   if(!file) throw new Error('NO_FILE')
+  onProgress(2,'open')
   const type=file.type||''
   const name=file.name?.toLowerCase()||''
 
@@ -268,23 +273,25 @@ export async function extractTranscript(file, onProgress = () => {}) {
     const document={kind:'pdf',...structure,...metadataSignals(metadata?.info||{}),qr:await scanQrFromPdf(doc,2)}
     let text=''
     for(let i=1;i<=doc.numPages;i+=1){
-      onProgress(Math.round((i/doc.numPages)*45))
+      onProgress(Math.round((i/doc.numPages)*45),'read')
       const page=await doc.getPage(i)
       const content=await page.getTextContent()
       text += reconstructPdfLines(content.items)+'\n'
     }
 
+    onProgress(46,'find')
     const first=finalize(text,'pdf','pdf-text-local',{pages:doc.numPages,usedOcr:false,document})
     const sparse=text.replace(/\s/g,'').length<80
     const lowCoverage=first.validation.rejected.length>first.validation.recognized
 
     // OCR scanned/sparse PDFs, and also rescue text PDFs whose reconstructed rows look unreliable.
-    if(first.courses.length && !lowCoverage){onProgress(100);return first}
-    if(!sparse && !lowCoverage){onProgress(100);return first}
+    if(first.courses.length && !lowCoverage){onProgress(100,'find');return first}
+    if(!sparse && !lowCoverage){onProgress(100,'find');return first}
 
-    onProgress(50)
-    const ocrText=await ocrPdf(doc,p=>onProgress(50+Math.round(p/2)))
-    onProgress(100)
+    // Too little text: read the pages as images (slower), then look for courses again.
+    onProgress(50,'read')
+    const ocrText=await ocrPdf(doc,p=>onProgress(50+Math.round(p/2),'read'))
+    onProgress(100,'find')
     const ocr=finalize(ocrText,'ocr','pdf-ocr-local',{pages:doc.numPages,usedOcr:true,document})
 
     // Keep whichever local extraction produced more recognized rows; never inject demo data.
@@ -293,14 +300,14 @@ export async function extractTranscript(file, onProgress = () => {}) {
 
   if (type.startsWith('image/') || /\.(?:png|jpe?g|webp)$/i.test(name)) {
     const qr=await scanQrFromImageFile(file)
-    const text=await ocrImage(file,onProgress)
-    onProgress(100)
+    const text=await ocrImage(file,p=>onProgress(p,'read'))
+    onProgress(100,'find')
     return finalize(text,'ocr','image-ocr-local',{usedOcr:true,document:{kind:'image',qr}})
   }
 
   if (type.startsWith('text/') || name.endsWith('.txt')) {
     const text=await file.text()
-    onProgress(100)
+    onProgress(100,'find')
     return finalize(text,'text','text-local')
   }
 

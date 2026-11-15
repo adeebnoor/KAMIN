@@ -16,6 +16,7 @@ import { normalizeProjectEvidence, projectsForSkill } from './utils/projectEvide
 import { buildClrExport, clrExportFilename } from './utils/clrExport.js'
 import Dashboard from './components/Dashboard.jsx'
 import Notice, { useNotice } from './components/Notice.jsx'
+import StepBar from './components/StepBar.jsx'
 import PathwayCompare from './components/PathwayCompare.jsx'
 import { relationGovernance, governanceLine } from './catalog/governance.js'
 import { normalizeCredentialRecords, verifiedSkillIds } from './credentials/records.js'
@@ -351,6 +352,10 @@ function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch =
   const [draftCollege,setDraftCollege] = useState(entry==='sample'?'FCIT':state.college)
   const [processing,setProcessing] = useState(false)
   const [progress,setProgress] = useState(0)
+  // Task 21: what the reading is doing ('open' | 'read' | 'find'), and the document signals of a file in
+  // which no course was found (shown with the error when the file carries a verification link).
+  const [readingStage,setReadingStage] = useState(null)
+  const [uploadDocument,setUploadDocument] = useState(null)
   const [compareIds,setCompareIds] = useState([])
   // Task 25: one message at a time, in the page flow (src/components/Notice.jsx).
   const { notice, show: setNotice, hide: hideNotice } = useNotice()
@@ -368,6 +373,16 @@ function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch =
   const [myDataVersion,setMyDataVersion] = useState(0)
   const [deleteRequested,setDeleteRequested] = useState(false)
   useEffect(()=>{if(view!=='privacy')setDeleteRequested(false)},[view])
+  // Task 21: an upload error belongs to the start screen; leaving it clears the error.
+  useEffect(()=>{if(view!=='start'){setFileError('');setUploadDocument(null)}},[view])
+  // Task 21: the step bar shows on the dashboard the first time it opens after approval; once the student
+  // leaves the dashboard, that approval's step bar is done.
+  const [stepBarDoneTs,setStepBarDoneTs] = useState(null)
+  const stepBarViewRef = useRef(view)
+  useEffect(()=>{
+    if(stepBarViewRef.current==='dashboard'&&view!=='dashboard'&&changeSummary?.type==='approve') setStepBarDoneTs(changeSummary.ts)
+    stepBarViewRef.current=view
+  },[view])
   // Task 06: result of "delete everything" (verified in code that this device holds nothing).
   const [deletion,setDeletion] = useState(null)
   const stateRef = useRef(state)
@@ -454,13 +469,29 @@ function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch =
     import('./pilot/syntheticTranscripts.js').then(({syntheticTranscript})=>{const record=syntheticTranscript();noteSyntheticTranscript(record.id);showSynthetic(record.courses,record.college)})
   }
   const startManual = () => { setDraft([]); setDraftCollege(state.college); setValidation({recognized:0,rejected:[],usedOcr:false,mode:'manual'}); setChangeSummary(null); setReviewConsent(false); setFileError(''); setView('review') }
+  // Task 21: a failed upload, or one with no course, stays on the start screen with the reason and three
+  // ways forward; the review screen opens only when there is at least one row. Each reading has a number:
+  // Cancel, or a newer file, makes an older reading stale, and a stale result is never applied.
+  const uploadRunRef = useRef(0)
+  const uploadErrorText = code => ({
+    PDF_OPEN_FAILED:lang==='ar'?'تعذر فتح ملف PDF أو أنه تالف.':'The PDF could not be opened or is corrupt.',
+    UNSUPPORTED_FILE_TYPE:lang==='ar'?'نوع الملف غير مدعوم. استخدم PDF أو صورة أو TXT.':'Unsupported file type. Use PDF, image, or TXT.',
+    NO_FILE:lang==='ar'?'لم يتم اختيار ملف.':'No file was selected.',
+  })[code]||(lang==='ar'?'حدث خطأ أثناء المعالجة المحلية. لم تُستخدم بيانات Demo.':'Local processing failed. Demo data were not used.')
+  const failUpload = (message, document=null) => { setFileError(message); setUploadDocument(document); setDraft([]); setReviewConsent(false); setView('start') }
   const upload = async (file) => {
     if (!file) return
+    const run = ++uploadRunRef.current
+    const current = () => run===uploadRunRef.current
     trackPilotEvent('upload_started')
-    setProcessing(true); setProgress(2)
+    setFileError(''); setUploadDocument(null)
+    setProcessing(true); setProgress(2); setReadingStage('open')
     try {
       const { extractTranscript } = await import('./utils/transcript.js')
-      const result = await extractTranscript(file,setProgress)
+      const result = await extractTranscript(file,(value,stage)=>{if(!current())return;setProgress(value);if(stage)setReadingStage(stage)})
+      if(!current()) return
+      log(lang==='ar'? `قراءة ملف محلي: ${file.name}` : `Local file read: ${file.name}`)
+      if(!result.courses.length){ failUpload(t.screens.start.noCourses, result.validation?.document||null); return }
       setDraft(result.courses)
       setDraftCollege(state.college)
       setValidation(result.validation||null)
@@ -472,25 +503,16 @@ function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch =
         ts:Date.now(),
       })
       setReviewConsent(false)
-      setFileError(result.courses.length ? '' : (lang==='ar' ? 'لم نتعرف على مقررات قابلة للاعتماد. لم يتم تحميل أي بيانات تجريبية؛ راجع ملخص التحقق أو أضف المقررات يدويًا.' : 'No approvable courses were recognized. No demo data were loaded; review the validation summary or add courses manually.'))
       setView('review')
-      log(lang==='ar'? `قراءة ملف محلي: ${file.name}` : `Local file read: ${file.name}`)
-      if (!result.courses.length) setDraft([])
-      else trackPilotEvent('upload_completed')
+      trackPilotEvent('upload_completed')
     } catch (err) {
+      if(!current()) return
       console.error(err)
-      const messages={
-        PDF_OPEN_FAILED:lang==='ar'?'تعذر فتح ملف PDF أو أنه تالف.':'The PDF could not be opened or is corrupt.',
-        UNSUPPORTED_FILE_TYPE:lang==='ar'?'نوع الملف غير مدعوم. استخدم PDF أو صورة أو TXT.':'Unsupported file type. Use PDF, image, or TXT.',
-        NO_FILE:lang==='ar'?'لم يتم اختيار ملف.':'No file was selected.',
-      }
-      setFileError(messages[err?.message]||(lang==='ar'?'حدث خطأ أثناء المعالجة المحلية. لم تُستخدم بيانات Demo.':'Local processing failed. Demo data were not used.'))
-      setDraft([])
-      setValidation(null)
-      setReviewConsent(false)
-      setView('review')
-    } finally { setProcessing(false); setProgress(0) }
+      failUpload(uploadErrorText(err?.message))
+    } finally { if(current()){ setProcessing(false); setProgress(0); setReadingStage(null) } }
   }
+  // Cancel: stop waiting and stay on (or return to) the start screen; the reading's late result is ignored.
+  const cancelUpload = () => { uploadRunRef.current++; setProcessing(false); setProgress(0); setReadingStage(null); setView('start') }
   // Task 04: every change to an approved record or college goes through recomputeProfile. The
   // module loads on demand (initial-bundle budget); the screen updates at once and the
   // "what changed" details follow when the diff is ready.
@@ -693,11 +715,14 @@ function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch =
           {view==='knowledge'&&<section className="app-content"><Suspense fallback={<p role="status" data-testid="view-loading">{lang==='ar'?'جارٍ فتح مستكشف المعرفة…':'Opening knowledge explorer…'}</p>}><KnowledgeWorkspace initialSearch={knowledgeSearch} lang={lang} personalGraph={personGraph} hasProfile={!!(state.approved||state.consents.insight)} onStudent={()=>navigate('insight')}/></Suspense></section>}
           {view==='start' && <section className="app-content onboarding">
             {deletion&&<div className={deletion.clean?'deleted-confirmation':'deleted-confirmation incomplete'} data-testid="deleted-confirmation" role="status"><strong>{deletion.clean?t.screens.start.deleted.title:t.screens.start.deleted.incompleteTitle}</strong><p>{deletion.clean?`${t.screens.start.deleted.text} ${t.screens.start.deleted.outside}`:t.screens.start.deleted.incompleteText}</p>{deletion.studyKept&&<p data-testid="study-kept">{lang==='ar'?'بقي ملف الدراسة المجهول فقط؛ يُحذف عند إنهاء الجلسة أو الانسحاب من الدراسة.':'Only the anonymous study file is kept; it is deleted when you finish the session or withdraw from the study.'}</p>}<TechDetails lang={lang}>{t.screens.start.deleted.technical}</TechDetails></div>}
-            <StartScreen lang={lang} fileRef={fileRef} cameraRef={cameraRef} onFile={upload} onDemo={loadDemo} onManual={startManual} onInterests={()=>setView('insight')} onRestore={()=>setView('privacy')} onSampleReport={()=>trackPilotEvent('sample_report_viewed')} processing={processing} progress={progress}/>
+            <StartScreen lang={lang} fileRef={fileRef} cameraRef={cameraRef} onFile={upload} onDemo={loadDemo} onManual={startManual} onInterests={()=>setView('insight')} onRestore={()=>setView('privacy')} onSampleReport={()=>trackPilotEvent('sample_report_viewed')} processing={processing} progress={progress}
+              steps={!state.approved} stage={readingStage} onCancel={cancelUpload} error={fileError} onRejectFile={()=>failUpload(uploadErrorText('UNSUPPORTED_FILE_TYPE'))}
+              errorDetails={uploadDocument?.qr?.length?<DocumentSignals lang={lang} document={uploadDocument}/>:null}/>
           </section>}
-          {view==='review' && <section className="app-content"><div className="app-title"><small>02</small><h2>{t.screens.review.title}</h2><p>{t.screens.review.intro}</p></div>{fileError&&<div className="error-banner" role="alert">{fileError}</div>}{validation?.mode==='demo'&&<p className="pilot-sample-note" role="status">{lang==='ar'?'هذه بيانات وهمية. لن تستبدل سجلك الحالي إلا عند اعتمادها. يمكنك الإغلاق للاحتفاظ بملفك.':'These are synthetic data. They replace your current record only if you approve them. Close to keep your profile.'}</p>}<ValidationSummary lang={lang} validation={validation}/><Suspense fallback={null}><WhatChanged change={changeSummary?.type==='upload'?changeSummary:null} lang={lang}/></Suspense><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent} college={draftCollege} setCollege={setDraftCollege}/></section>}
+          {view==='review' && <section className="app-content"><div className="app-title">{!state.approved&&<StepBar lang={lang} step={2}/>}<h2>{t.screens.review.title}</h2>{validation?.rejected?.length>0&&<p className="review-found" data-testid="review-found">{fill(t.screens.start.found,{n:validation.recognized??draft.length,m:validation.rejected.length})}</p>}<p>{t.screens.review.intro}</p></div>{validation?.mode==='demo'&&<p className="pilot-sample-note" role="status">{lang==='ar'?'هذه بيانات وهمية. لن تستبدل سجلك الحالي إلا عند اعتمادها. يمكنك الإغلاق للاحتفاظ بملفك.':'These are synthetic data. They replace your current record only if you approve them. Close to keep your profile.'}</p>}<ValidationSummary lang={lang} validation={validation}/><Suspense fallback={null}><WhatChanged change={changeSummary?.type==='upload'?changeSummary:null} lang={lang}/></Suspense><CourseReview lang={lang} rows={draft} setRows={setDraft} onApprove={approve} consent={reviewConsent} setConsent={setReviewConsent} college={draftCollege} setCollege={setDraftCollege}/></section>}
           {['dashboard','skills'].includes(view) && !state.approved && <section className="app-content"><NeedsRecord lang={lang} onAdd={()=>setView('start')}/></section>}
           {state.approved && ['dashboard','skills'].includes(view) && <section className="app-content dashboard">
+            {changeSummary?.type==='approve'&&changeSummary.ts!==stepBarDoneTs&&<StepBar lang={lang} step={3}/>}
             <Dashboard lang={lang} state={state} skills={skills} matches={matches}
               change={['approve','recompute'].includes(changeSummary?.type)&&changeSummary.ts!==dismissedChangeTs?changeSummary:null} onDismissChange={()=>setDismissedChangeTs(changeSummary?.ts??null)}
               offerSave={!state.localPersistence&&!persistenceDismissed} onKeep={()=>changePersistence(true)} onNotNow={()=>setPersistenceDismissed(true)}
