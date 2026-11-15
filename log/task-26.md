@@ -4,7 +4,8 @@
 - **Branch:** `ui2/app-header`, created from `main` at `760294d` (Task 25, PR #30, merged). `main` holds every earlier task (20, 25, 30), so it is the newest branch.
 - **Commits:**
   - `468ae86`: the top bar, the focus fix, the Back/language fix, styles, tests, the choice budget.
-  - The last commit: `public/tests.html` from the GitHub CI (Linux) run of `468ae86`, and this log.
+  - `98bb4da`: `public/tests.html` as CI wrote it, and this log. That page named CI's temporary PR merge commit (`48b518f`, `refs/pull/31/merge`; same code, `main` had not moved), which is not on the branch.
+  - The last commit: `public/tests.html` regenerated from the same CI reports with `468ae86` checked out (`npm run test:report`, as for Task 25), so it names a commit on the branch; log updated.
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/31 (base `main`).
 - **Size:** code and tests 9 files, +310 / −11; then `public/tests.html` and 2 log files.
 - **Supervisor approval needed:** no. No consent, evidence, storage or ontology text or behaviour changed: the chip only reads `state.localPersistence` and opens the existing privacy tab.
@@ -35,7 +36,7 @@ Inside the app there was no language switch: the one in the public site header i
 | `tests/navigation.test.js` | +3 unit tests |
 | `e2e/usability-budget.json` | `choices` start-screen 10 → 11, dashboard 22 → 24, reason in its note |
 | `docs/USABILITY_BASELINE.md` | One line under the choices table: the new budgets and why |
-| `public/tests.html` | Regenerated from the Linux CI run (new test counts) |
+| `public/tests.html` | Regenerated from the Linux CI run's reports (new test counts) |
 
 ## Budget change (approved by the project owner before implementation)
 Task 15's guard counts every visible control in the app window. It was exactly at its limit: start screen 10 of 10, dashboard 22 of 22 (21 on phone). Task 26 requires a language button on every screen and a save chip once there is data. The texts it removed were not controls, so nothing balances them out. Measured after the change: start screen **11** desktop / **10** phone (was 10 / 9); dashboard **24** / **23** (was 22 / 21). The budget is set to exactly that: 11 and 24. **No click count changed** (all 10 routes the same on both projects).
@@ -53,7 +54,7 @@ None. No test was skipped, disabled or deleted, and no assertion changed. `e2e/a
 - Build: passes, **220.9 of 228 KiB** (was 220.4; +0.5 KiB).
 - E2E: **500 passed, 0 failed, 0 on retry, 0 skipped** (was 466; +34 = `e2e/app-header.spec.js` 17 × 2 projects). Task 20's `history.spec.js`, Task 25's `notices.spec.js`, Task 30's `page-length.spec.js` and `a11y-all-views.spec.js` (axe on every view), and `usability-journeys.spec.js` all pass.
 - Visual gate: **96/96** (no baseline changed; the public pages do not show the app window).
-- The only failed step was `test:report --check-committed`, as expected: the committed page still claimed 391 unit / 466 e2e tests. That step wrote the page for this run into the artifact; it is the `public/tests.html` committed with this log, so the next run's counts match.
+- The only failed step was `test:report --check-committed`, as expected: the committed page still claimed 391 unit / 466 e2e tests. The run's reports (artifact `test-results-page`: `reports/vitest.json`, `reports/playwright.json`) are the source of the committed `public/tests.html` (unit 44 files / 394 tests, e2e 500), so the next run's counts match.
 - **Page length** (Task 30): the content heights are the same as on `main` to the pixel (e.g. dashboard 1020 / 1083 / 1574 / 1805px, as in Task 25's run). The visible area is taller because the top bar is shorter (desktop 624px), so every view is the same or shorter in screens. No budget number changed.
 - **Choices** (measured on Windows; the controls are the same on Linux): start screen 11 desktop / 10 phone, dashboard 24 / 23; budget 11 and 24. Clicks unchanged.
 
@@ -66,4 +67,4 @@ None. No test was skipped, disabled or deleted, and no assertion changed. `e2e/a
 
 ## How to undo
 - **Not merged yet:** close the PR.
-- **After merging:** `git revert -m 1 <merge commit of PR #31>`, or one by one, newest first: the page-and-log commit, then `468ae86`. Reverting `468ae86` also restores the choice budget (10 and 22), which the old top bar fits.
+- **After merging:** `git revert -m 1 <merge commit of PR #31>`, or one by one, newest first: the two page-and-log commits, then `468ae86`. Reverting `468ae86` also restores the choice budget (10 and 22), which the old top bar fits.
