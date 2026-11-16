@@ -5,8 +5,10 @@
 - **Commits:**
   - `f49ded1`: `limitingReasons`, the plain-words lines and level meanings, the dashboard and methodology changes, styles, tests, budgets; Task 27's merge recorded in `log/task-27.md` and `log/README.md`.
   - `cdd47bb`: the four methodology screenshots, rendered by the "Propose visual baselines" workflow (run 43852508463, branch `propose-baselines/methodology`) and fast-forwarded onto this branch.
-  - The budget commit: the dashboard phone en page length, to the Linux number.
-  - The page-and-log commit(s): `public/tests.html` regenerated with `npm run test:report` from the GitHub CI run's reports, the Linux numbers, and this log.
+  - `efcb94c`: the dashboard phone en page length, to the Linux number; this log.
+  - `1037d5d`: `public/tests.html` from CI run 43856138873; log.
+  - `7c5cd82`: the whole capability card fits the visible app window at 1366×768 (owner's review), with a test for it.
+  - The last commit: `public/tests.html` from CI run 43864785467, desktop en page-length budget lowered to the measured 1.8, the approvals in the budget notes, this log.
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/37 (base `main`).
 - **Size:** code and tests 11 files, +383 / −15 (1 new source file: `src/content/levelReasons.js`).
 - **Supervisor approval needed:** no. The rules and version in `src/evidence/levels.js` are untouched; the task only shows reasons that already exist.
@@ -38,11 +40,15 @@ With the synthetic record (A, B+, B, A−) all 5 capabilities said "Limited clue
   - A strong capability has no line. The level shown is always the one `levels.js` computes, and no percentage is shown.
 - **"Evidence waiting for a document"** (hand-typed rows, which never create a capability): each course says "Waiting for a document: you typed this course in." with **Upload your record**, which opens the upload screen.
 - **Methodology page:** a card with the same level meanings and rule (`scripts/public-page-content.mjs` imports `LEVEL_MEANINGS`). The Task 03 sentence was already on that page.
-- **Fit at 1366×768** (the Task 11 test):
-  - The legend sits on the heading line, where there was room.
-  - The shared line is two lines.
-  - The heading row's bottom margin went 16 → 8px.
-  - Desktop English ends at 760px (8px to spare); Arabic at 722px.
+- **Fit at 1366×768:**
+  - The legend sits on the heading line, where there was room. The shared line is two lines.
+  - The card's spacing was tightened (`7c5cd82`, after the owner's review): 12px top and bottom padding on desktop (phones already use 12px) and 4px between the heading line, the buttons and the shared line (heading margin 16 → 4px). Text sizes, line heights, button sizes and all content are unchanged.
+  - Measured against the app window's visible area, which ends at 752px (the window is inset from the 768px browser viewport), after "What changed" is closed:
+    - English: last row ends at 731px, the card at 744px (8px inside). Before the fix the card ended at 760px, 8px below the window edge, and the row at 743px.
+    - Arabic: the card ends at 710px (42px inside).
+  - No clipping, overlap, truncation ("…") or covered element on the heading, the legend, both buttons, the shared line or the 5 rows. In Arabic three text boxes are 2–5px taller than their box with visible overflow, so nothing is cut; the same heading is 4px over on `main`.
+  - The opened legend lays out fully and the page does not scroll sideways.
+  - **Not changed here:** right after the first approval, while "What changed after approval?" is shown, the list ends below the window on `main` too (873px on `main` before Task 29). The Task 11 test measures before that lazily loaded message appears and against the browser viewport.
 
 ## Different from the spec (and why)
 - **The synthetic profile has two limiting reasons on every capability, not one**: the course link is still proposed *and* the assessment type is unknown. The shared line names both. It still says, as the acceptance criterion asks, that the limit comes from course links the department has not approved.
@@ -50,13 +56,19 @@ With the synthetic record (A, B+, B, A−) all 5 capabilities said "Limited clue
 - **No "add project evidence" action.** Self-declared projects do not change evidence strength (the card says so), so it would promise something that does not happen.
 - **Where the text lives.** The reason and level text are in `src/content/levelReasons.js`, not `i18n.js`, because the methodology page build uses the same sentences. `COURSE_EVIDENCE_PRINCIPLE` in `trustCopy.js` follows the same pattern.
 
-## Budgets and baselines (`e2e/usability-budget.json`, `e2e/visual-baselines/`); each needs the owner's approval
-- **`choices.dashboard` 24 → 25.** The legend toggle is one new visible control (measured 25 desktop / 24 phone). No click count changed.
-- **`screens.dashboard` English: desktop 1.7 → 1.9, phone 2.5 → 2.7.**
+## Budgets and baselines (`e2e/usability-budget.json`, `e2e/visual-baselines/`), all approved by the project owner on 2026-11-16
+- **`choices.dashboard` 24 → 25.** The legend toggle is one new visible control (measured 25 desktop / 24 phone).
+- **No click budget changed:** all 10 are as on `main`.
+- **`screens.dashboard` English: desktop 1.7 → 1.8, phone 2.5 → 2.7** (final; Linux, CI run 43864785467):
+  - Desktop: ar 1057 → 1079px (1.7), en 1121 → 1139px (1.8).
+  - Phone: ar 1611 → 1648px (2.3), en 1842 → 1898px (2.7).
+  - The Arabic budgets (1.6 / 2.2) are unchanged and hold within the allowance.
+- History of these numbers:
   - The required shared line adds 34–72px on every layout. Linux, CI run 43853055348: desktop ar 1057 → 1091px (1.7), en 1121 → 1155px (1.9); phone ar 1611 → 1664px (2.3), en 1842 → 1914px (2.7).
   - Desktop English was already at its limit before Task 29 (1.8 with the allowance).
   - Only the two English numbers crossed their limit, so only they are raised; the Arabic ones (1.6 / 2.2) stay and still hold with the allowance.
   - The first commit raised only desktop en, from the Windows measurement (1174px; Windows phone en was 1884px = 2.6). The first CI run on the branch then failed on phone en, so phone en was raised to the Linux number.
+  - The owner approved desktop en 1.9 and phone en 2.7. After the card was tightened, desktop en measured 1139px = 1.8 on Linux, so its budget was lowered to 1.8. Phone en still measures 2.7.
 - **Methodology screenshots** (ar / en × desktop / phone). The page gains the level meanings, so its four full-page baselines change. They were rendered by the "Propose visual baselines" workflow on the quality gate's runner image (branch `propose-baselines/methodology`), not by hand.
 
 ## Tests
@@ -69,7 +81,8 @@ With the synthetic record (A, B+, B, A−) all 5 capabilities said "Limited clue
   - Synthetic, ar and en: the shared line once and above the list, no row line, no action, levels still "Limited clue", `aria-describedby`, the legend closed and then complete with the Task 03 sentence, no percentage, axe.
   - A hand-typed course: "Waiting for a document" with "Upload your record" opening the upload.
   - After lowering CPIT-240 to D in My data: no shared line, one line per row, "by the grade D in CPIT-240" on exactly one row, "not because of your grade" on the others.
-- **Unchanged and passing:** `e2e/dashboard.spec.js` (fit at 1366×768), `page-length`, `a11y-all-views` (axe on every view), `usability-journeys`.
+- **`e2e/dashboard.spec.js` +1 × 2 languages × 2 projects** (`7c5cd82`): after "What changed" is closed, the capability card, every row, the legend and the next-step card lie inside `.app-content-wrap`'s visible area. Run once against the previous CSS (`1037d5d`'s `styles.css`, then restored byte for byte and rebuilt), it failed in English ("capability card bottom") and passed in Arabic.
+- **Unchanged and passing:** the Task 11 fit test in `e2e/dashboard.spec.js`, `page-length`, `a11y-all-views` (axe on every view), `usability-journeys`.
 
 ## Results
 **Windows** (this machine, `f49ded1`):
@@ -86,6 +99,13 @@ With the synthetic record (A, B+, B, A−) all 5 capabilities said "Limited clue
   - Visual **96 / 96**.
   - The only failed step was `test:report --check-committed`, as expected (the committed page claimed 414 unit / 644 e2e).
   - `public/tests.html` was regenerated with `npm run test:report` from this run's reports with `efcb94c` checked out (clean tree).
+- **Run 43864785467 on `7c5cd82`** (the fit fix):
+  - Unit **442 / 442**; build **223.8 of 228 KiB**.
+  - E2E **656 passed, 0 failed, 0 on retry, 0 skipped** (+4 for the new fit test).
+  - Visual **96 / 96**.
+  - Only `test:report --check-committed` failed, as expected (the page claimed 652 e2e tests). `public/tests.html` was regenerated from this run's reports with `7c5cd82` checked out (clean tree).
+
+**Windows after the fix** (`7c5cd82`): unit 442 / 442; full e2e **656 / 656**; the same clicks as `main`.
 
 ## Not done here
 - No action for exam-based or mixed assessment (the student cannot change how a course is assessed).
@@ -93,4 +113,4 @@ With the synthetic record (A, B+, B, A−) all 5 capabilities said "Limited clue
 
 ## How to undo
 - **Not merged yet:** close the PR.
-- **After merging:** `git revert -m 1 <merge commit of the PR>`, or one by one, newest first: the page-and-log commit(s), the baseline commit, then `f49ded1`. Reverting restores the dashboard without the lines and legend, the methodology page and its screenshots, and both budgets.
+- **After merging:** `git revert -m 1 <merge commit of the PR>`, or one by one, newest first: the last (page, budget and log) commit, `7c5cd82`, `1037d5d`, `efcb94c`, the baseline commit `cdd47bb`, then `f49ded1`. Reverting restores the dashboard without the lines and legend, the card's earlier spacing, the methodology page and its screenshots, and both budgets.
