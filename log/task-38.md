@@ -4,7 +4,9 @@
 - **Branch:** `ai/v2-kit`, created from `main` at `eb8bbb0` (Task 28, PR #39, merged). Worktree `C:\Users\Nazeh\Desktop\KAMIN-t38`.
 - **Commits:**
   - `cecae42`: the kit, checks, tests and docs; Task 28's merge recorded in `log/task-28.md` and `log/README.md`.
-  - The page-and-log commit: `public/tests.html` from CI run 43950607842's reports with `cecae42` checked out; this log.
+  - `886aed6`: `public/tests.html` from CI run 43950607842's reports with `cecae42` checked out; this log.
+  - `ad1c5fb`: review follow-up: "3 positive cases (final agreed labels)" everywhere, the rule marked pending supervisor confirmation, +1 test.
+  - The last commit: `public/tests.html` from CI run 43961566655's reports with `ad1c5fb` checked out; this log.
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/40 (base `main`).
 - **Part of Task 38:** this is **38a** (the kit for the human set). **38b** (Claude-drafted cases, kept in separate files, labelled by two human reviewers) and **38c** (an AI-written diagnostic set that never enters any metric) follow in their own PRs, after this one merges, because they reuse its files.
 - **Supervisor approval:** not needed for the kit. The protocol gains one stricter rule (every capability in at least 3 **positive** cases, i.e. cases whose final agreed labels include it), decided by the project owner; it is recorded in `docs/EVALUATION_PROTOCOL.md` §4 as **pending supervisor confirmation**. It is not covered by the supervisor's approval of Claude's role. The supervisor's approval of Claude writing, reviewing and evaluating cases (reported by the project owner on 2026-11-16) is recorded there too; it applies to 38b and 38c.
@@ -65,7 +67,7 @@
 
 ## Results
 **Windows** (this machine, before any change on `eb8bbb0`): unit 454 / 454.
-- After the change: unit **464 / 464** (44 files; +10); build 224.3 / 228 KiB (unchanged: nothing in the app changed).
+- After the change: unit **464 / 464** (44 files; +10), and **465 / 465** after the review follow-up (full e2e again 660 / 660); build 224.3 / 228 KiB (unchanged: nothing in the app changed).
 - `testset-v2.json`, `testset.json`, `testset-ai-v2.json`, `dev-set.json` and their lock files are byte-identical (`git diff` empty); `check` passes on v1, ai-v2 and dev as before.
 - Full e2e: **660 / 660** (0 failed, 0 flaky; the app is unchanged).
 
@@ -75,6 +77,9 @@
   - E2E **660 passed, 0 failed, 0 on retry** (unchanged).
   - Visual **96 / 96**.
   - Only `test:report --check-committed` failed, as expected (the committed page claimed 454 unit tests). `public/tests.html` was regenerated with `npm run test:report` from this run's reports with `cecae42` checked out (clean tree).
+- **Run 43961566655 on `ad1c5fb`** (the review follow-up):
+  - Unit **465 / 465** (+1); e2e **660 / 660**, 0 on retry; visual **96 / 96**.
+  - Only `test:report --check-committed` failed, as expected (the page claimed 464 unit tests). `public/tests.html` was regenerated from this run's reports with `ad1c5fb` checked out (clean tree).
 
 ## How to undo
 - **Not merged yet:** close the PR.
