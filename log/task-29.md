@@ -77,7 +77,15 @@ With the synthetic record (A, B+, B, A−) all 5 capabilities said "Limited clue
 - Build passes, **223.8 of 228 KiB** (was 221.2; +2.6 KiB, because the dashboard and its new text load with the app).
 - E2E: the full run (before the page-length budget change) was **651 passed, 1 failed**. The failure was `page-length.spec.js` (en, desktop): dashboard 1.9 against 1.7, the raise above. After the change, the affected specs (evidence-levels, dashboard, page-length, a11y-all-views, usability-journeys) were **58 / 58**. Total e2e tests: 652 (was 644; +8).
 
-**GitHub CI** (Linux): see the page-and-log commit.
+**GitHub CI** (Linux, every step of `ci.yml`):
+- Run 43852450955 on `f49ded1`: the methodology screenshots had not been proposed yet; superseded.
+- Run 43853055348 on `cdd47bb` (with the proposed baselines): unit 442 / 442, **visual 96 / 96** (the new methodology baselines pass), e2e 651 / 1. The failure was `page-length.spec.js` (en, phone): dashboard 1914px = 2.7 against 2.5. Windows had measured 1884px = 2.6, so the first commit had not raised it.
+- **Run 43856138873 on `efcb94c`**:
+  - Unit **442 / 442** (44 files).
+  - E2E **652 passed, 0 failed, 0 on retry, 0 skipped** (was 644; +8 = the 4 new tests in `e2e/evidence-levels.spec.js` × 2 projects).
+  - Visual **96 / 96**.
+  - The only failed step was `test:report --check-committed`, as expected (the committed page claimed 414 unit / 644 e2e).
+  - `public/tests.html` was regenerated with `npm run test:report` from this run's reports with `efcb94c` checked out (clean tree).
 
 ## Not done here
 - No action for exam-based or mixed assessment (the student cannot change how a course is assessed).
