@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import { openView, openDashboardMore, reloadLanding } from './nav.js'
+import { openView, openDashboardMore, reloadLanding, openPrivacySection } from './nav.js'
 
 // Red-team inputs for the two places a student can feed the app arbitrary text:
 // transcript upload and the SPARQL lab. Each case states the behaviour a reviewer
@@ -199,6 +199,7 @@ test.describe('portable export',()=>{
   await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
   await expect(page.getByText(/هذه قدراتك/)).toBeVisible()
   await openView(page,'الخصوصية')
+  await openPrivacySection(page,'backup') // Task 27: the capabilities file is in "Back up and restore"
   const download=page.waitForEvent('download')
   await page.getByTestId('export-clr').click()
   const file=await download
@@ -314,6 +315,7 @@ test.describe('verifiable credential import',()=>{
   await page.getByRole('button',{name:/أعتمد السجل/}).last().click()
   await expect(page.getByText(/هذه قدراتك/)).toBeVisible()
   await openView(page,'الخصوصية')
+  await openPrivacySection(page,'backup') // Task 27: credential import is at the end of "Back up and restore"
   const panel=page.getByTestId('credential-import')
   const input=panel.locator('input[type=file]')
   await input.setInputFiles({name:'junk.json',mimeType:'application/json',buffer:Buffer.from('not json')})

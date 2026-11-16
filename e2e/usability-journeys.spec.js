@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { Journey, visibleChoices, writeResults } from './usability-lib.js'
-import { openSection, openTab } from './nav.js'
+import { openSection, openTab, openPrivacySection } from './nav.js'
 
 // Task 15 · the six tasks of the 13 Oct usability run, by the shortest route, with a click budget
 // (e2e/usability-budget.json). Each journey starts with the app open. Results:
@@ -85,7 +85,7 @@ test('5 · save on this device, and restore from an encrypted backup',async({pag
  await expect(page.getByTestId('saved-note')).toBeVisible()
  record('save-profile',save)
  // setup (not counted): make a backup, then start a fresh session
- await openSection(page,'my-data'); await openTab(page,'الموافقات والحفظ والحذف')
+ await openSection(page,'my-data'); await openTab(page,'الموافقات والحفظ والحذف'); await openPrivacySection(page,'backup')
  const pass='correct horse battery staple'
  await page.getByLabel('عبارة المرور',{exact:true}).fill(pass); await page.getByLabel(/تأكيد العبارة/).fill(pass)
  const download=page.waitForEvent('download'); await page.getByRole('button',{name:/تنزيل نسخة مشفّرة/}).click()

@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import { openView } from './nav.js'
+import { openView, openPrivacySection } from './nav.js'
 
 // Task 06: deletion and consent withdrawal say exactly what was removed, and the deleted data is
 // gone from sessionStorage, localStorage and IndexedDB.
@@ -95,6 +95,7 @@ test('withdrawing profile consent removes goal and preferences but keeps academi
 test('delete everything lists what goes, warns about copies outside KAMIN, then verifies the device is empty',async({page})=>{
  await approveAndKeep(page)
  await openView(page,'الخصوصية')
+ await openPrivacySection(page,'delete') // Task 27
  await page.getByRole('button',{name:/حذف بياناتي/}).click()
  const confirm=page.getByTestId('delete-everything-confirm')
  await expect(confirm).toContainText('7 مقررات')

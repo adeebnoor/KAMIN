@@ -6,6 +6,7 @@
   - `74285b9`: the course cards, the shared goal chips, the learning-path summary, styles, tests, budget; Task 23's merge recorded in `log/task-23.md` and `log/README.md`.
   - The page-and-log commit(s): `public/tests.html` regenerated with `npm run test:report` from the GitHub CI run's reports, and this log.
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/35 (base `main`).
+- **Merged:** 2026-11-15 19:29 UTC, with the project owner's approval. Merge commit `cf1360414d8c371445ab2792ab8d884a62184f77` (parents `f359fb4`, the previous `main`, and `6412935`, this branch); `origin/main` = `cf13604`. Post-merge CI on `main`: run 43752707681 ("Kamin Quality Gate", push on `cf13604`), success: unit 407 / 407, browser 614 / 614, visual 96 / 96. Recorded from the Task 27 branch (`main` is never pushed to directly).
 - **Size:** code and tests 16 files, +348 / −36 (3 new source files: `CourseCards.jsx`, `GoalChips.jsx`, `courseCards.js`; 1 new spec); then `public/tests.html`, the budget note's Linux numbers and 2 log files.
 - **Supervisor approval needed:** no. The "no uncalibrated percentage" rule stays; it is said once instead of on every card. Every judgment, reason, "Becomes suitable if…" and the Review / Contest controls are kept (behind "Details").
 

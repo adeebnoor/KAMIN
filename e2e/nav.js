@@ -56,6 +56,22 @@ export async function openDashboardMore(page) {
   if (!(await more.evaluate(el => el.open))) await more.locator('summary').click()
 }
 
+// Task 27: "Consent, saving & deletion" is a status card and five sections (<details>); Permissions
+// starts open (and, before a record is approved, Back up and restore too). Open one by its id:
+// permissions, save, backup, share, delete. At most two stay open, so open a section right before using it.
+export async function openPrivacySection(page, id) {
+  const section = page.locator(`[data-privacy-section="${id}"]`)
+  if (!(await section.evaluate(el => el.open))) await section.locator(':scope > summary').click()
+  await section.locator(':scope > .privacy-section-body').waitFor()
+}
+
+// Checks that read the whole page (plain words, axe): open each section in turn and run the check on
+// what the student then sees. Opening them all at once is not possible: at most two stay open.
+export const PRIVACY_SECTION_IDS = Object.freeze(['permissions', 'save', 'backup', 'share', 'delete'])
+export async function forEachPrivacySection(page, check) {
+  for (const id of PRIVACY_SECTION_IDS) { await openPrivacySection(page, id); await check(id) }
+}
+
 // ---------- Task 30 · every app view, for checks that must cover all of them ----------
 const WORDS = {
   ar: { open: /افتح مساحة العمل/, demo: 'جرّب المثال التوضيحي', consent: /أوافق صراحةً/, approve: /أعتمد السجل/ },

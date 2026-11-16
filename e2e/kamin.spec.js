@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openView, openOtherOptions, openDashboardMore, reloadLanding } from './nav.js'
+import { openView, openOtherOptions, openDashboardMore, reloadLanding, openPrivacySection } from './nav.js'
 
 import AxeBuilder from '@axe-core/playwright'
 
@@ -348,6 +348,7 @@ test('encrypted local backup survives session loss and restores source-of-truth 
   await page.getByRole('checkbox', { name: /أوافق صراحةً/ }).check()
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
   await openView(page,'الخصوصية')
+  await openPrivacySection(page,'backup') // Task 27
 
   const pass='correct horse battery staple'
   await page.getByLabel('عبارة المرور', { exact:true }).fill(pass)
@@ -456,6 +457,7 @@ test('clear my data removes session and IndexedDB profile residue', async ({ pag
 
   await openView(page,'الخصوصية')
   await expect(page.getByText(/ما المخزن عنك الآن؟/)).toBeVisible()
+  await openPrivacySection(page,'delete') // Task 27
   await page.getByRole('button', { name:/حذف بياناتي/ }).click()
   await page.getByRole('button', { name:/نعم، احذف/ }).click()
   await expect(page.locator('.onboarding-upload')).toBeVisible()

@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { noticeDuration } from '../src/components/Notice.jsx'
-import { approveSample, loadSample, openAppView, openAppWindow, openOtherOptions, reloadLanding } from './nav.js'
+import { approveSample, loadSample, openAppView, openAppWindow, openOtherOptions, openPrivacySection, reloadLanding } from './nav.js'
 import { messagesOverHeading } from './usability-lib.js'
 
 const KEEP = { ar: 'نعم، احتفظ بملفي', en: 'Yes, keep my profile' }
@@ -122,6 +122,7 @@ test('restore from backup shows its message exactly as before, for 60 ms per cha
   await page.clock.install()
   await approved(page, 'en')
   await openAppView(page, 'privacy', 'en')
+  await openPrivacySection(page, 'backup') // Task 27
   const pass = 'correct horse battery staple'
   await page.getByLabel('Passphrase', { exact: true }).fill(pass)
   await page.getByLabel(/Confirm — export only/).fill(pass)
