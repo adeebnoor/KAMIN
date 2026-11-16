@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { assertLockMatches, assertNotFrozen, agreement, fileSha256, checkSet, checkSetV2, isSupported, lockPathFor, score, toCsv, toMarkdown } from '../eval/project-suggest/lib.mjs'
+import { AI_REVIEW_COLUMNS, AI_SET_VERSION, aiReviewSheet, checkDrafts, checkSetAiReviewed, importAiReview, resolveAiReview } from '../eval/project-suggest/lib.mjs'
 import { CAPABILITY_IDS, CASE_COLUMNS, LABEL_COLUMNS, capabilityCoverage, casesFromCsv, closestText, coverageReport, disagreementsMarkdown, importV2, labelsSheet, languageProblem, loadSet, parseCsv, resolveV2, toCsvText } from '../eval/project-suggest/lib.mjs'
 import { lexicon } from '../eval/project-suggest/methods.mjs'
 import { evaluateSuggestions } from '../src/ai/projectSuggest.js'
@@ -160,7 +161,7 @@ describe('v2 kit (Task 38)', () => {
   it('the GUIDE is bilingual, names every capability and the rules (people write, no AI tools, no copying, label alone)', () => {
     const guide = readFileSync(path.join(KIT, 'GUIDE.md'), 'utf8')
     for (const id of CAPABILITY_IDS) expect(guide, id).toContain(`\`${id}\``)
-    for (const text of ['People write every text', 'يكتب الناس كل النصوص', 'Each reviewer labels alone', 'كل مراجع يصنّف وحده', 'Do not copy or rephrase', 'Nobody runs any method on the set before it is frozen', 'at least 3 positive cases', 'final agreed labels', 'pending the supervisor\'s confirmation', 'تنتظر تأكيد المشرف', 'indicative']) expect(guide).toContain(text)
+    for (const text of ['People write every text', 'يكتب الناس كل النصوص', 'Each reviewer labels alone', 'كل مراجع يصنّف وحده', 'Do not copy or rephrase', 'Nobody runs any method on the set before it is frozen', 'at least 3 positive cases', 'final agreed labels', 'approved by the supervisor', 'معتمدة من المشرف', 'indicative']) expect(guide).toContain(text)
   })
 
   it('parses spreadsheet CSV: BOM, quotes, commas and line breaks inside a cell, CRLF', () => {
@@ -333,6 +334,137 @@ describe('v2 kit (Task 38)', () => {
     expect(bad.stderr).toMatch(/Nothing written/)
     expect(() => readFileSync(path.join(dir, 'other.json'))).toThrow()
     expect(fileSha256(repoSet)).toBe(before)
+  })
+})
+
+// Task 38b · Claude-drafted cases: kept apart from the human set, reviewed blind by two people.
+describe('Claude-drafted cases (Task 38b)', () => {
+  const AI = 'eval/project-suggest/ai-drafts'
+  const FX = 'tests/fixtures/ai-review'
+  const fx = name => readFileSync(path.join(FX, name), 'utf8')
+  const fxDrafts = () => loadSet(path.join(FX, 'drafts.json'))
+  const fxProposed = () => JSON.parse(fx('proposed-labels.json'))
+  const reviewers = { A: 'Fixture A', B: 'Fixture B' }
+  const imported = () => importAiReview({ drafts: fxDrafts(), draftsSha256: 'fixture', reviewACsv: fx('review-a.csv'), reviewBCsv: fx('review-b.csv'), reviewers }).set
+  const otherSets = () => ['dev-set.json', 'testset.json', 'testset-ai-v2.json', 'testset-v2.json'].flatMap(f => loadSet(`eval/project-suggest/${f}`).cases.map(c => ({ set: f, id: c.id, text: c.text })))
+
+  it('the repository drafts: 40 (20 ar, 20 en), AI origin on every case, no labels inside, all checks clean', () => {
+    const drafts = loadSet(`${AI}/drafts.json`)
+    const proposed = JSON.parse(readFileSync(`${AI}/claude/proposed-labels.json`, 'utf8'))
+    expect(drafts.cases).toHaveLength(40)
+    expect(drafts.cases.filter(c => c.lang === 'ar')).toHaveLength(20)
+    expect(drafts.meta).toMatchObject({ version: 'ai-drafts-v1', writtenBy: 'ai', generation: { model: 'claude-opus-5-5' } })
+    expect(drafts.meta.generation.method).toMatch(/Not opened while drafting/)
+    for (const c of drafts.cases) { expect(c).toMatchObject({ writtenBy: 'ai', model: 'claude-opus-5-5' }); expect(c).not.toHaveProperty('expected'); expect(c).not.toHaveProperty('labels') }
+    const result = checkDrafts(drafts, { proposed, otherTexts: otherSets() })
+    expect(result.errors).toEqual([])
+    expect(result.warnings).toEqual([])
+    // proposed coverage: every capability at least 3 positive drafts and 1 per language
+    const cov = capabilityCoverage(drafts.cases.map(c => ({ lang: c.lang, expected: proposed.labels[c.id].labels })))
+    for (const id of CAPABILITY_IDS) { expect(cov[id].total, id).toBeGreaterThanOrEqual(3); expect(cov[id].ar, id).toBeGreaterThanOrEqual(1); expect(cov[id].en, id).toBeGreaterThanOrEqual(1) }
+    // the self-review is generated from these files
+    const review = readFileSync(`${AI}/claude/self-review.md`, 'utf8')
+    expect(review).toContain('**0 errors, 0 warnings**')
+    for (const c of drafts.cases) expect(review).toContain(`\`${c.id}\``)
+  })
+
+  it('the human set is untouched and protected: empty, human-only, and refuses any Claude draft', () => {
+    const v2 = JSON.parse(readFileSync('eval/project-suggest/testset-v2.json', 'utf8'))
+    expect(v2).toMatchObject({ version: 'testset-v2', writtenBy: 'human', cases: [] })
+    expect(() => readFileSync('eval/project-suggest/testset-ai-v3.json')).toThrow()
+    const draft = loadSet(`${AI}/drafts.json`).cases[0]
+    const casesCsv = toCsvText([[...CASE_COLUMNS], [draft.id.replace('aid-', ''), draft.lang, draft.category, `  ${draft.text.toUpperCase()} `, 'student', 'X', '']])
+    const labels = toCsvText([[...LABEL_COLUMNS], [draft.id.replace('aid-', ''), draft.text, ...CAPABILITY_IDS.map(() => ''), '']])
+    const refused = importV2({ casesCsv, labelsACsv: labels, labelsBCsv: labels, reviewers: { A: 'a', B: 'b' }, forbiddenTexts: [draft.text] })
+    expect(refused.set).toBeNull()
+    expect(refused.errors.join('\n')).toMatch(/is a Claude-drafted case .* can never enter the human set/)
+    // and check --v2 treats a draft text as a copy
+    const asV2 = checkSetV2({ meta: { writtenBy: 'human' }, cases: [{ id: 'x', lang: draft.lang, category: 'direct', writtenBy: 'human', author: 'X', text: draft.text, labels: { reviewerA: [], reviewerB: [], agreed: [] }, expected: [] }] }, { otherTexts: [{ set: 'ai-drafts/drafts.json', id: draft.id, text: draft.text }] })
+    expect(asV2.errors.join('\n')).toContain(`x: text also appears in the development or v1 set or the ai-v2 set (ai-drafts/drafts.json ${draft.id})`)
+  })
+
+  it('reviewers see the text only: no category, no proposed labels', () => {
+    const rows = parseCsv(aiReviewSheet(fxDrafts().cases))
+    expect(rows[0]).toEqual([...AI_REVIEW_COLUMNS])
+    expect(rows[0]).not.toContain('category')
+    expect(rows.slice(1).map(r => r.slice(2).every(v => v === ''))).toEqual(Array(6).fill(true))
+    expect(aiReviewSheet(fxDrafts().cases)).not.toMatch(/should-abstain|direct/)
+  })
+
+  it('import: each reviewer\'s decisions, kappa on the drafts neither rejected; only both-keep-same-labels is settled', () => {
+    const set = imported()
+    expect(set).toMatchObject({ version: AI_SET_VERSION, writtenBy: 'ai', humanReviewed: true, reviewers, reviewerDecisions: { A: { keep: 4, edit: 1, reject: 1 }, B: { keep: 6, edit: 0, reject: 0 } } })
+    expect(set.agreement).toMatchObject({ cases: 5, decisions: 55 })
+    expect(set.agreement.kappa).toBeGreaterThan(0.8)
+    expect(set.cases.filter(c => c.settled).map(c => c.id)).toEqual(['aid-en-01', 'aid-ar-02', 'aid-ar-03'])
+    for (const c of set.cases) expect(c.origin).toMatchObject({ model: 'fixture-model', draftId: c.id })
+    expect(checkSetAiReviewed({ meta: set, cases: set.cases }).errors).toContain('aid-en-02: not settled; resolve it (resolve-ai-review)')
+    const md = disagreementsMarkdown(set)
+    expect(md).toContain('Reviewer A: **edit** → “')
+    expect(md).toContain('Reviewer A: **reject**')
+  })
+
+  it('import refuses bad sheets: unknown decision, a rejected draft with labels, an edit without text, a missing draft, one person twice', () => {
+    const bad = importAiReview({ drafts: fxDrafts(), draftsSha256: 'x', reviewACsv: fx('review-a.csv'), reviewBCsv: fx('review-b-bad.csv'), reviewers })
+    expect(bad.set).toBeNull()
+    const all = bad.errors.join('\n')
+    expect(all).toContain('reviewer B sheet (aid-en-02): decision must be keep, edit or reject')
+    expect(all).toContain('reviewer B sheet (aid-en-03): a rejected draft has no labels')
+    expect(all).toContain('reviewer B sheet (aid-ar-01): "edit" needs the edited text in edited_text')
+    expect(all).toContain('reviewer B sheet has no row for draft aid-ar-03')
+    expect(importAiReview({ drafts: fxDrafts(), draftsSha256: 'x', reviewACsv: fx('review-a.csv'), reviewBCsv: fx('review-b.csv'), reviewers: { A: 's', B: 's' } }).errors).toContain('reviewer A and reviewer B must be different people')
+  })
+
+  it('resolve: rejected drafts kept apart, edits kept with the original draft, counts and Claude-vs-human agreement recorded', () => {
+    const { set, errors } = resolveAiReview(imported(), fx('resolved.csv'), { proposed: fxProposed() })
+    expect(errors).toEqual([])
+    expect(set.status).toBe('resolved')
+    expect(set.counts).toEqual({ kept: 4, edited: 1, rejected: 1 })
+    expect(set.cases.map(c => c.id)).not.toContain('aid-en-03')
+    expect(set.rejected).toEqual([expect.objectContaining({ id: 'aid-en-03', reason: 'Fixture resolution: not realistic.' })])
+    const edited = set.cases.find(c => c.id === 'aid-ar-01')
+    expect(edited).toMatchObject({ humanEdited: true, finalDecision: 'edit', writtenBy: 'ai', expected: ['software'] })
+    expect(edited.text).not.toBe(edited.origin.draftText)
+    // Claude proposed software + project for aid-ar-01; the humans agreed on software only
+    expect(set.claudeVsHuman.exactCaseAgreement).toBeCloseTo(0.8, 5)
+    expect(checkSetAiReviewed({ meta: set, cases: set.cases }).errors).toEqual([])
+    // an unresolved draft is refused
+    const partial = resolveAiReview(imported(), toCsvText([[...AI_REVIEW_COLUMNS]]), { proposed: fxProposed() })
+    expect(partial.set).toBeNull()
+    expect(partial.errors.join('\n')).toMatch(/aid-en-02: not settled/)
+  })
+
+  it('the reviewed AI set must keep its origin and two reviewers; it can never pose as the human set', () => {
+    const { set } = resolveAiReview(imported(), fx('resolved.csv'), { proposed: fxProposed() })
+    const asHuman = checkSetV2({ meta: set, cases: set.cases })
+    expect(asHuman.errors.join('\n')).toMatch(/writtenBy must be "human"/)
+    const stripped = { ...set, writtenBy: 'human', cases: set.cases.map(({ origin, ...c }) => ({ ...c, writtenBy: 'human' })) }
+    const result = checkSetAiReviewed({ meta: stripped, cases: stripped.cases }).errors.join('\n')
+    expect(result).toContain('set: writtenBy must be "ai" with humanReviewed true')
+    expect(result).toMatch(/writtenBy "ai" and origin \(model, draftId\) are required/)
+  })
+
+  it('command line on a copy: ai-review-sheet, import-ai-review, resolve-ai-review, check; never into testset-v2.json', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'kamin-ai-review-'))
+    const set = path.join(dir, 'ai.json'), report = path.join(dir, 'd.md')
+    const cli = (...args) => spawnSync(process.execPath, ['eval/project-suggest/eval.mjs', ...args], { encoding: 'utf8' })
+    const sheet = cli('ai-review-sheet', path.join(dir, 'sheet.csv'), '--drafts', `${FX}/drafts.json`)
+    expect(sheet.status, sheet.stderr).toBe(0)
+    expect(parseCsv(readFileSync(path.join(dir, 'sheet.csv'), 'utf8'))).toHaveLength(7)
+    const common = ['--drafts', `${FX}/drafts.json`, '--report', report]
+    const imp = cli('import-ai-review', `${FX}/review-a.csv`, `${FX}/review-b.csv`, '--reviewer-a', 'A', '--reviewer-b', 'B', '--set', set, ...common)
+    expect(imp.status, imp.stderr).toBe(0)
+    expect(imp.stdout).toMatch(/Cohen's kappa 0\.\d+/)
+    const res = cli('resolve-ai-review', `${FX}/resolved.csv`, '--set', set, '--proposed', `${FX}/proposed-labels.json`, ...common)
+    expect(res.status, res.stderr).toBe(0)
+    expect(res.stdout).toContain('final: kept 4, edited 1, rejected 1')
+    expect(res.stdout).toContain('check: OK')
+    expect(cli('check', set).status).toBe(0)
+    const before = fileSha256('eval/project-suggest/testset-v2.json')
+    const intoHuman = cli('import-ai-review', `${FX}/review-a.csv`, `${FX}/review-b.csv`, '--reviewer-a', 'A', '--reviewer-b', 'B', '--set', 'eval/project-suggest/testset-v2.json', ...common)
+    expect(intoHuman.status).toBe(1)
+    expect(intoHuman.stderr).toMatch(/never go into the human set/)
+    expect(fileSha256('eval/project-suggest/testset-v2.json')).toBe(before)
   })
 })
 

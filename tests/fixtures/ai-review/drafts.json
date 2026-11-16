@@ -1,0 +1,60 @@
+{
+  "version": "ai-drafts-v1",
+  "status": "awaiting-human-review",
+  "writtenBy": "ai",
+  "generation": {
+    "model": "fixture-model",
+    "generatedAt": "2026-11-17",
+    "method": "Fixture: placeholder drafts for tests."
+  },
+  "cases": [
+    {
+      "id": "aid-en-01",
+      "lang": "en",
+      "category": "direct",
+      "writtenBy": "ai",
+      "model": "fixture-model",
+      "text": "Fixture draft aid-en-01: placeholder text, not a real description."
+    },
+    {
+      "id": "aid-en-02",
+      "lang": "en",
+      "category": "direct",
+      "writtenBy": "ai",
+      "model": "fixture-model",
+      "text": "Fixture draft aid-en-02: placeholder text, not a real description."
+    },
+    {
+      "id": "aid-en-03",
+      "lang": "en",
+      "category": "should-abstain",
+      "writtenBy": "ai",
+      "model": "fixture-model",
+      "text": "Fixture draft aid-en-03: placeholder text, not a real description."
+    },
+    {
+      "id": "aid-ar-01",
+      "lang": "ar",
+      "category": "direct",
+      "writtenBy": "ai",
+      "model": "fixture-model",
+      "text": "مسودة تجريبية aid-ar-01: نص بديل وليس وصفًا حقيقيًا."
+    },
+    {
+      "id": "aid-ar-02",
+      "lang": "ar",
+      "category": "direct",
+      "writtenBy": "ai",
+      "model": "fixture-model",
+      "text": "مسودة تجريبية aid-ar-02: نص بديل وليس وصفًا حقيقيًا."
+    },
+    {
+      "id": "aid-ar-03",
+      "lang": "ar",
+      "category": "should-abstain",
+      "writtenBy": "ai",
+      "model": "fixture-model",
+      "text": "مسودة تجريبية aid-ar-03: نص بديل وليس وصفًا حقيقيًا."
+    }
+  ]
+}

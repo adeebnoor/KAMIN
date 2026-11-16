@@ -13,6 +13,7 @@ The full method, metric definitions and rules are in [`docs/EVALUATION_PROTOCOL.
 | `dev-set.json` | development set — the only set used for tuning |
 | `testset.json` + `testset.lock.json` | v1 test set (40 cases), frozen |
 | `testset-v2.json` | v2 test set — human-written, two reviewers; being collected |
+| `ai-drafts/` | Task 38b: 40 Claude-drafted cases (`drafts.json`, text only, `writtenBy: "ai"`), Claude's proposed labels and self-review in `claude/` (reviewers do not open it before their sheets are handed in), the reviewers' guide `README.md`. Reviewed by two people into `testset-ai-v3.json`, a separate set; never part of `testset-v2.json` |
 | `v2-kit/` | Task 38 kit for the v2 set: `GUIDE.md` (Arabic + English), `cases-template.csv`, `labels-template.csv`, `coverage-quota.csv`, `disagreements.md` (generated); `work/` (git-ignored) holds the sheets until import |
 | `testset-ai-v2.json` + lock | interim AI-written set (Task 08), frozen before the improved method; preliminary only |
 | `config.json` | embedding threshold and the set it was tuned on |
@@ -68,8 +69,8 @@ Each case in the file:
 
 `check --v2` requires: at least 20 Arabic and 20 English cases; at least 2 synonym and 2
 should-abstain cases per language and 2 Arabic dialect cases; **every capability in at least 3 positive
-cases** (cases whose final agreed labels include it, both languages together; Task 38, project owner's
-decision, pending supervisor confirmation); two different reviewers; `expected` equal to
+cases** (cases whose final agreed labels include it, both languages together; Task 38, approved by the
+supervisor); two different reviewers; `expected` equal to
 `labels.agreed`; an adjudication note wherever A and B differ; each case in its own language; no text
 copied from the development, v1 or ai-v2 set (compared after normalising punctuation, case and Arabic
 spelling); and the agreement block (`observed`, `kappa`) matching the labels (`import-v2` writes it).

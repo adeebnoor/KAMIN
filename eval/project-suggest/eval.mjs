@@ -10,13 +10,18 @@
 //   coverage <cases.csv | set.json>     live coverage: cases per language/category, cases per capability
 //   import-v2 <cases.csv> <labelsA.csv> <labelsB.csv> --reviewer-a <role> --reviewer-b <role> [--set <file>] [--report <md>] [--replace]
 //   resolve-v2 <resolved.csv> [--set <file>] [--report <md>]
+// Task 38b · Claude-drafted cases, reviewed by two people (see eval/project-suggest/ai-drafts/README.md):
+//   check-drafts                        mechanical checks of ai-drafts/drafts.json and Claude's proposed labels
+//   ai-review-sheet <out.csv>           a blank review sheet (id + text only) for one reviewer
+//   import-ai-review <reviewA.csv> <reviewB.csv> --reviewer-a <role> --reviewer-b <role> [--set <file>] [--report <md>]
+//   resolve-ai-review <resolved.csv> [--set <file>] [--report <md>]
 // Output of run: eval/project-suggest/results/<date>-<method>.{json,csv,md}
 // No external APIs, no network calls: methods use the browser's own modules and the pinned
 // local model files. See docs/EVALUATION_PROTOCOL.md.
 import { execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { HARNESS_VERSION, assertLockMatches, assertNotFrozen, casesFromCsv, checkSet, checkSetV2, coverageReport, disagreementsMarkdown, fileSha256, importV2, labelsSheet, loadSet, lockPathFor, readLock, resolveV2, score, toCsv, toMarkdown } from './lib.mjs'
+import { AI_SET_VERSION, HARNESS_VERSION, aiReviewSheet, assertLockMatches, assertNotFrozen, casesFromCsv, checkDrafts, checkSet, checkSetAiReviewed, checkSetV2, coverageReport, disagreementsMarkdown, fileSha256, importAiReview, importV2, labelsSheet, loadSet, lockPathFor, readLock, resolveAiReview, resolveV2, score, toCsv, toMarkdown } from './lib.mjs'
 import { embedding, improved, lexicon, pickAbove, sentenceScores } from './methods.mjs'
 
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
@@ -157,19 +162,29 @@ function freeze() {
   if (!file) fail('usage: eval.mjs freeze <set.json>')
   if (readLock(file)) fail(`${path.basename(file)} is already frozen; a frozen set is never edited or re-frozen.`)
   const set = loadSet(file)
-  const check = rest.includes('--v2') || set.meta?.version === 'testset-v2' ? checkSetV2(set, { otherTexts: otherTexts(file) }) : checkSet(set.cases)
+  const check = set.meta?.version === AI_SET_VERSION ? checkSetAiReviewed(set, { otherTexts: otherTexts(file) })
+    : rest.includes('--v2') || set.meta?.version === 'testset-v2' ? checkSetV2(set, { otherTexts: otherTexts(file) }) : checkSet(set.cases)
   if (check.errors.length) fail(`Cannot freeze: fix these first:\n- ${check.errors.join('\n- ')}`)
   const lock = { file: path.basename(file), sha256: fileSha256(file), frozenAt: today(), cases: set.cases.length, byLanguage: check.counts, harness: HARNESS_VERSION }
   writeFileSync(lockPathFor(file), JSON.stringify(lock, null, 2) + '\n')
   console.log(`frozen ${lock.file} sha256 ${lock.sha256} → ${path.relative('.', lockPathFor(file))}`)
 }
 
-// Texts of the development, v1 and ai-v2 sets, which a v2 case must not copy (Task 38 added ai-v2).
-// They are read from the harness folder, where the sets live, whichever file is being checked.
+// Texts a set must not copy, read from the harness folder (where the sets live) whichever file is
+// checked. The human v2 set must not copy the dev, v1 or ai-v2 sets (Task 38) or a Claude draft (38b);
+// the reviewed AI set and the drafts must not copy those sets or the human v2 set.
 const OTHER_SETS = ['dev-set.json', 'testset.json', 'testset-ai-v2.json']
+const DRAFTS = 'ai-drafts/drafts.json'
+const PROPOSED = 'ai-drafts/claude/proposed-labels.json'
+const othersFor = file => {
+  const name = path.basename(file || '')
+  if (name === 'testset-v2.json' || loadSafe(file)?.meta?.version === 'testset-v2') return [...OTHER_SETS, DRAFTS]
+  return [...OTHER_SETS, 'testset-v2.json']
+}
+const loadSafe = f => { try { return f && existsSync(f) ? loadSet(f) : null } catch { return null } }
 function otherTexts(file) {
   const out = []
-  for (const name of OTHER_SETS) {
+  for (const name of othersFor(file)) {
     const other = path.join(HERE, name)
     if (existsSync(other) && path.resolve(other) !== path.resolve(file || '')) out.push(...loadSet(other).cases.map(c => ({ set: name, id: c.id, text: c.text })))
   }
@@ -181,7 +196,8 @@ function check() {
   if (!existsSync(file)) fail(`${file} does not exist yet.`)
   const set = loadSet(file)
   const v2 = rest.includes('--v2') || set.meta?.version === 'testset-v2'
-  const result = v2 ? checkSetV2(set, { otherTexts: otherTexts(file) }) : checkSet(set.cases)
+  const ai = set.meta?.version === AI_SET_VERSION
+  const result = ai ? checkSetAiReviewed(set, { otherTexts: otherTexts(file) }) : v2 ? checkSetV2(set, { otherTexts: otherTexts(file) }) : checkSet(set.cases)
   const lock = readLock(file)
   console.log(`${path.basename(file)}: ${set.cases.length} cases (ar ${result.counts.ar}, en ${result.counts.en}) · sha256 ${fileSha256(file)} · ${lock ? `frozen ${lock.frozenAt}${lock.sha256 === fileSha256(file) ? '' : ' — CHANGED SINCE FREEZE'}` : 'not frozen'}`)
   if (result.agreement) console.log(`agreement: observed ${result.agreement.observed == null ? 'n/a' : result.agreement.observed.toFixed(3)}, Cohen's kappa ${result.agreement.kappa == null ? 'n/a' : result.agreement.kappa.toFixed(3)}, exact-case ${result.agreement.exactCaseAgreement == null ? 'n/a' : result.agreement.exactCaseAgreement.toFixed(3)}`)
@@ -232,7 +248,8 @@ function importCommand() {
   const previous = existsSync(target) ? JSON.parse(readFileSync(target, 'utf8')) : {}
   if ((previous.cases || []).some(c => c.labels?.adjudication) && !rest.includes('--replace')) fail(`REFUSED: ${path.basename(target)} already has resolved labels; importing again would lose them. Add --replace if that is intended.`)
   const { cases: _cases, ...base } = previous
-  const { set, errors, warnings } = importV2({ casesCsv: readText(file), labelsACsv: readText(labelsA), labelsBCsv: readText(labelsB), reviewers: { A: textFlag('reviewer-a'), B: textFlag('reviewer-b') }, base })
+  const draftTexts = existsSync(path.join(HERE, DRAFTS)) ? loadSet(path.join(HERE, DRAFTS)).cases.map(c => c.text) : []
+  const { set, errors, warnings } = importV2({ casesCsv: readText(file), labelsACsv: readText(labelsA), labelsBCsv: readText(labelsB), reviewers: { A: textFlag('reviewer-a'), B: textFlag('reviewer-b') }, base, forbiddenTexts: draftTexts })
   for (const w of warnings) console.log(`warning: ${w}`)
   if (errors.length) fail(`Nothing written: ${errors.length} problem(s):\n- ${errors.join('\n- ')}`)
   writeFileSync(target, JSON.stringify(set, null, 2) + '\n')
@@ -257,6 +274,78 @@ function resolveCommand() {
   summary(set, target)
 }
 
+// ---- Task 38b · Claude-drafted cases, reviewed by two people ----------------------------------
+const AI_SET = path.join(HERE, 'testset-ai-v3.json')
+const AI_REPORT = path.join(HERE, 'ai-drafts', 'disagreements.md')
+const draftsFile = () => flag('drafts', path.join(HERE, DRAFTS))
+const proposedFile = () => flag('proposed', path.join(HERE, PROPOSED))
+// The drafts' "others": every other set, the human v2 set included.
+const draftOthers = () => [...OTHER_SETS, 'testset-v2.json'].flatMap(name => existsSync(path.join(HERE, name)) ? loadSet(path.join(HERE, name)).cases.map(c => ({ set: name, id: c.id, text: c.text })) : [])
+
+function checkDraftsCommand() {
+  const drafts = loadSet(draftsFile())
+  const proposed = existsSync(proposedFile()) ? JSON.parse(readFileSync(proposedFile(), 'utf8')) : null
+  const result = checkDrafts(drafts, { proposed, otherTexts: draftOthers() })
+  console.log(`${path.basename(draftsFile())}: ${drafts.cases.length} drafts (ar ${drafts.cases.filter(c => c.lang === 'ar').length}, en ${drafts.cases.filter(c => c.lang === 'en').length}) · model ${drafts.meta.generation?.model} · sha256 ${fileSha256(draftsFile())}`)
+  if (result.warnings.length) console.log(`${result.warnings.length} warning(s):\n- ${result.warnings.join('\n- ')}`)
+  if (result.errors.length) fail(`${result.errors.length} problem(s):\n- ${result.errors.join('\n- ')}`)
+  console.log('OK')
+}
+
+function aiReviewSheetCommand() {
+  const out = file
+  if (!out) fail('usage: eval.mjs ai-review-sheet <out.csv> [--drafts <drafts.json>]')
+  if (existsSync(out)) fail(`${out} exists; choose a new file name (a reviewer's sheet is never overwritten).`)
+  const drafts = loadSet(draftsFile())
+  writeFileSync(out, aiReviewSheet(drafts.cases))
+  console.log(`review sheet with ${drafts.cases.length} drafts (id and text only) → ${out}`)
+}
+
+function aiSummary(set, target) {
+  const result = checkSetAiReviewed({ meta: set, cases: set.cases }, { otherTexts: otherTexts(target) })
+  const a = set.agreement || {}
+  console.log(`reviewer decisions: A ${JSON.stringify(set.reviewerDecisions?.A)}, B ${JSON.stringify(set.reviewerDecisions?.B)}`)
+  console.log(`agreement on the ${a.cases} drafts neither rejected: ${a.decisions} case × capability decisions, observed ${a.observed}, Cohen's kappa ${a.kappa}, exact-case ${a.exactCaseAgreement}`)
+  if (set.counts) console.log(`final: kept ${set.counts.kept}, edited ${set.counts.edited}, rejected ${set.counts.rejected}`)
+  if (set.claudeVsHuman) console.log(`Claude's proposed labels vs the final labels: observed ${set.claudeVsHuman.observed}, kappa ${set.claudeVsHuman.kappa}, exact-case ${set.claudeVsHuman.exactCaseAgreement}`)
+  if (result.warnings.length) console.log(`\n${result.warnings.length} warning(s):\n- ${result.warnings.join('\n- ')}`)
+  console.log(result.errors.length ? `\ncheck: ${result.errors.length} problem(s) before it can be frozen:\n- ${result.errors.join('\n- ')}` : '\ncheck: OK. Ready to freeze (eval.mjs freeze).')
+}
+
+function importAiCommand() {
+  const [reviewB] = positional()
+  const reviewA = file
+  if (!reviewA || !reviewB) fail('usage: eval.mjs import-ai-review <reviewA.csv> <reviewB.csv> --reviewer-a <role> --reviewer-b <role> [--set <file>] [--report <md>] [--drafts <drafts.json>]')
+  const target = flag('set', AI_SET), report = flag('report', AI_REPORT)
+  refuseFrozen(target)
+  if (path.basename(target) === 'testset-v2.json' || (existsSync(target) && loadSet(target).meta?.version === 'testset-v2')) fail('REFUSED: Claude-drafted cases never go into the human set testset-v2.json.')
+  if (existsSync(target) && JSON.parse(readFileSync(target, 'utf8')).status === 'resolved' && !rest.includes('--replace')) fail(`REFUSED: ${path.basename(target)} is already resolved; importing again would lose the resolutions. Add --replace if that is intended.`)
+  const drafts = loadSet(draftsFile())
+  const { set, errors } = importAiReview({ drafts, draftsSha256: fileSha256(draftsFile()), reviewACsv: readText(reviewA), reviewBCsv: readText(reviewB), reviewers: { A: textFlag('reviewer-a'), B: textFlag('reviewer-b') } })
+  if (errors.length) fail(`Nothing written: ${errors.length} problem(s):\n- ${errors.join('\n- ')}`)
+  writeFileSync(target, JSON.stringify(set, null, 2) + '\n')
+  mkdirSync(path.dirname(report), { recursive: true })
+  writeFileSync(report, disagreementsMarkdown(set, { date: today() }) + '\n')
+  console.log(`imported ${set.cases.length} reviewed drafts → ${path.relative('.', target)}; disagreements → ${path.relative('.', report)}`)
+  aiSummary(set, target)
+}
+
+function resolveAiCommand() {
+  if (!file) fail('usage: eval.mjs resolve-ai-review <resolved.csv> [--set <file>] [--report <md>]')
+  const target = flag('set', AI_SET), report = flag('report', AI_REPORT)
+  refuseFrozen(target)
+  const current = JSON.parse(readText(target))
+  if (current.version !== AI_SET_VERSION) fail(`${path.basename(target)} is not a reviewed AI set (${AI_SET_VERSION}).`)
+  const proposed = existsSync(proposedFile()) ? JSON.parse(readFileSync(proposedFile(), 'utf8')) : null
+  const { set, errors } = resolveAiReview(current, readText(file), { proposed })
+  if (errors.length) fail(`Nothing written: ${errors.length} problem(s):\n- ${errors.join('\n- ')}`)
+  writeFileSync(target, JSON.stringify(set, null, 2) + '\n')
+  mkdirSync(path.dirname(report), { recursive: true })
+  writeFileSync(report, disagreementsMarkdown(set, { date: today() }) + '\n')
+  console.log(`resolved → ${path.relative('.', target)}; disagreements → ${path.relative('.', report)}`)
+  aiSummary(set, target)
+}
+
 try {
   if (command === 'run') await run()
   else if (command === 'compare') await compare()
@@ -267,5 +356,9 @@ try {
   else if (command === 'coverage') coverageCommand()
   else if (command === 'import-v2') importCommand()
   else if (command === 'resolve-v2') resolveCommand()
-  else fail('usage: eval.mjs check|freeze|tune|run|compare|labels-sheet|coverage|import-v2|resolve-v2 <file> [options]')
+  else if (command === 'check-drafts') checkDraftsCommand()
+  else if (command === 'ai-review-sheet') aiReviewSheetCommand()
+  else if (command === 'import-ai-review') importAiCommand()
+  else if (command === 'resolve-ai-review') resolveAiCommand()
+  else fail('usage: eval.mjs check|freeze|tune|run|compare|labels-sheet|coverage|import-v2|resolve-v2|check-drafts|ai-review-sheet|import-ai-review|resolve-ai-review <file> [options]')
 } catch (error) { fail(error.message) }

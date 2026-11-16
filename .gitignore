@@ -27,3 +27,5 @@ review-candidates/
 
 # Task 38: writers' and reviewers' sheets stay private until import-v2 (never committed).
 eval/project-suggest/v2-kit/work/
+# Task 38b: reviewers' sheets for the Claude-drafted cases stay private until import-ai-review.
+eval/project-suggest/ai-drafts/work/

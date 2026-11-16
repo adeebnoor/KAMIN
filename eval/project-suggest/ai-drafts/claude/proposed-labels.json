@@ -1,0 +1,282 @@
+{
+  "version": "ai-drafts-v1-proposed-labels",
+  "model": "claude-opus-5-5",
+  "generatedAt": "2026-11-17",
+  "note": "Claude's proposed labels for drafts.json. Reviewers: do not open this file before your own review sheet is handed in. It is used only after resolution, to compare Claude's labels with the human final labels.",
+  "labels": {
+    "aid-en-01": {
+      "labels": [
+        "database"
+      ],
+      "reason": "Designs tables and relationships and writes queries.",
+      "ambiguity": "low"
+    },
+    "aid-en-02": {
+      "labels": [
+        "software"
+      ],
+      "reason": "Designs and programs a software system.",
+      "ambiguity": "low"
+    },
+    "aid-en-03": {
+      "labels": [
+        "project"
+      ],
+      "reason": "Plans, schedules and tracks milestones.",
+      "ambiguity": "low"
+    },
+    "aid-en-04": {
+      "labels": [
+        "cyber"
+      ],
+      "reason": "Finds and fixes vulnerabilities.",
+      "ambiguity": "low"
+    },
+    "aid-en-05": {
+      "labels": [
+        "web-development"
+      ],
+      "reason": "Builds a web front end.",
+      "ambiguity": "low"
+    },
+    "aid-en-06": {
+      "labels": [
+        "statistics"
+      ],
+      "reason": "Statistical analysis of data.",
+      "ambiguity": "low"
+    },
+    "aid-en-07": {
+      "labels": [
+        "requirements"
+      ],
+      "reason": "Gathers requirements and writes user stories with acceptance criteria.",
+      "ambiguity": "low: the interviews are for requirements, not an analysis of how the current work flows (systems-analysis)."
+    },
+    "aid-en-08": {
+      "labels": [
+        "systems-analysis"
+      ],
+      "reason": "Follows and maps how a request moves between people, without the words workflow or process.",
+      "ambiguity": "low"
+    },
+    "aid-en-09": {
+      "labels": [
+        "db-operations"
+      ],
+      "reason": "Backup and a restore drill, without the words backup or restore.",
+      "ambiguity": "low"
+    },
+    "aid-en-10": {
+      "labels": [
+        "testing"
+      ],
+      "reason": "Manual test execution against expected results, without the word test.",
+      "ambiguity": "low"
+    },
+    "aid-en-11": {
+      "labels": [
+        "ai-work"
+      ],
+      "reason": "Trains and evaluates a model, without the words AI or machine learning.",
+      "ambiguity": "low: measuring accuracy is part of the model work, not a separate statistics task."
+    },
+    "aid-en-12": {
+      "labels": [
+        "database"
+      ],
+      "reason": "Writes database queries; named through the product.",
+      "ambiguity": "low"
+    },
+    "aid-en-13": {
+      "labels": [
+        "software"
+      ],
+      "reason": "Builds a back-end service; named through tools.",
+      "ambiguity": "low: a REST API on the server is software, not a user interface (web-development)."
+    },
+    "aid-en-14": {
+      "labels": [
+        "statistics"
+      ],
+      "reason": "Quantitative analysis; named through tools.",
+      "ambiguity": "low"
+    },
+    "aid-en-15": {
+      "labels": [
+        "web-development",
+        "testing"
+      ],
+      "reason": "Builds web pages and automates tests of them.",
+      "ambiguity": "low"
+    },
+    "aid-en-16": {
+      "labels": [
+        "requirements",
+        "project"
+      ],
+      "reason": "Writes requirements and plans sprints.",
+      "ambiguity": "low: the meeting itself is not the evidence; the written requirements and the sprint plan are."
+    },
+    "aid-en-17": {
+      "labels": [
+        "cyber",
+        "db-operations"
+      ],
+      "reason": "Protects the system (HTTPS, 2FA) and runs backup and restore.",
+      "ambiguity": "medium: a reviewer may not count HTTPS and 2FA set-up as cybersecurity work."
+    },
+    "aid-en-18": {
+      "labels": [],
+      "reason": "Meetings and attendance only; no capability work.",
+      "ambiguity": "low"
+    },
+    "aid-en-19": {
+      "labels": [],
+      "reason": "Not computing work.",
+      "ambiguity": "low"
+    },
+    "aid-en-20": {
+      "labels": [],
+      "reason": "An intention only; nothing done yet.",
+      "ambiguity": "low"
+    },
+    "aid-ar-01": {
+      "labels": [
+        "database"
+      ],
+      "reason": "يصمم قاعدة بيانات ويكتب استعلامات.",
+      "ambiguity": "low"
+    },
+    "aid-ar-02": {
+      "labels": [
+        "requirements"
+      ],
+      "reason": "يجمع المتطلبات ويكتبها قصص مستخدم بمعايير قبول.",
+      "ambiguity": "low"
+    },
+    "aid-ar-03": {
+      "labels": [
+        "cyber"
+      ],
+      "reason": "يحمي النظام من وصول غير مصرح به.",
+      "ambiguity": "medium: may also be read as access permissions (db-operations), but this is the server, not a database."
+    },
+    "aid-ar-04": {
+      "labels": [
+        "project"
+      ],
+      "reason": "يخطط المشروع ويجدوله ويتابعه.",
+      "ambiguity": "low"
+    },
+    "aid-ar-05": {
+      "labels": [
+        "ai-work"
+      ],
+      "reason": "يدرب نموذج تعلم آلي ويقيمه.",
+      "ambiguity": "low"
+    },
+    "aid-ar-06": {
+      "labels": [
+        "systems-analysis"
+      ],
+      "reason": "يحلل انتقال المعاملة بين الأقسام دون كلمة «سير العمل» أو «تحليل».",
+      "ambiguity": "low"
+    },
+    "aid-ar-07": {
+      "labels": [
+        "db-operations"
+      ],
+      "reason": "نسخ احتياطي واستعادة دون الكلمتين.",
+      "ambiguity": "low"
+    },
+    "aid-ar-08": {
+      "labels": [
+        "testing"
+      ],
+      "reason": "يصمم سيناريوهات وينفذها ويقارن بالمتوقع، دون كلمة «اختبار».",
+      "ambiguity": "low"
+    },
+    "aid-ar-09": {
+      "labels": [
+        "statistics"
+      ],
+      "reason": "تحليل كمي دون كلمة «إحصاء».",
+      "ambiguity": "low"
+    },
+    "aid-ar-10": {
+      "labels": [
+        "web-development"
+      ],
+      "reason": "يبني واجهة ويب؛ موصوفة بالأدوات.",
+      "ambiguity": "low"
+    },
+    "aid-ar-11": {
+      "labels": [
+        "software"
+      ],
+      "reason": "يبني خدمة برمجية؛ موصوفة بالأدوات.",
+      "ambiguity": "low"
+    },
+    "aid-ar-12": {
+      "labels": [
+        "ai-work"
+      ],
+      "reason": "يبني نموذج تعلم آلي؛ موصوف بالأدوات.",
+      "ambiguity": "low: forecasting from records could suggest statistics; the work described is building the model."
+    },
+    "aid-ar-13": {
+      "labels": [
+        "database",
+        "web-development"
+      ],
+      "reason": "يصمم قاعدة بيانات ويبني صفحات ويب.",
+      "ambiguity": "medium: PHP server code could also be read as software."
+    },
+    "aid-ar-14": {
+      "labels": [
+        "systems-analysis",
+        "requirements"
+      ],
+      "reason": "يحلل الطريقة الحالية ثم يكتب المتطلبات.",
+      "ambiguity": "low"
+    },
+    "aid-ar-15": {
+      "labels": [
+        "testing",
+        "project"
+      ],
+      "reason": "يكتب حالات اختبار وينفذها، ويجدول جولات الاختبار ضمن خطة المشروع.",
+      "ambiguity": "medium: scheduling only test rounds may be too little for project management."
+    },
+    "aid-ar-16": {
+      "labels": [],
+      "reason": "أسماء مقررات فقط، دون عمل يظهر قدرة.",
+      "ambiguity": "low for the label; hard for an engine because the course names contain capability words."
+    },
+    "aid-ar-17": {
+      "labels": [],
+      "reason": "عمل غير حاسوبي.",
+      "ambiguity": "low"
+    },
+    "aid-ar-18": {
+      "labels": [],
+      "reason": "ذكر أدوات دون أي عمل.",
+      "ambiguity": "low"
+    },
+    "aid-ar-19": {
+      "labels": [
+        "web-development"
+      ],
+      "reason": "بناء صفحة ويب، بلهجة محكية.",
+      "ambiguity": "low"
+    },
+    "aid-ar-20": {
+      "labels": [
+        "db-operations"
+      ],
+      "reason": "إدارة صلاحيات قاعدة البيانات، بلهجة محكية.",
+      "ambiguity": "low"
+    }
+  }
+}

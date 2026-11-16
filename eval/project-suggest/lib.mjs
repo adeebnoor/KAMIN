@@ -165,7 +165,7 @@ export function agreement(cases) {
 // minPositivesPerCapability: every capability needs at least 3 POSITIVE cases: cases whose final agreed
 // gold labels (labels.agreed = expected) include it, both languages together. A mention in the text, a
 // label from one reviewer only, an unresolved disagreement or a writer's target does not count.
-// Project owner's decision, 2026-11-16; pending supervisor confirmation (docs/EVALUATION_PROTOCOL.md §4).
+// Project owner's decision (2026-11-16), approved by the supervisor (reported 2026-11-17); docs/EVALUATION_PROTOCOL.md §4.
 export const V2_RULES = Object.freeze({ minPerLanguage: 20, minSynonymPerLanguage: 2, minDialectArabic: 2, minShouldAbstainPerLanguage: 2, minPositivesPerCapability: 3, categories: ['direct', 'synonym', 'tech-name', 'multi', 'should-abstain', 'dialect', 'mixed'] })
 
 // ---- Task 38 · mechanical text checks ----------------------------------------------------------
@@ -329,10 +329,12 @@ export function casesFromCsv(text, name = 'cases sheet') {
 }
 
 // One reviewer's sheet → Map(id → { labels, note, text }). Values: "1" = yes, empty = no.
-export function labelsFromCsv(text, name = 'labels sheet') {
+// `extra`: further non-capability columns this sheet may carry (Task 38b: decision, edited_text); their
+// values are returned in `extra`. The human labels sheet takes none.
+export function labelsFromCsv(text, name = 'labels sheet', { extra = [] } = {}) {
   const t = table(text, name), errors = []
   if (t.header[0] !== 'id') errors.push(`${name}: the first column must be "id"`)
-  const capCols = [], known = new Set(['id', 'text', 'note'])
+  const capCols = [], known = new Set(['id', 'text', 'note', ...extra])
   t.header.forEach((h, i) => {
     if (known.has(h)) return
     const id = headerId(h)
@@ -351,7 +353,8 @@ export function labelsFromCsv(text, name = 'labels sheet') {
       if (v === '1') labels.push(cap)
       else if (v !== '') errors.push(`${where}: "${v}" under ${cap}; use 1 or leave it empty`)
     }
-    out.set(id, { labels, note: noteAt >= 0 ? String(cells[noteAt] ?? '').trim() : '', text: textAt >= 0 ? String(cells[textAt] ?? '').trim() : null })
+    const extras = Object.fromEntries(extra.map(col => [col, t.header.indexOf(col) >= 0 ? String(cells[t.header.indexOf(col)] ?? '').trim() : '']))
+    out.set(id, { labels, note: noteAt >= 0 ? String(cells[noteAt] ?? '').trim() : '', text: textAt >= 0 ? String(cells[textAt] ?? '').trim() : null, extra: extras })
   }
   return { labels: out, errors }
 }
@@ -362,12 +365,15 @@ export const labelsSheet = cases => toCsvText([LABEL_COLUMNS, ...cases.map(c => 
 // Import: the writers' cases + reviewer A's and reviewer B's labels → a testset-v2 set. Where A and
 // B agree, `agreed` = their labels; where they differ, `agreed` stays empty until resolve-v2 and
 // check --v2 fails ("reviewers disagree"). `base`: the existing set's metadata (purpose, version).
-export function importV2({ casesCsv, labelsACsv, labelsBCsv, reviewers = {}, base = {} }) {
+// `forbiddenTexts` (Task 38b): Claude-drafted texts; the human set refuses them outright.
+export function importV2({ casesCsv, labelsACsv, labelsBCsv, reviewers = {}, base = {}, forbiddenTexts = [] }) {
   const parsed = casesFromCsv(casesCsv, 'cases sheet'), a = labelsFromCsv(labelsACsv, 'reviewer A sheet'), b = labelsFromCsv(labelsBCsv, 'reviewer B sheet')
   const errors = [...parsed.errors, ...a.errors, ...b.errors]
   if (!reviewers.A || !reviewers.B) errors.push('two reviewers are required (--reviewer-a, --reviewer-b: a role or pseudonym)')
   else if (reviewers.A === reviewers.B) errors.push('reviewer A and reviewer B must be different people')
   const ids = new Set(parsed.cases.map(c => c.id))
+  const forbidden = new Set(forbiddenTexts.map(normaliseText))
+  for (const c of parsed.cases) if (forbidden.has(normaliseText(c.text))) errors.push(`${c.id}: this text is a Claude-drafted case (eval/project-suggest/ai-drafts); it can never enter the human set`)
   for (const [sheet, name] of [[a.labels, 'reviewer A'], [b.labels, 'reviewer B']]) {
     for (const id of ids) if (!sheet.has(id)) errors.push(`${name} sheet has no row for case ${id}`)
     for (const id of sheet.keys()) if (!ids.has(id)) errors.push(`${name} sheet has a row for ${id}, which is not in the cases sheet`)
@@ -414,8 +420,16 @@ export function resolveV2(set, resolvedCsv) {
 
 // disagreements.md: every case where A and B differ, with the case text and both label sets.
 export function disagreementsMarkdown(set, { date = '' } = {}) {
-  const list = set.cases.filter(c => !sameSet(c.labels?.reviewerA || [], c.labels?.reviewerB || []))
+  // Task 38b: a reviewed AI draft is also listed when either reviewer edited or rejected it.
+  const bothKept = c => !c.review || (c.review.A.decision === 'keep' && c.review.B.decision === 'keep')
+  const list = set.cases.filter(c => !sameSet(c.labels?.reviewerA || [], c.labels?.reviewerB || []) || !bothKept(c))
   const names = ids => ids.length ? ids.map(id => `\`${id}\``).join(', ') : '*none*'
+  const reviewer = (c, who) => {
+    const labels = c.labels[`reviewer${who}`], r = c.review?.[who]
+    const note = r ? r.note : c.labels[`note${who}`]
+    const decision = r ? `**${r.decision}**${r.editedText ? ` → “${r.editedText}”` : ''}; ` : ''
+    return `- Reviewer ${who}: ${decision}${names(labels)}${note ? ` — ${note}` : ''}`
+  }
   const ag = set.agreement || {}
   const lines = ['# Disagreements between reviewer A and reviewer B', '',
     `Generated by \`eval.mjs import-v2\` / \`resolve-v2\` (${KIT_VERSION})${date ? ` on ${date}` : ''}. Do not edit by hand.`, '',
@@ -424,9 +438,13 @@ export function disagreementsMarkdown(set, { date = '' } = {}) {
   if (!list.length) lines.push('No disagreements.', '')
   for (const c of list) {
     lines.push(`## ${c.id} (${c.lang}, ${c.category})`, '', `> ${String(c.text).replace(/\n/g, ' ')}`, '',
-      `- Reviewer A: ${names(c.labels.reviewerA)}${c.labels.noteA ? ` — ${c.labels.noteA}` : ''}`,
-      `- Reviewer B: ${names(c.labels.reviewerB)}${c.labels.noteB ? ` — ${c.labels.noteB}` : ''}`,
-      c.labels.adjudication ? `- **Resolved:** ${names(c.labels.agreed)} — ${c.labels.adjudication}` : '- **Not resolved yet.** Agree on the final labels together and put them in the resolved sheet.', '')
+      reviewer(c, 'A'), reviewer(c, 'B'),
+      c.labels.adjudication ? `- **Resolved:** ${c.finalDecision ? `${c.finalDecision}; ` : ''}${names(c.labels.agreed)} — ${c.labels.adjudication}` : '- **Not resolved yet.** Agree on the final labels together and put them in the resolved sheet.', '')
+  }
+  if (set.rejected?.length) {
+    lines.push('## Rejected drafts', '', 'Kept for traceability; never evaluated.', '')
+    for (const r of set.rejected) lines.push(`- \`${r.id}\` (${r.lang}): A ${r.review.A.decision}, B ${r.review.B.decision} — ${r.reason}`)
+    lines.push('')
   }
   return lines.join('\n')
 }
@@ -453,8 +471,171 @@ export function coverageReport(cases, { targets = null } = {}) {
   }
   const lines = [`Cases: ar ${count('ar')}, en ${count('en')}${targets ? ' · capabilities counted from the writers\' targets (planning only; the reviewers\' labels decide)' : ' · capabilities counted as positive cases: final agreed labels only'}`, '',
     'Category        ar   en', ...Object.entries(byCategory).map(([cat, n]) => `${cat.padEnd(15)} ${String(n.ar || 0).padStart(2)}   ${String(n.en || 0).padStart(2)}`), '',
-    `Capability          ar   en   total  (${targets ? 'planned' : 'positive'} cases; need ≥${V2_RULES.minPositivesPerCapability} total, aim ≥1 per language; rule pending supervisor confirmation)`,
+    `Capability          ar   en   total  (${targets ? 'planned' : 'positive'} cases; need ≥${V2_RULES.minPositivesPerCapability} total, aim ≥1 per language)`,
     ...Object.entries(perCapability).map(([id, n]) => `${id.padEnd(18)} ${String(n.ar).padStart(3)}  ${String(n.en).padStart(3)}  ${String(n.total).padStart(5)}${n.total < V2_RULES.minPositivesPerCapability ? '  ← short' : ''}`), '',
     gaps.length ? `Still needed:\n- ${gaps.join('\n- ')}` : 'Quota met.']
   return { byCategory, perCapability, gaps, text: lines.join('\n') }
+}
+
+// ---- Task 38b · Claude-drafted cases, reviewed and labelled by two people -----------------------
+// The drafts (eval/project-suggest/ai-drafts/drafts.json) are text only. Claude's proposed labels live
+// in a separate file that reviewers do not open before their sheets are handed in. Reviewers see the
+// text only (no category, no labels) and decide keep / edit / reject, then label. The result is its own
+// set, testset-ai-v3.json (writtenBy "ai", humanReviewed), never testset-v2.json.
+export const AI_SET_VERSION = 'testset-ai-v3'
+export const DRAFTS_VERSION = 'ai-drafts-v1'
+export const AI_DECISIONS = Object.freeze(['keep', 'edit', 'reject'])
+export const AI_REVIEW_COLUMNS = Object.freeze(['id', 'text', 'decision', 'edited_text', ...CAPABILITY_IDS.map(capabilityHeader), 'note'])
+
+// The drafts file itself: origin on every case, no labels inside it, each case in its language, no copy
+// of another set; Claude's proposed labels must cover every draft with known capabilities.
+export function checkDrafts(drafts, { proposed = null, otherTexts = [] } = {}) {
+  const { meta, cases } = drafts
+  const errors = [], warnings = []
+  if (meta.version !== DRAFTS_VERSION) errors.push(`drafts: version must be "${DRAFTS_VERSION}"`)
+  if (meta.writtenBy !== 'ai') errors.push('drafts: writtenBy must be "ai"')
+  for (const key of ['model', 'generatedAt', 'method']) if (!meta.generation?.[key]) errors.push(`drafts: generation.${key} is required`)
+  const ids = new Set(), texts = new Set()
+  const others = otherTexts.map(o => typeof o === 'string' ? { set: 'other set', text: o } : o)
+  for (const c of cases) {
+    const where = c?.id || '?'
+    if (!/^aid-(ar|en)-\d{2}$/.test(c?.id || '') || ids.has(c.id)) errors.push(`${where}: id must be aid-<lang>-NN and unique`)
+    ids.add(c?.id)
+    if (!LANGS.includes(c?.lang) || !String(c?.id).startsWith(`aid-${c?.lang}-`)) errors.push(`${where}: lang must be ar or en and match the id`)
+    if (!V2_RULES.categories.includes(c?.category)) errors.push(`${where}: category must be one of ${V2_RULES.categories.join(', ')}`)
+    if (c?.writtenBy !== 'ai' || c?.model !== meta.generation?.model) errors.push(`${where}: writtenBy must be "ai" with the drafts' model`)
+    if ('expected' in (c || {}) || 'labels' in (c || {})) errors.push(`${where}: labels never go in the drafts file (Claude's proposals are in claude/proposed-labels.json)`)
+    if (typeof c?.text !== 'string' || c.text.trim().length < 10) { errors.push(`${where}: text missing`); continue }
+    const norm = normaliseText(c.text)
+    if (texts.has(norm)) errors.push(`${where}: duplicate text`)
+    texts.add(norm)
+    const wrong = languageProblem(c)
+    if (wrong) errors.push(`${where}: ${wrong}`)
+    const close = closestText(c.text, others)
+    if (close?.kind === 'exact') errors.push(`${where}: copies ${close.set} ${close.id || ''}`.trim())
+    else if (close) warnings.push(`${where}: close to ${close.set} ${close.id || ''} (word overlap ${close.words.toFixed(2)}, character overlap ${close.trigrams.toFixed(2)})`)
+  }
+  for (const a of cases) for (const b of cases) if (a.id < b.id) {
+    const close = closestText(a.text, [{ set: 'drafts', id: b.id, text: b.text }])
+    if (close) warnings.push(`${a.id}: close to ${b.id} in the same drafts (word overlap ${close.words.toFixed(2)})`)
+  }
+  if (proposed) {
+    for (const c of cases) {
+      const p = proposed.labels?.[c.id]
+      if (!p) { errors.push(`${c.id}: no proposed labels`); continue }
+      for (const id of p.labels || []) if (!CAPABILITY_IDS.includes(id)) errors.push(`${c.id}: proposed label "${id}" is not a capability`)
+      if (c.category === 'should-abstain' && p.labels?.length) errors.push(`${c.id}: a should-abstain draft has proposed labels`)
+      if (c.category !== 'should-abstain' && !p.labels?.length) errors.push(`${c.id}: no proposed label for a ${c.category} draft`)
+      if (!p.reason) errors.push(`${c.id}: proposed labels need a reason`)
+    }
+    for (const id of Object.keys(proposed.labels || {})) if (!ids.has(id)) errors.push(`proposed labels: ${id} is not a draft`)
+    const coverage = capabilityCoverage(cases.map(c => ({ lang: c.lang, expected: proposed.labels?.[c.id]?.labels || [] })))
+    for (const [id, n] of Object.entries(coverage)) if (n.total < V2_RULES.minPositivesPerCapability) warnings.push(`proposed labels: "${id}" has ${n.total} positive drafts (aim ${V2_RULES.minPositivesPerCapability})`)
+  }
+  return { errors, warnings }
+}
+
+// A blank review sheet for one reviewer: id and text only (no category, no proposed label).
+export const aiReviewSheet = cases => toCsvText([AI_REVIEW_COLUMNS, ...cases.map(c => [c.id, c.text, '', '', ...CAPABILITY_IDS.map(() => ''), ''])])
+
+function readAiReview(text, name, draftIds) {
+  const r = labelsFromCsv(text, name, { extra: ['decision', 'edited_text'] }), errors = [...r.errors]
+  for (const id of draftIds) if (!r.labels.has(id)) errors.push(`${name} has no row for draft ${id}`)
+  for (const [id, row] of r.labels) {
+    if (!draftIds.has(id)) errors.push(`${name} has a row for ${id}, which is not a draft`)
+    const decision = row.extra.decision
+    if (!AI_DECISIONS.includes(decision)) errors.push(`${name} (${id}): decision must be keep, edit or reject`)
+    if (decision === 'edit' && !row.extra.edited_text) errors.push(`${name} (${id}): "edit" needs the edited text in edited_text`)
+    if (decision !== 'edit' && row.extra.edited_text) errors.push(`${name} (${id}): edited_text is only for "edit"`)
+    if (decision === 'reject' && row.labels.length) errors.push(`${name} (${id}): a rejected draft has no labels`)
+  }
+  return { rows: r.labels, errors }
+}
+const aiAgreementOf = cases => { const a = agreement(cases); return { cases: cases.length, decisions: a.decisions, observed: round(a.observed), kappa: round(a.kappa), exactCaseAgreement: round(a.exactCaseAgreement) } }
+const decisionCounts = rows => Object.fromEntries(AI_DECISIONS.map(d => [d, [...rows.values()].filter(r => r.extra.decision === d).length]))
+
+// Import both reviewers' sheets. A draft is settled when both kept it unchanged with the same labels;
+// every other draft (an edit, a reject, different labels) waits for resolve-ai-review. Agreement
+// (Cohen's kappa) is computed on the drafts neither reviewer rejected.
+export function importAiReview({ drafts, draftsSha256, reviewACsv, reviewBCsv, reviewers = {} }) {
+  const ids = new Set(drafts.cases.map(c => c.id))
+  const a = readAiReview(reviewACsv, 'reviewer A sheet', ids), b = readAiReview(reviewBCsv, 'reviewer B sheet', ids)
+  const errors = [...a.errors, ...b.errors]
+  if (!reviewers.A || !reviewers.B) errors.push('two reviewers are required (--reviewer-a, --reviewer-b: a role or pseudonym)')
+  else if (reviewers.A === reviewers.B) errors.push('reviewer A and reviewer B must be different people')
+  if (errors.length) return { set: null, errors }
+  const cases = drafts.cases.map(d => {
+    const A = a.rows.get(d.id), B = b.rows.get(d.id)
+    const settled = A.extra.decision === 'keep' && B.extra.decision === 'keep' && sameSet(A.labels, B.labels)
+    const review = { A: { decision: A.extra.decision, ...(A.extra.edited_text ? { editedText: A.extra.edited_text } : {}), ...(A.note ? { note: A.note } : {}) },
+      B: { decision: B.extra.decision, ...(B.extra.edited_text ? { editedText: B.extra.edited_text } : {}), ...(B.note ? { note: B.note } : {}) } }
+    return { id: d.id, lang: d.lang, category: d.category, writtenBy: 'ai', origin: { model: d.model, draftId: d.id, draftText: d.text }, text: d.text,
+      review, labels: { reviewerA: A.labels, reviewerB: B.labels, agreed: settled ? [...A.labels] : [] }, expected: settled ? [...A.labels] : [], settled }
+  })
+  const bothLabelled = cases.filter(c => c.review.A.decision !== 'reject' && c.review.B.decision !== 'reject')
+  const set = { version: AI_SET_VERSION, status: 'labelled', writtenBy: 'ai', humanReviewed: true, kit: KIT_VERSION,
+    disclosure: 'Drafted by Claude (AI); each draft kept, edited or rejected and labelled independently by two human reviewers who did not see Claude\'s proposed labels. Reported separately from the human-written testset-v2.json; never part of it.',
+    drafts: { file: 'ai-drafts/drafts.json', sha256: draftsSha256, model: drafts.meta.generation.model, generatedAt: drafts.meta.generation.generatedAt },
+    reviewers: { A: reviewers.A, B: reviewers.B }, reviewerDecisions: { A: decisionCounts(a.rows), B: decisionCounts(b.rows) },
+    agreement: aiAgreementOf(bothLabelled), cases, rejected: [] }
+  return { set, errors: [] }
+}
+
+// Resolve: one row per unsettled draft (and any settled draft that changes, with a reason): the final
+// decision, the final text for "edit", the final labels and the reason in `note`. Rejected drafts move
+// to `rejected` (kept for traceability, never evaluated). Claude's proposed labels are compared with
+// the final labels only now, after all human labelling is done.
+export function resolveAiReview(set, resolvedCsv, { proposed = null } = {}) {
+  const ids = new Set(set.cases.map(c => c.id))
+  const r = readAiReview(resolvedCsv, 'resolved sheet', new Set())
+  const errors = r.errors.filter(e => !/has a row for .*, which is not a draft/.test(e))
+  for (const id of r.rows.keys()) if (!ids.has(id)) errors.push(`resolved sheet has a row for ${id}, which is not in the set`)
+  const kept = [], rejected = [...(set.rejected || [])]
+  for (const c of set.cases) {
+    const row = r.rows.get(c.id)
+    if (!row) { if (!c.settled) errors.push(`${c.id}: not settled (A: ${c.review.A.decision} ${c.labels.reviewerA.join(' ') || '-'}; B: ${c.review.B.decision} ${c.labels.reviewerB.join(' ') || '-'}) and the resolved sheet has no row for it`); else kept.push(c); continue }
+    if (!row.note) errors.push(`${c.id}: write in "note" why the final decision is ${row.extra.decision}`)
+    const decision = row.extra.decision
+    if (decision === 'reject') { rejected.push({ id: c.id, lang: c.lang, origin: c.origin, review: c.review, reason: row.note }); continue }
+    const text = decision === 'edit' ? row.extra.edited_text : c.origin.draftText
+    kept.push({ ...c, text, ...(decision === 'edit' ? { humanEdited: true } : {}), finalDecision: decision, settled: true,
+      labels: { ...c.labels, agreed: [...row.labels], adjudication: row.note }, expected: [...row.labels] })
+  }
+  if (errors.length) return { set: null, errors }
+  const cases = kept.map(c => ({ ...c, finalDecision: c.finalDecision || 'keep' }))
+  const counts = { kept: cases.filter(c => c.finalDecision === 'keep').length, edited: cases.filter(c => c.finalDecision === 'edit').length, rejected: rejected.length }
+  const claude = proposed ? aiAgreementOf(cases.map(c => ({ labels: { reviewerA: proposed.labels?.[c.id]?.labels || [], reviewerB: c.labels.agreed } }))) : null
+  return { set: { ...set, status: 'resolved', counts, ...(claude ? { claudeVsHuman: { ...claude, note: 'Claude\'s proposed labels vs the reviewers\' final labels, on the kept and edited drafts.' } } : {}), cases, rejected }, errors: [] }
+}
+
+// The reviewed AI set: origin on every case, two reviewers, every case settled, agreement recorded,
+// each case in its language, no copy of any other set (human v2 included). The 3-positive-cases rule
+// applies to the official human set; here it is reported as a warning.
+export function checkSetAiReviewed(set, { otherTexts = [] } = {}) {
+  const { meta, cases } = set
+  const base = checkSet(cases)
+  const errors = [...base.errors], warnings = []
+  if (meta.version !== AI_SET_VERSION) errors.push(`set: version must be "${AI_SET_VERSION}"`)
+  if (meta.writtenBy !== 'ai' || meta.humanReviewed !== true) errors.push('set: writtenBy must be "ai" with humanReviewed true')
+  if (!meta.reviewers?.A || !meta.reviewers?.B || meta.reviewers.A === meta.reviewers.B) errors.push('set: two different reviewers are required')
+  if (!meta.drafts?.sha256 || !meta.drafts?.model) errors.push('set: the drafts file and model must be recorded')
+  const others = otherTexts.map(o => typeof o === 'string' ? { set: 'other set', text: o } : o)
+  for (const c of cases) {
+    const where = c?.id || '?'
+    if (c?.writtenBy !== 'ai' || !c?.origin?.model || !c?.origin?.draftId) errors.push(`${where}: writtenBy "ai" and origin (model, draftId) are required`)
+    if (!c?.settled) errors.push(`${where}: not settled; resolve it (resolve-ai-review)`)
+    if (!V2_RULES.categories.includes(c?.category)) errors.push(`${where}: unknown category`)
+    if (!sameSet(c?.labels?.agreed || [], c?.expected || [])) errors.push(`${where}: expected must equal labels.agreed`)
+    if (c?.category === 'should-abstain' && c?.expected?.length) errors.push(`${where}: a should-abstain case must have expected []`)
+    const wrong = languageProblem(c)
+    if (wrong) errors.push(`${where}: ${wrong}`)
+    const close = typeof c?.text === 'string' ? closestText(c.text, others) : null
+    if (close?.kind === 'exact') errors.push(`${where}: text also appears in ${close.set} ${close.id || ''}`.trim())
+    else if (close) warnings.push(`${where}: close to ${close.set} ${close.id || ''}`.trim())
+  }
+  for (const [id, n] of Object.entries(capabilityCoverage(cases))) if (n.total < V2_RULES.minPositivesPerCapability) warnings.push(`set: capability "${id}" has ${n.total} positive case(s)`)
+  if (!meta.agreement) errors.push('set: agreement must be recorded (import-ai-review writes it)')
+  if (meta.status !== 'resolved' || !meta.counts) errors.push('set: counts of kept, edited and rejected drafts must be recorded (resolve-ai-review writes them)')
+  else if (meta.counts.kept + meta.counts.edited !== cases.length || meta.counts.rejected !== (meta.rejected || []).length) errors.push('set: recorded counts do not match the cases')
+  return { errors, warnings, counts: base.counts }
 }

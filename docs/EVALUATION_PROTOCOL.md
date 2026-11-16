@@ -86,14 +86,13 @@ Recorded here so no rule changes silently. Tooling: [`eval/project-suggest/v2-ki
 
 - **Categories** are `direct`, `synonym`, `tech-name`, `multi`, `should-abstain`, `dialect` (the
   Task 38 list, also used by `testset-ai-v2.json`); `mixed` is still accepted for older files.
-- **New rule, pending supervisor confirmation: every capability in at least 3 positive cases** of
+- **New rule: every capability in at least 3 positive cases** of
   the official set, Arabic and English together, so that every capability is tested at all. A
   *positive case* for a capability is a case whose **final agreed labels** (`labels.agreed`, equal to
   `expected`) include it; a mention in the text, a label from one reviewer only, an unresolved
   disagreement or a writer's planning target does not count, and a case counts once per capability.
-  Decided by the project owner on 2026-11-16; `check --v2` and `freeze` enforce it. **It is not
-  covered by the supervisor approval recorded below**, which concerns Claude's role only; it stays
-  marked *pending supervisor confirmation* until the supervisor confirms it. At least 1 positive case
+  Decided by the project owner on 2026-11-16 and **approved by the supervisor** (reported by the
+  project owner on 2026-11-17); `check --v2` and `freeze` enforce it. At least 1 positive case
   per capability in each language is the aim and only warns. **Limitation:** with 3 positive cases a
   capability's own recall can only be 0, 33, 67 or 100%, and "2 of 3" has a 95% interval of
   roughly 21–94%, so per-capability results are **indicative**; the official claim stays overall
@@ -115,8 +114,20 @@ Recorded here so no rule changes silently. Tooling: [`eval/project-suggest/v2-ki
   proposed labels, and are reported separately from the human-only result. They enter the official
   result only with the supervisor's explicit approval; if they ever do, human-only and combined
   results are reported side by side with the origin of each case. A separate AI-written
-  **diagnostic** robustness set never enters any metric, tuning, regression floor or decision. The
-  files and the rules that enforce this come with Tasks 38b and 38c, and this section will name them.
+  **diagnostic** robustness set never enters any metric, tuning, regression floor or decision (Task 38c).
+  The supervisor approved this approach as a whole, including the 3-positive-cases rule above
+  (reported by the project owner on 2026-11-17).
+- **Task 38b files.** `eval/project-suggest/ai-drafts/drafts.json`: 40 drafts (20 Arabic, 20 English),
+  text only, `writtenBy: "ai"`, model and method recorded. `ai-drafts/claude/`: Claude's proposed labels
+  with reasons and its self-review; reviewers do not open them before their own sheets are handed in.
+  Reviewers get the text only (no category, no proposed label), decide keep / edit / reject, and label
+  independently (`ai-review-sheet`). `import-ai-review` builds **`testset-ai-v3.json`** with both
+  reviewers' decisions and labels and Cohen's kappa on the drafts neither rejected; `resolve-ai-review`
+  records the final decision, text and labels, moves rejected drafts to `rejected` (kept, never
+  evaluated), records how many were kept, edited and rejected, and only then compares Claude's
+  proposed labels with the final labels. Safeguards for the human set: `import-v2` refuses any
+  Claude-drafted text, `check --v2` treats one as a copy, and `import-ai-review` refuses to write
+  `testset-v2.json`.
   `testset-v2.json` itself stays human-written: rule 1 of this section is unchanged.
 
 ## 5. When a set is frozen
