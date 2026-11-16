@@ -137,6 +137,12 @@ describe('plain copy on the remaining screens (Task 28)', () => {
     expect(DECLARED_PREFERENCE_SCHEMES.careerInterest.options.find(o => o.id === saved.declaredPreferences.careerInterest).label.en).toBe('Building and fixing things')
   })
 
+  it('the Interests consent keeps its meaning in plain words: what, from what, where, withdraw, delete (supervisor approval)', () => {
+    expect(copy.en.screens.insight.consent).toBe('I agree that KAMIN builds my interests profile from my choices, here in this browser. I can withdraw this consent and delete my choices later.')
+    expect(copy.ar.screens.insight.consent).toBe('أوافق على أن يبني كامن ملف اهتماماتي من اختياراتي، هنا في هذا المتصفح، ويمكنني سحب موافقتي وحذف اختياراتي لاحقًا.')
+    for (const lang of ['ar', 'en']) expect(jargonIn(copy[lang].screens.insight.consentGranted)).toEqual([])
+  })
+
   it('the research notes shown on Interests & goal are in plain words', () => {
     for (const inst of Object.values(PSYCHOMETRIC_INSTRUMENTS)) for (const lang of ['ar', 'en']) expect(jargonIn(inst.notes[lang]), `${inst.id} ${lang}`).toEqual([])
   })

@@ -24,7 +24,7 @@ export default function StudentInsight({ lang, state, setState, log, onGoal, onE
   const Arrow = lang==='ar' ? ArrowLeft : ArrowRight
   const grant = () => {
     if(!agree) return
-    setState(s=>({...s,consents:{...s.consents,insight:true},insight:{...emptyInsightState(),...(s.insight||{})},audit:[{label:tr(lang,'منح موافقة بصمة الطالب 360','Student 360 consent granted'),ts:Date.now()},...s.audit]}))
+    setState(s=>({...s,consents:{...s.consents,insight:true},insight:{...emptyInsightState(),...(s.insight||{})},audit:[{label:copy[lang].screens.insight.consentGranted,ts:Date.now()},...s.audit]}))
   }
   const updatePreference = (schemeId,optionId) => {
     setState(s=>{
@@ -44,7 +44,7 @@ export default function StudentInsight({ lang, state, setState, log, onGoal, onE
       <article><Waypoints aria-hidden="true"/><strong>{tr(lang,'شاهد كيف تتصل المعلومات','See the connections')}</strong><span>{tr(lang,'الاهتمامات والقيم وأسلوب العمل تضيف سياقًا لتفسير المسارات؛ ولا تثبت مهارة.','Interests, values and work style add context to pathway explanations; they do not prove a skill.')}</span></article>
       <article><ShieldCheck aria-hidden="true"/><strong>{tr(lang,'ملف تملكه أنت','A profile you control')}</strong><span>{tr(lang,'معالجة محلية، وحفظ على الجهاز باختيارك، وسحب مستقل لهذه الموافقة.','Local processing, optional device saving and separate consent withdrawal.')}</span></article>
     </div>
-    <label className="insight-consent"><input type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)}/><span>{tr(lang,'أوافق على بناء ملف Person 360 باستخدام اختياراتي محليًا في المتصفح، ويمكنني سحب موافقتي وحذفها لاحقًا.','I consent to building my Person 360 profile using my choices locally in the browser. I can withdraw this consent and delete them later.')}</span></label>
+    <label className="insight-consent"><input type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)}/><span>{S.consent}</span></label>
     <button className="button primary" disabled={!agree} onClick={grant}>{tr(lang,'ابدأ بصمتي','Start my profile')}<Arrow size={18}/></button>
     <p className="profile-optional-note">{tr(lang,'هذه أسئلة اختيارية للتعريف بنفسك، وليست اختبارًا أو تشخيصًا نفسيًا.','These optional questions describe your preferences; they are not a test or psychological diagnosis.')}</p>
   </div>

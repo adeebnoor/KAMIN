@@ -40,9 +40,6 @@ for(const lang of ['ar','en']){
 // Task 28: Interests & goal (before and after consent), Show connections (all three tabs), Matches (every
 // row opened) and Courses. Every <details> that is not "Technical details" is opened first, so what a
 // student can reach in one click is checked too; only text inside .tech-details may use the words.
-// Until the supervisor approves the new consent sentence (separate commit), the consent label is the
-// one exception.
-const CONSENT_PENDING_APPROVAL='.insight-consent'
 // `reveal`: selectors whose hidden content is read as if shown (Matches keeps every row's panel in the page).
 async function plainText(page,{skip=[],reveal=[]}={}){
  await settle(page)
@@ -71,7 +68,7 @@ for(const lang of ['ar','en']){
   await expect(page.locator('.profile-welcome-art')).toHaveCount(0)
   await expect(page.locator('.insight-privacy-grid svg:not([aria-hidden="true"])')).toHaveCount(0)
   await expect(page.locator('.insight-intro h2')).toHaveText(lang==='ar'?'اهتماماتك وهدفك':'Your interests and goal')
-  await expectNoJargon(page,'interests before consent',{skip:[CONSENT_PENDING_APPROVAL]})
+  await expectNoJargon(page,'interests before consent')
   await page.locator('.insight-consent input').check()
   await page.locator('.insight-intro .button.primary').click()
   await page.locator('input[type="radio"][name="careerInterest"][value="realistic"]').check()
@@ -87,7 +84,7 @@ for(const lang of ['ar','en']){
   await page.evaluate(()=>sessionStorage.clear())
   await openAppWindow(page,lang); await loadSample(page,lang); await approveSample(page,lang)
   await openAppView(page,'insight',lang)
-  await expectNoJargon(page,'interests (approved record)',{skip:[CONSENT_PENDING_APPROVAL]})
+  await expectNoJargon(page,'interests (approved record)')
 
   await openAppView(page,'studio',lang)
   await expectNoJargon(page,'show connections: network')

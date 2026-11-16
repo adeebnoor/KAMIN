@@ -176,8 +176,10 @@ export const copy = {
         noScore: 'لا توجد درجة رقمية',
         technical: { rule: 'إصدار قواعد المطابقة', graph: 'إصدار شبكة المهن', review: 'المصدر والمراجعة' },
       },
-      // Task 28: Interests & goal, in plain words. The consent sentence is not here (needs supervisor approval).
+      // Task 28: Interests & goal, in plain words. `consent` changed with supervisor approval (it names what is built).
       insight: {
+        consent: 'أوافق على أن يبني كامن ملف اهتماماتي من اختياراتي، هنا في هذا المتصفح، ويمكنني سحب موافقتي وحذف اختياراتي لاحقًا.',
+        consentGranted: 'منح موافقة ملف الاهتمامات',
         kicker: 'ابدأ من نفسك',
         title: 'اهتماماتك وهدفك',
         intro: 'اختر اهتماماتك وهدفك وأسلوب عملك، ويمكنك البدء دون سجل أكاديمي.',
@@ -482,8 +484,10 @@ export const copy = {
         noScore: 'No score is given',
         technical: { rule: 'Matching rules version', graph: 'Occupation network version', review: 'Source and review' },
       },
-      // Task 28: Interests & goal, in plain words. The consent sentence is not here (needs supervisor approval).
+      // Task 28: Interests & goal, in plain words. `consent` changed with supervisor approval (it names what is built).
       insight: {
+        consent: 'I agree that KAMIN builds my interests profile from my choices, here in this browser. I can withdraw this consent and delete my choices later.',
+        consentGranted: 'Interests profile consent granted',
         kicker: 'START WITH YOURSELF',
         title: 'Your interests and goal',
         intro: 'Pick your interests, goal and work style; you can start without a transcript.',
