@@ -6,6 +6,7 @@ import {catalogPage} from './catalog-page.mjs'
 import {pdplPage} from './pdpl-page.mjs'
 import {runsWherePage} from './runs-where-page.mjs'
 import {capstonePage} from './capstone-page.mjs'
+import {LEVEL_MEANINGS} from '../src/content/levelReasons.js'
 const card=(title,body)=>`<section class="k-doc-card"><h2>${title}</h2>${body}</section>`
 const p=s=>`<p>${s}</p>`
 const link=(file,label)=>`<a href="/${file}">${label}</a>`
@@ -99,8 +100,10 @@ for(const lang of ['ar','en']){
 }
 
 // Product review governance: local human decisions stay outside capability evidence.
+// Task 29: what the evidence levels mean: the same sentences as the app's "What do the levels mean?".
+const levelMeanings=lang=>{const m=LEVEL_MEANINGS[lang];return card(m.title,`<ul>${['none','limited','moderate','strong'].map(level=>`<li>${m[level]}</li>`).join('')}</ul>`+p(m.rule))}
 for(const lang of ['ar','en']){
- additions['methodology.html'][lang]+=governanceSection(lang)
+ additions['methodology.html'][lang]+=levelMeanings(lang)+governanceSection(lang)
  additions['validation.html'][lang]+=reviewMetricsSection(lang)
  additions['guide.html'][lang]+=reviewHelpSection(lang)
  additions['privacy.html'][lang]+=reviewPrivacySection(lang)

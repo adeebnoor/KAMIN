@@ -108,6 +108,16 @@ export function evidenceLevel({ grade, originalGrade, editedFields = [], assessm
   return { level, basis: 'academic', reasons, factors, version: EVIDENCE_LEVELS_VERSION }
 }
 
+// Task 29: the reasons that set the level, i.e. those whose cap equals the final level. It only
+// reads reasons evidenceLevel() already produced; the rules above are unchanged. Works for a
+// capability from inferSkills() ({ evidenceLevel, reasons }) and for one result ({ level, reasons }).
+// A strong level has no limiting reason.
+export function limitingReasons(skill) {
+  const level = skill?.evidenceLevel ?? skill?.level
+  if (!LEVELS.includes(level) || level === 'strong') return []
+  return (skill.reasons || []).filter(r => r.cap === level)
+}
+
 const LEVEL_LABEL = {
   strong: { ar: 'قرينة قوية', en: 'Strong clue' },
   moderate: { ar: 'قرينة متوسطة', en: 'Moderate clue' },

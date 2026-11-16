@@ -31,6 +31,24 @@ for(const lang of ['ar','en']){
    await expect(page.getByTestId('dashboard-more')).not.toHaveAttribute('open','')
   })
 
+  // Task 29: the whole capability card (its bottom edge too) and the next-step card fit the app window's
+  // visible area, which ends above the browser viewport (the window is inset). Measured once the page has
+  // settled and the student has closed "What changed", as on every later visit.
+  test('the capability card and the next-step card fit inside the visible app window at 1366×768',async({page})=>{
+   await approveDemo(page)
+   await page.getByTestId('dashboard-alert').getByRole('button',{name:t.hide}).click()
+   await expect(page.getByTestId('what-changed')).toHaveCount(0)
+   await page.evaluate(()=>document.fonts.ready)
+   const area=await page.locator('.app-content-wrap').boundingBox()
+   const inside=async(locator,name)=>{const box=await locator.boundingBox();expect(box.y,name+' top').toBeGreaterThanOrEqual(area.y);expect(box.y+box.height,name+' bottom').toBeLessThanOrEqual(area.y+area.height)}
+   await inside(page.locator('.capability-list'),'capability card')
+   await inside(page.getByTestId('next-step-card'),'next-step card')
+   const rows=page.locator('.capability-row')
+   await expect(rows).toHaveCount(5)
+   for(let i=0;i<5;i++)await inside(rows.nth(i),'row '+(i+1))
+   await inside(page.locator('.level-legend > summary'),'legend')
+  })
+
   test('never two alerts: what changed (with the save offer inside), then the save offer, then nothing',async({page})=>{
    await approveDemo(page)
    const alerts=page.getByTestId('dashboard-alert')

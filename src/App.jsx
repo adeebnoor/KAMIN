@@ -589,7 +589,7 @@ function KaminApp({ lang, setLang, onClose, entry = 'default', knowledgeSearch =
             <Dashboard lang={lang} state={state} skills={skills} matches={matches}
               change={['approve','recompute'].includes(changeSummary?.type)&&changeSummary.ts!==dismissedChangeTs?changeSummary:null} onDismissChange={()=>setDismissedChangeTs(changeSummary?.ts??null)}
               offerSave={!state.localPersistence&&!persistenceDismissed} onKeep={()=>changePersistence(true)} onNotNow={()=>setPersistenceDismissed(true)}
-              expandAll={view==='skills'} onOpenMyData={()=>setView('mydata')} onCollege={changeCollege} onChooseGoal={chooseGoal} onOpenNext={()=>navigate('next')}
+              expandAll={view==='skills'} onOpenMyData={()=>setView('mydata')} onUpload={()=>setView('start')} onCollege={changeCollege} onChooseGoal={chooseGoal} onOpenNext={()=>navigate('next')}
               projectsFor={id=>projectsForSkill(state.projects,id)} verifiedIds={verifiedSkillIds(state.credentials)}
               awaiting={awaitingEvidence(state.courses,{college:state.college})}
               projectPanel={<ProjectEvidencePanel compact lang={lang} projects={state.projects||[]} onSave={saveProject} onRemove={removeProject}/>}
