@@ -5,13 +5,18 @@
 //   tune   <dev-set.json>              choose the embedding threshold on the development set only
 //   run    <set.json> [--method lexicon|embedding|improved|all]
 //   compare <set.json> [more sets]    baseline vs MiniLM vs improved → results/<date>-comparison.md
+// Task 38 · the human test-set kit (see eval/project-suggest/v2-kit/GUIDE.md):
+//   labels-sheet <cases.csv> <out.csv>  a blank labels sheet (ids + texts) for one reviewer
+//   coverage <cases.csv | set.json>     live coverage: cases per language/category, cases per capability
+//   import-v2 <cases.csv> <labelsA.csv> <labelsB.csv> --reviewer-a <role> --reviewer-b <role> [--set <file>] [--report <md>] [--replace]
+//   resolve-v2 <resolved.csv> [--set <file>] [--report <md>]
 // Output of run: eval/project-suggest/results/<date>-<method>.{json,csv,md}
 // No external APIs, no network calls: methods use the browser's own modules and the pinned
 // local model files. See docs/EVALUATION_PROTOCOL.md.
 import { execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { HARNESS_VERSION, assertLockMatches, assertNotFrozen, checkSet, checkSetV2, fileSha256, loadSet, lockPathFor, readLock, score, toCsv, toMarkdown } from './lib.mjs'
+import { HARNESS_VERSION, assertLockMatches, assertNotFrozen, casesFromCsv, checkSet, checkSetV2, coverageReport, disagreementsMarkdown, fileSha256, importV2, labelsSheet, loadSet, lockPathFor, readLock, resolveV2, score, toCsv, toMarkdown } from './lib.mjs'
 import { embedding, improved, lexicon, pickAbove, sentenceScores } from './methods.mjs'
 
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
@@ -159,12 +164,14 @@ function freeze() {
   console.log(`frozen ${lock.file} sha256 ${lock.sha256} → ${path.relative('.', lockPathFor(file))}`)
 }
 
-// Texts of the development and v1 sets, which a v2 case must not repeat.
+// Texts of the development, v1 and ai-v2 sets, which a v2 case must not copy (Task 38 added ai-v2).
+// They are read from the harness folder, where the sets live, whichever file is being checked.
+const OTHER_SETS = ['dev-set.json', 'testset.json', 'testset-ai-v2.json']
 function otherTexts(file) {
   const out = []
-  for (const name of ['dev-set.json', 'testset.json']) {
-    const other = path.join(path.dirname(file), name)
-    if (existsSync(other) && path.resolve(other) !== path.resolve(file)) out.push(...loadSet(other).cases.map(c => c.text))
+  for (const name of OTHER_SETS) {
+    const other = path.join(HERE, name)
+    if (existsSync(other) && path.resolve(other) !== path.resolve(file || '')) out.push(...loadSet(other).cases.map(c => ({ set: name, id: c.id, text: c.text })))
   }
   return out
 }
@@ -178,8 +185,76 @@ function check() {
   const lock = readLock(file)
   console.log(`${path.basename(file)}: ${set.cases.length} cases (ar ${result.counts.ar}, en ${result.counts.en}) · sha256 ${fileSha256(file)} · ${lock ? `frozen ${lock.frozenAt}${lock.sha256 === fileSha256(file) ? '' : ' — CHANGED SINCE FREEZE'}` : 'not frozen'}`)
   if (result.agreement) console.log(`agreement: observed ${result.agreement.observed == null ? 'n/a' : result.agreement.observed.toFixed(3)}, Cohen's kappa ${result.agreement.kappa == null ? 'n/a' : result.agreement.kappa.toFixed(3)}, exact-case ${result.agreement.exactCaseAgreement == null ? 'n/a' : result.agreement.exactCaseAgreement.toFixed(3)}`)
+  if (result.warnings?.length) console.log(`${result.warnings.length} warning(s) (they do not block freezing):\n- ${result.warnings.join('\n- ')}`)
   if (result.errors.length) fail(`${result.errors.length} problem(s):\n- ${result.errors.join('\n- ')}`)
   console.log('OK')
+}
+
+// ---- Task 38 · the v2 kit ----------------------------------------------------------------------
+const V2_SET = path.join(HERE, 'testset-v2.json')
+const REPORT = path.join(HERE, 'v2-kit', 'disagreements.md')
+const readText = f => { if (!f || !existsSync(f)) fail(`${f || 'a file'} does not exist.`); return readFileSync(f, 'utf8') }
+const refuseFrozen = f => { if (readLock(f)) fail(`REFUSED: ${path.basename(f)} is frozen; a frozen set is never edited.`) }
+const positional = () => { const out = []; for (let i = 0; i < rest.length; i++) { if (rest[i].startsWith('--')) { if (!['--replace'].includes(rest[i])) i++; continue } out.push(rest[i]) } return out }
+const textFlag = name => { const v = flag(name, ''); return v === true ? '' : v }
+function summary(set, target) {
+  const result = checkSetV2({ meta: set, cases: set.cases }, { otherTexts: otherTexts(target) })
+  const a = set.agreement || {}
+  console.log(`agreement: ${a.decisions} case × capability decisions, observed ${a.observed}, Cohen's kappa ${a.kappa}, exact-case ${a.exactCaseAgreement}`)
+  console.log(coverageReport(set.cases).text)
+  if (result.warnings.length) console.log(`\n${result.warnings.length} warning(s):\n- ${result.warnings.join('\n- ')}`)
+  console.log(result.errors.length ? `\ncheck --v2: ${result.errors.length} problem(s) before it can be frozen:\n- ${result.errors.join('\n- ')}` : '\ncheck --v2: OK. Ready to freeze (eval.mjs freeze).')
+}
+
+function labelsSheetCommand() {
+  const [out] = positional()
+  if (!file || !out) fail('usage: eval.mjs labels-sheet <cases.csv> <out.csv>')
+  if (existsSync(out)) fail(`${out} exists; choose a new file name (a reviewer's sheet is never overwritten).`)
+  const { cases, errors } = casesFromCsv(readText(file))
+  if (errors.length) fail(`${errors.length} problem(s) in the cases sheet:\n- ${errors.join('\n- ')}`)
+  writeFileSync(out, labelsSheet(cases))
+  console.log(`labels sheet with ${cases.length} cases → ${out}`)
+}
+
+function coverageCommand() {
+  if (!file) fail('usage: eval.mjs coverage <cases.csv | set.json>')
+  if (file.endsWith('.json')) { console.log(coverageReport(loadSet(file).cases).text); return }
+  const { cases, targets, errors } = casesFromCsv(readText(file))
+  if (errors.length) console.log(`${errors.length} problem(s) in the cases sheet:\n- ${errors.join('\n- ')}\n`)
+  console.log(coverageReport(cases, { targets }).text)
+}
+
+function importCommand() {
+  const [labelsA, labelsB] = positional()
+  if (!file || !labelsA || !labelsB) fail('usage: eval.mjs import-v2 <cases.csv> <labelsA.csv> <labelsB.csv> --reviewer-a <role> --reviewer-b <role> [--set <file>] [--report <md>] [--replace]')
+  const target = flag('set', V2_SET), report = flag('report', REPORT)
+  refuseFrozen(target)
+  const previous = existsSync(target) ? JSON.parse(readFileSync(target, 'utf8')) : {}
+  if ((previous.cases || []).some(c => c.labels?.adjudication) && !rest.includes('--replace')) fail(`REFUSED: ${path.basename(target)} already has resolved labels; importing again would lose them. Add --replace if that is intended.`)
+  const { cases: _cases, ...base } = previous
+  const { set, errors, warnings } = importV2({ casesCsv: readText(file), labelsACsv: readText(labelsA), labelsBCsv: readText(labelsB), reviewers: { A: textFlag('reviewer-a'), B: textFlag('reviewer-b') }, base })
+  for (const w of warnings) console.log(`warning: ${w}`)
+  if (errors.length) fail(`Nothing written: ${errors.length} problem(s):\n- ${errors.join('\n- ')}`)
+  writeFileSync(target, JSON.stringify(set, null, 2) + '\n')
+  mkdirSync(path.dirname(report), { recursive: true })
+  writeFileSync(report, disagreementsMarkdown(set, { date: today() }) + '\n')
+  console.log(`imported ${set.cases.length} cases → ${path.relative('.', target)}; disagreements → ${path.relative('.', report)}`)
+  summary(set, target)
+}
+
+function resolveCommand() {
+  if (!file) fail('usage: eval.mjs resolve-v2 <resolved.csv> [--set <file>] [--report <md>]')
+  const target = flag('set', V2_SET), report = flag('report', REPORT)
+  refuseFrozen(target)
+  const current = JSON.parse(readText(target))
+  if (!current.cases?.length) fail(`${path.basename(target)} has no cases; run import-v2 first.`)
+  const { set, errors } = resolveV2(current, readText(file))
+  if (errors.length) fail(`Nothing written: ${errors.length} problem(s):\n- ${errors.join('\n- ')}`)
+  writeFileSync(target, JSON.stringify(set, null, 2) + '\n')
+  mkdirSync(path.dirname(report), { recursive: true })
+  writeFileSync(report, disagreementsMarkdown(set, { date: today() }) + '\n')
+  console.log(`resolved → ${path.relative('.', target)}; disagreements → ${path.relative('.', report)}`)
+  summary(set, target)
 }
 
 try {
@@ -188,5 +263,9 @@ try {
   else if (command === 'tune') await tune()
   else if (command === 'freeze') freeze()
   else if (command === 'check') check()
-  else fail('usage: eval.mjs check|freeze|tune|run <set.json> [options]')
+  else if (command === 'labels-sheet') labelsSheetCommand()
+  else if (command === 'coverage') coverageCommand()
+  else if (command === 'import-v2') importCommand()
+  else if (command === 'resolve-v2') resolveCommand()
+  else fail('usage: eval.mjs check|freeze|tune|run|compare|labels-sheet|coverage|import-v2|resolve-v2 <file> [options]')
 } catch (error) { fail(error.message) }

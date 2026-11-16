@@ -80,6 +80,41 @@ quality of an assistant, not a student.
   and Cohen's kappa — and copied into the set's `agreement` field before freezing.
 - The capability vocabulary is the catalog in `src/data.js`.
 
+### Changes to this section (Task 38, 2026-11-16)
+
+Recorded here so no rule changes silently. Tooling: [`eval/project-suggest/v2-kit/`](../eval/project-suggest/v2-kit/GUIDE.md).
+
+- **Categories** are `direct`, `synonym`, `tech-name`, `multi`, `should-abstain`, `dialect` (the
+  Task 38 list, also used by `testset-ai-v2.json`); `mixed` is still accepted for older files.
+- **New rule: every capability in at least 3 cases** of the official set (agreed labels, Arabic and
+  English together), so that every capability is tested at all. Decided by the project owner on
+  2026-11-16; `check --v2` enforces it, so the set cannot be frozen without it. *To be confirmed by
+  the supervisor* (the approval reported on 2026-11-16 named Claude's role, below, not this rule). At
+  least 1 case per capability in each language is the aim and only warns. **Limitation:** with 3
+  cases a capability's own recall can only be 0, 33, 67 or 100%, and "2 of 3" has a 95% interval of
+  roughly 21–94%, so per-capability results are **indicative**; the official claim stays overall
+  precision, recall and F1 per language.
+- **Copy and language checks** (`check --v2`): a text equal to one in the development, v1 **or
+  ai-v2** set after normalising punctuation, letter case and Arabic spelling variants blocks
+  freezing (v1 and dev were already checked, on the exact text); a text close to one of them (word
+  or character overlap above a fixed threshold) is a warning; a case whose letters are mostly in
+  the other language's script blocks freezing.
+- **How the set is built:** writers fill `cases-template.csv`; each reviewer labels a separate copy
+  of the labels sheet without seeing the other's or the writer's target; `import-v2` records both
+  label sets and the agreement (Cohen's kappa, observed and exact-case agreement) and lists the
+  disagreements; `resolve-v2` records the agreed labels and the reason. The writers' `target`
+  column is used for coverage planning only and is never imported.
+- **Claude-drafted cases (approved by the supervisor, as reported by the project owner on
+  2026-11-16).** Claude may write, review and evaluate test-case drafts. They are **not** part of
+  `testset-v2.json`: they live in their own files with their origin on every case
+  (`writtenBy: "ai"`), are validated and labelled by two human reviewers who do not see Claude's
+  proposed labels, and are reported separately from the human-only result. They enter the official
+  result only with the supervisor's explicit approval; if they ever do, human-only and combined
+  results are reported side by side with the origin of each case. A separate AI-written
+  **diagnostic** robustness set never enters any metric, tuning, regression floor or decision. The
+  files and the rules that enforce this come with Tasks 38b and 38c, and this section will name them.
+  `testset-v2.json` itself stays human-written: rule 1 of this section is unchanged.
+
 ## 5. When a set is frozen
 
 `testset-v2.json` is frozen with `eval.mjs freeze` once `check --v2` passes and the agreement is
