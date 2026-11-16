@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { TABS, pageName, sectionOf } from '../src/navigation.js'
-import { APP_VIEWS, approveSample, loadSample, openAppView, openAppWindow } from './nav.js'
+import { APP_VIEWS, approveSample, loadSample, openAppView, openAppWindow, INSIGHT_CONSENT } from './nav.js'
 
 const OPEN = { ar: /افتح مساحة العمل/, en: /Open workspace/ }
 const CLOSE = { ar: 'إغلاق', en: 'Close' }
@@ -88,7 +88,7 @@ test('?start=sample is used once: after approving, a refresh shows the dashboard
 
 test('start=profile and view=knowledge are used once and removed from the URL', async ({ page }) => {
   await page.goto('/en/?start=profile')
-  await expect(page.getByRole('checkbox', { name: /I consent to building my Person 360/ })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: INSIGHT_CONSENT.en })).toBeVisible()
   expect(new URL(page.url()).searchParams.has('start')).toBe(false)
   expect(appParam(page)).toBe('insight')
   await page.goto('/en/?view=knowledge')

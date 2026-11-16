@@ -146,6 +146,8 @@ export const copy = {
       },
       // Task 23: My next step → Matches as a short list.
       matches: {
+        kicker: 'من ملفك إلى مسارك',
+        title: 'فرصك وأسبابها',
         groups: { fits: 'تناسبك', conditional: 'تناسبك بشروط', later: 'ليس الآن' },
         type: { job: 'وظيفة', training: 'تدريب' },
         showMore: 'اعرض {n} أخرى',
@@ -165,6 +167,42 @@ export const copy = {
         openCompare: 'قارن ({n}) ←',
         comparePathways: 'قارن المسارات',
         compareCourses: 'قارن الدورات',
+        // Task 28: the opened row in plain words; versions and review data under "Technical details".
+        supports: 'ما يدعم هذا المسار',
+        evidencePaths: 'كيف تقود مقرراتك إلى هنا',
+        evidenceFallback: 'دليل',
+        related: 'مهن مرتبطة',
+        pathCount: '{n} من {total} من المتطلبات لها مسار دليل · هذا عدّ وليس درجة',
+        noScore: 'لا توجد درجة رقمية',
+        technical: { rule: 'إصدار قواعد المطابقة', graph: 'إصدار شبكة المهن', review: 'المصدر والمراجعة' },
+      },
+      // Task 28: Interests & goal, in plain words. The consent sentence is not here (needs supervisor approval).
+      insight: {
+        kicker: 'ابدأ من نفسك',
+        title: 'اهتماماتك وهدفك',
+        intro: 'اختر اهتماماتك وهدفك وأسلوب عملك، ويمكنك البدء دون سجل أكاديمي.',
+        builderKicker: 'ملفك يتشكل باختياراتك',
+        builderTitle: 'اهتماماتك وهدفك',
+        builderIntro: 'اختر ما يشبهك الآن؛ «لم أحدد بعد» إجابة مقبولة، وكل سؤال اختياري.',
+        technical: { interests: 'تتبع هذه الخيارات الستة مجالات الاهتمام في نموذج هولاند (RIASEC). أنت تختار واحدًا بنفسك؛ وليس درجة اختبار.' },
+      },
+      // Task 28: My next step → Show connections, in plain words. Rule ids and versions under "Technical details".
+      studio: {
+        kicker: 'افهم · استكشف · خطط',
+        title: 'شبكتي ومساعد القرار',
+        intro: 'استكشف شبكة اهتماماتك وأهدافك وتفضيلاتك وأدلتك، ثم افهم علاقتها بالمسار الذي تختاره.',
+        basis: 'مبني على قواعد ثابتة وروابط المقررات على جهازك، دون نموذج محادثة خارجي.',
+        linkKicker: 'كيف صُنع هذا الرابط',
+        linkTitle: 'ما الذي ربطه كامن؟',
+        ruleJoin: 'يجمع كامن المعلومتين عبر ما تشتركان فيه ليربطك بالمسار.',
+        linkStep: '٣ · الرابط الناتج',
+        noLink: 'لا يوجد رابط داعم لهذا المسار من مدخلاتك الحالية. أضف اهتمامًا أو هدفًا مناسبًا أو دليلًا قابلًا للمراجعة.',
+        technical: {
+          rule: 'القاعدة: {rule} · {version}',
+          graphs: 'المدخلات، والمعرفة المرجعية، والاستنتاجات في رسوم RDF منفصلة. ملف JSON-LD محلي غير مشفّر يحتوي بيانات الملف المعروض ومصادر العلاقات.',
+          download: 'تنزيل الشبكة بصيغة JSON-LD',
+          engine: 'المحرك الحالي قواعد JavaScript محددة. لا يشغّل استدلال OWL عامًا. استعلامات SPARQL متاحة في مستكشف المعرفة؛ مطابقة أشخاص حقيقيين غير مفعّلة.',
+        },
       },
       review: {
         title: 'راجع قبل الاعتماد',
@@ -414,6 +452,8 @@ export const copy = {
       },
       // Task 23: My next step → Matches as a short list.
       matches: {
+        kicker: 'FROM YOUR PROFILE TO A PATHWAY',
+        title: 'Your matches and why',
         groups: { fits: 'Fits you', conditional: 'Fits with conditions', later: 'Not for now' },
         type: { job: 'Job', training: 'Training' },
         showMore: 'Show {n} more',
@@ -433,6 +473,42 @@ export const copy = {
         openCompare: 'Compare ({n}) →',
         comparePathways: 'Compare pathways',
         compareCourses: 'Compare courses',
+        // Task 28: the opened row in plain words; versions and review data under "Technical details".
+        supports: 'What supports this pathway',
+        evidencePaths: 'How your courses lead here',
+        evidenceFallback: 'Evidence',
+        related: 'Related occupations',
+        pathCount: '{n} of {total} requirements have an evidence path · a count, not a score',
+        noScore: 'No score is given',
+        technical: { rule: 'Matching rules version', graph: 'Occupation network version', review: 'Source and review' },
+      },
+      // Task 28: Interests & goal, in plain words. The consent sentence is not here (needs supervisor approval).
+      insight: {
+        kicker: 'START WITH YOURSELF',
+        title: 'Your interests and goal',
+        intro: 'Pick your interests, goal and work style; you can start without a transcript.',
+        builderKicker: 'YOUR CHOICES SHAPE YOUR PROFILE',
+        builderTitle: 'Your interests and goal',
+        builderIntro: 'Choose what fits you now; “Undecided” is a fine answer and every question is optional.',
+        technical: { interests: 'These six choices follow the Holland (RIASEC) interest areas. You pick one yourself; it is not a test score.' },
+      },
+      // Task 28: My next step → Show connections, in plain words. Rule ids and versions under "Technical details".
+      studio: {
+        kicker: 'UNDERSTAND · EXPLORE · PLAN',
+        title: 'My network & decision guide',
+        intro: 'Explore your interests, goals, preferences and evidence, then understand their relationship to your chosen pathway.',
+        basis: 'Based on fixed rules and course links on your device, without an outside chat model.',
+        linkKicker: 'HOW THIS LINK WAS MADE',
+        linkTitle: 'What did KAMIN connect?',
+        ruleJoin: 'KAMIN joins the two facts through what they share and links you to the pathway.',
+        linkStep: '3 · THE LINK',
+        noLink: 'No supporting link can be made for this pathway from what you entered so far. Add a relevant interest, goal or evidence you can review.',
+        technical: {
+          rule: 'Rule: {rule} · {version}',
+          graphs: 'Inputs, reference knowledge and conclusions are separated into named RDF graphs. This unencrypted local JSON-LD file contains the displayed profile and relationship sources.',
+          download: 'Download graph as JSON-LD',
+          engine: 'The current engine runs bounded JavaScript rules. General OWL reasoning is not implemented. SPARQL queries are available in the knowledge explorer; real person-to-person matching is not enabled.',
+        },
       },
       review: {
         title: 'Review before approval',

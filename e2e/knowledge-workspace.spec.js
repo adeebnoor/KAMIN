@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import { openView } from './nav.js'
+import { openView, INSIGHT_CONSENT } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 async function openLab(page){
   await page.goto('/?lang=ar')
@@ -48,7 +48,7 @@ test('SERVICE and updates are blocked before any external request',async({page})
 test('personal queries require fresh local permission and clearing it removes the visible results',async({page})=>{
   await page.goto('/?lang=ar')
   await page.getByRole('button',{name:'ابدأ بناء ملفك',exact:true}).first().click()
-  await page.getByRole('checkbox',{name:/أوافق على بناء ملف Person 360/}).check()
+  await page.getByRole('checkbox',{name:INSIGHT_CONSENT.ar}).check()
   await page.getByRole('button',{name:'ابدأ بصمتي',exact:true}).click()
   await expect(page.getByLabel('درجة هيكلة العمل')).toBeHidden()
   await page.locator('input[type="radio"][name="goal"][value="data"]').check()

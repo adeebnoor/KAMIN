@@ -45,8 +45,8 @@ function graphCapabilitySummary(path,target,lang){
     : path?.capabilityLabel?.[lang]||path?.capabilityLabel?.ar||path?.capabilityLabel?.en||path?.capabilityKey
   const title=target.title?.[lang]||target.title?.ar||target.title?.en||target.id
   return text(
-    `المسار الدلالي: ${course} → ${capability} → ${title}.`,
-    `Semantic path: ${course} → ${capability} → ${title}.`,
+    `مسار الدليل: ${course} → ${capability} → ${title}.`,
+    `Evidence path: ${course} → ${capability} → ${title}.`,
     lang,
   )
 }
@@ -144,8 +144,8 @@ function judgeGraphTarget(profile,target,lang='ar'){
     })
   }
   if(goalMatch===true) support.push(text(
-    'هدفك المصرح به متصل بهذا المسار داخل الرسم الدلالي.',
-    'Your declared goal is connected to this pathway in the semantic graph.',
+    'هدفك المصرح به مرتبط بهذا المسار في كتالوج كامن.',
+    'Your declared goal is linked to this pathway in the KAMIN catalog.',
     lang,
   ))
   else if(goalMatch===false) limits.push(text(

@@ -587,6 +587,9 @@ input,select{border:1px solid #cad6e1;background:#fff;border-radius:9px;padding:
 .saved-note{display:flex;gap:var(--space-1);align-items:center;margin:var(--space-2) 0 0;color:#275c4e;font-size:.82rem}
 /* Task 12: technical terms live only in a closed "Technical details" block */
 .tech-details{margin:var(--space-1) 0 0;font-size:.8rem;color:var(--muted)}.tech-details summary{cursor:pointer;font-weight:700;color:var(--navy);width:max-content;max-width:100%}.tech-details>div{margin-top:var(--space-1);line-height:1.6;overflow-wrap:anywhere}
+/* Task 28: the reviewer data moved under "Technical details" (Matches row, interest codes). */
+.tech-details dl{display:grid;gap:var(--space-1);margin:0}.tech-details dt{font-weight:700;color:var(--navy)}.tech-details dd{margin:0}.tech-details ul{margin:var(--space-1) 0 0;padding-inline-start:var(--space-4)}
+
 /* Task 27: "Consent, saving & deletion" as one status card and five sections (<details>), each with a status line */
 .ownership-panel .panel-head{margin-bottom:var(--space-2)}.ownership-panel .panel-head h3{margin:0}
 .privacy-status-lines{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-1)}.privacy-status-lines li{line-height:1.6}.privacy-status-lines span{color:var(--muted)}.privacy-status-lines strong{color:var(--navy)}

@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test'
-import { openView, reloadLanding, openPrivacySection } from './nav.js'
+import { openView, reloadLanding, openPrivacySection, INSIGHT_CONSENT } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 
 async function start(page,lang='ar'){
   await page.goto(`/?lang=${lang}`)
   await page.getByRole('button',{name:lang==='ar'?'ابدأ بناء ملفك':'Build your profile',exact:true}).first().click()
-  await page.getByRole('checkbox',{name:lang==='ar'?/أوافق على بناء ملف Person 360/:/I consent to building my Person 360/}).check()
+  await page.getByRole('checkbox',{name:INSIGHT_CONSENT[lang]}).check()
   await page.getByRole('button',{name:lang==='ar'?'ابدأ بصمتي':'Start my profile',exact:true}).click()
 }
 async function enable(page){
