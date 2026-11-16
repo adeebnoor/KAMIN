@@ -24,3 +24,6 @@ public/tokens.css
 
 visual-candidates/
 review-candidates/
+
+# Task 38: writers' and reviewers' sheets stay private until import-v2 (never committed).
+eval/project-suggest/v2-kit/work/

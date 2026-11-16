@@ -7,6 +7,7 @@
   - `cce60c0`: **Needs supervisor approval.** The Interests & goal consent sentence and its usage-log line, and the tests that name it. Reverting this commit alone restores the old sentence.
   - The page-and-log commit: `public/tests.html` from CI run 43929320708's reports with `cce60c0` checked out, the Linux page-length numbers, this log.
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/39 (base `main`).
+- **Merged:** 2026-11-16 19:20 UTC, after the supervisor approved the consent wording in `cce60c0` and with the project owner's approval. Merge commit `eb8bbb09c8a6a282c5d3c2d3e2752524206b1605` (parents `9eed3f8`, the previous `main`, and `b9ea10c`, this branch); its tree is identical to `b9ea10c`. Post-merge CI on `main`: run 43938325034 ("Kamin Quality Gate", push on `eb8bbb0`), success: unit 454 / 454, browser 660 / 660 (0 on retry), visual 96 / 96. Recorded from the Task 38 branch (`main` is never pushed to directly).
 - **Size:** `2fa4423` 32 files, +398 / −94 (no new source file); `cce60c0` 5 files, +17 / −10.
 - **Supervisor approval needed:** yes, for `cce60c0` only (the consent sentence names what the student consents to). Everything else is wording outside consent and trust messages.
 
