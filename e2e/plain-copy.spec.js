@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import { openView, reloadLanding } from './nav.js'
+import { openView, reloadLanding, forEachPrivacySection } from './nav.js'
 import { TECHNICAL_TERMS } from '../src/content/plainTerms.js'
 
 // Task 12: the start, review, dashboard and My data screens show no developer terms outside a
@@ -25,9 +25,10 @@ for(const lang of ['ar','en']){
   await expect(page.locator('.capability-list')).toBeVisible()
   await expectPlain(page,'dashboard')
   await openView(page,t.data); await expectPlain(page,'my data')
-  await openView(page,t.privacy); await expect(page.getByTestId('credential-import')).toBeVisible(); await expectPlain(page,'privacy')
+  // Task 27: the privacy page folds its blocks into five sections; each one is read open, as before the whole page was.
+  await openView(page,t.privacy); await forEachPrivacySection(page,async id=>{if(id==='backup')await expect(page.getByTestId('credential-import')).toBeVisible();await expectPlain(page,`privacy: ${id}`)})
   // the technical explanation is still there, one click away
-  const details=page.locator('.tech-details').first()
+  const details=page.locator('[data-privacy-section][open] .tech-details').first()
   await details.locator('summary').click()
   await expect(details).toContainText(/JSON-LD|AES-GCM|IndexedDB/)
   await reloadLanding(page)

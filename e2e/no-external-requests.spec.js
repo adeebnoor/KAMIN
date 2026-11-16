@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { openSection, openTab } from './nav.js'
+import { openSection, openTab, openPrivacySection } from './nav.js'
 import { RUNTIME_MANIFEST } from '../src/content/runtimeManifest.js'
 
 // Task 16 · the main journey against the production build (`npm run preview` of `npm run build`,
@@ -54,12 +54,14 @@ test('the main journey makes no request outside the app and triggers no CSP viol
  await openSection(page,'home')
  await page.getByRole('button',{name:'نعم، احتفظ بملفي'}).click()
  await openSection(page,'my-data'); await openTab(page,'الموافقات والحفظ والحذف')
+ await openPrivacySection(page,'backup') // Task 27
  const pass='synthetic passphrase 2026'
  await page.getByLabel('عبارة المرور',{exact:true}).fill(pass); await page.getByLabel(/تأكيد العبارة/).fill(pass)
  const download=page.waitForEvent('download'); await page.getByRole('button',{name:/تنزيل نسخة مشفّرة/}).click()
  expect((await download).suggestedFilename()).toMatch(/\.kamin$/)
 
- // 5. The privacy screen links to "What runs where".
+ // 5. The privacy screen links to "What runs where" (Task 27: in the Delete section, next to the storage details).
+ await openPrivacySection(page,'delete')
  await page.getByTestId('runs-where-link').click()
  await expect(page.getByRole('heading',{level:1,name:'ما الذي يعمل وأين'})).toBeVisible()
 

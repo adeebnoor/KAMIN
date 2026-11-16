@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
-import { openView } from './nav.js'
+import { openView, openPrivacySection } from './nav.js'
 import { validate } from '../tests/helpers/miniJsonSchema.js'
 
 const schema = JSON.parse(readFileSync('src/pilot/study-file.schema.json', 'utf8'))
@@ -103,6 +103,7 @@ test('"delete everything" during the trial removes the profile, keeps the study 
   await page.getByRole('checkbox', { name: l.consent }).check()
   await page.getByRole('button', { name: l.approve }).last().click()
   await openView(page, 'الخصوصية')
+  await openPrivacySection(page, 'delete') // Task 27
   await page.getByRole('button', { name: /حذف بياناتي/ }).click()
   await expect(page.getByTestId('delete-study-kept')).toContainText('يبقى ملف الدراسة المجهول')
   await page.getByTestId('delete-everything-confirm').getByRole('button', { name: /نعم، احذف كل شيء من هذا الجهاز/ }).click()

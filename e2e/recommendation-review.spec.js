@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openMatch, openView, openOtherOptions, reloadLanding } from './nav.js'
+import { openMatch, openView, openOtherOptions, openPrivacySection, reloadLanding } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile, mkdir } from 'node:fs/promises'
 
@@ -115,6 +115,7 @@ for (const lang of ['ar', 'en']) {
     await openSample(page, lang)
     await saveContest(page, lang)
     await openView(page, text(lang, 'الخصوصية', 'Privacy'))
+    await openPrivacySection(page, 'backup') // Task 27
     const pass = 'synthetic review backup passphrase'
     await page.getByLabel(text(lang, 'عبارة المرور', 'Passphrase'), { exact: true }).fill(pass)
     await page.getByLabel(text(lang, /تأكيد العبارة/, /Confirm — export only/)).fill(pass)

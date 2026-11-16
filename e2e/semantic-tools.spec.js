@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import { openView } from './nav.js'
+import { openView, openPrivacySection } from './nav.js'
 import oxigraph from 'oxigraph'
 import AxeBuilder from '@axe-core/playwright'
 async function profile(page){
@@ -50,6 +50,7 @@ test('encrypted snapshot is reviewed, opened locally, stripped from URL and neve
  await profile(page)
  await page.locator('input[name="goal"][value="data"]').check()
  await page.getByRole('button',{name:'Profile saving options',exact:true}).click()
+ await openPrivacySection(page,'share') // Task 27: the snapshot is in "Share with an advisor"
  const section=page.locator('.snapshot-share')
  expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('kamin-session-v3')).approved)).toBe(false)
  await expect(section.locator('#snapshot-requirements')).toContainText('To share without a transcript')

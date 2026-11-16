@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import { openView } from './nav.js'
+import { openView, openPrivacySection } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 
 // Task 05: "My data" — review and correct everything after approval, see what changed, undo;
@@ -93,6 +93,7 @@ test('urn:kamin never appears in the visible text of any app screen',async({page
 test('restore uses its own passphrase field and shows an error under it on a wrong passphrase',async({page})=>{
  await approveDemo(page)
  await openView(page,'الخصوصية')
+ await openPrivacySection(page,'backup') // Task 27
  const pass='correct horse battery staple'
  await page.getByLabel('عبارة المرور',{exact:true}).fill(pass)
  await page.getByLabel(/تأكيد العبارة/).fill(pass)

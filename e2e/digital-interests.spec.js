@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openView, reloadLanding } from './nav.js'
+import { openView, reloadLanding, openPrivacySection } from './nav.js'
 import AxeBuilder from '@axe-core/playwright'
 
 async function start(page,lang='ar'){
@@ -60,7 +60,9 @@ test('privacy withdrawal removes confirmed topics from persistent storage and th
   await page.getByRole('button',{name:'يمثلني — أضفه',exact:true}).click()
   await page.getByRole('checkbox',{name:/أسمح باستخدام اهتماماتي المؤكدة/}).check()
   await openView(page,'الخصوصية')
+  await openPrivacySection(page,'save') // Task 27
   await page.getByRole('button',{name:'الاحتفاظ بملفي على هذا الجهاز',exact:true}).click()
+  await openPrivacySection(page,'permissions') // Task 27: the digital activity source is under Permissions
   await page.getByRole('button',{name:'اسحب الموافقة واحذف الاهتمامات الرقمية',exact:true}).click()
   await expect(page.locator('.digital-privacy-control')).toContainText('التحليل: غير مفعّل')
   const persisted=()=>page.evaluate(async()=>{

@@ -6,7 +6,8 @@ import {buildCapabilitySnapshot,encryptSnapshot,snapshotFragment,decryptSnapshot
 import {skillProvenance,provenanceLabel} from '../utils/provenance.js'
 const tr=(lang,ar,en)=>lang==='ar'?ar:en
 function SnapshotContent({lang,snapshot}){return <div className="snapshot-preview"><h4>{tr(lang,'محتوى اللقطة','Snapshot contents')}</h4><ul>{snapshot.capabilities.map(id=><li key={id}>{catalog[id].labels[lang]}{snapshot.levels?.[id]&&<span className={`provenance-badge ${snapshot.levels[id]}`}>{provenanceLabel(snapshot.levels[id],lang)}</span>}</li>)}{snapshot.goal&&<li>{tr(lang,'الهدف: ','Goal: ')}{copy[lang].app.goals[snapshot.goal]}</li>}</ul><p>{tr(lang,'اختيارات يشاركها صاحب الرابط، وليست شهادة موثّقة أو إثباتًا للجاهزية.','Choices shared by the link creator, not a verified credential or proof of readiness.')}</p></div>}
-export default function CapabilitySnapshot({lang,skills,goal}){
+// Task 27: onLinkCreated tells the privacy page that a link was made in this session (its "Share" status line).
+export default function CapabilitySnapshot({lang,skills,goal,onLinkCreated}){
  const [selected,setSelected]=useState([]),[includeGoal,setIncludeGoal]=useState(false),[agree,setAgree]=useState(false)
  const [link,setLink]=useState(''),[status,setStatus]=useState(''),[busy,setBusy]=useState(false)
  const reset=()=>{setLink('');setStatus('');setAgree(false)}
@@ -16,7 +17,7 @@ export default function CapabilitySnapshot({lang,skills,goal}){
  const create=async()=>{
   if(!agree||!preview)return
   setBusy(true);setStatus('')
-  try{const packet=await encryptSnapshot(preview);setLink(`${location.origin}/${lang}/${snapshotFragment(packet)}`)}
+  try{const packet=await encryptSnapshot(preview);setLink(`${location.origin}/${lang}/${snapshotFragment(packet)}`);onLinkCreated?.()}
   catch{setStatus(tr(lang,'تعذر إنشاء اللقطة. جرّب متصفحًا حديثًا عبر HTTPS.','Could not create the snapshot. Use a current browser over HTTPS.'))}
   finally{setBusy(false)}
  }

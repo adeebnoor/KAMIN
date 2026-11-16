@@ -67,7 +67,14 @@ test('every old function is within two clicks',async({page})=>{
  await section(page,'بياناتي')
  await page.getByRole('tab',{name:'الموافقات والحفظ والحذف'}).click()
  await expect(page.getByRole('checkbox',{name:/تحليل السجل وبناء ملف المهارات/})).toBeVisible()
- await expect(page.getByRole('button',{name:/حذف بياناتي/})).toBeVisible()
+ // Task 27: on this tab "Delete my data" is inside the Delete section (its heading is visible, the button is
+ // one more click); the route of two clicks is My data -> "Delete all my data from this device" (Task 15),
+ // which opens that section with the confirmation.
+ await expect(page.locator('[data-privacy-section="delete"] > summary')).toBeVisible()
+ await page.getByRole('tab',{name:'مراجعة وتصحيح'}).click()
+ await page.getByTestId('delete-all-shortcut').click()
+ await expect(page.getByTestId('delete-everything-confirm').getByRole('button',{name:/نعم، احذف كل شيء من هذا الجهاز/})).toBeVisible()
+ await page.getByTestId('delete-everything-confirm').getByRole('button',{name:'إلغاء'}).click()
  // usage log: 2 clicks
  await page.getByRole('tab',{name:'سجل الاستخدام'}).click()
  await expect(page.locator('.audit-list')).toBeVisible()
