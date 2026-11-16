@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openView, openOtherOptions, openDashboardMore, reloadLanding, openPrivacySection } from './nav.js'
+import { openView, openOtherOptions, openDashboardMore, reloadLanding, openPrivacySection, INSIGHT_CONSENT } from './nav.js'
 
 import AxeBuilder from '@axe-core/playwright'
 
@@ -200,10 +200,11 @@ test('Person 360 is optional, structured, and available before transcript approv
   await page.goto('/')
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
   await openView(page,'اهتماماتي وهدفي')
-  await expect(page.getByText(/اهتماماتك بداية الشبكة/)).toBeVisible()
+  // Task 28: plain title (was "اهتماماتك بداية الشبكة").
+  await expect(page.getByText(/اهتماماتك وهدفك/).first()).toBeVisible()
   await expect(page.getByText(/ليست اختبارًا أو تشخيصًا نفسيًا/)).toBeVisible()
 
-  const consent=page.getByRole('checkbox', { name: /أوافق على بناء ملف Person 360/ })
+  const consent=page.getByRole('checkbox', { name: INSIGHT_CONSENT.ar })
   await expect(consent).not.toBeChecked()
   await consent.check()
   await page.getByRole('button', { name: /ابدأ بصمتي/ }).click()
@@ -227,7 +228,7 @@ test('withdrawing Person 360 consent clears only the insight layer', async ({ pa
   await page.goto('/')
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
   await openView(page,'اهتماماتي وهدفي')
-  await page.getByRole('checkbox', { name: /أوافق على بناء ملف Person 360/ }).check()
+  await page.getByRole('checkbox', { name: INSIGHT_CONSENT.ar }).check()
   await page.getByRole('button', { name: /ابدأ بصمتي/ }).click()
   await page.locator('.optional-preferences > summary').click()
   await page.getByLabel('درجة هيكلة العمل').selectOption('structured')
@@ -263,14 +264,15 @@ test('Person 360 drives explainable job and training matches without a magic sco
   await page.goto('/')
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
   await openView(page,'اهتماماتي وهدفي')
-  await page.getByRole('checkbox', { name: /أوافق على بناء ملف Person 360/ }).check()
+  await page.getByRole('checkbox', { name: INSIGHT_CONSENT.ar }).check()
   await page.getByRole('button', { name: /ابدأ بصمتي/ }).click()
   await page.locator('input[type="radio"][name="careerInterest"][value="investigative"]').check()
   await page.locator('.optional-preferences > summary').click()
   await page.getByLabel('قيمة العمل الأهم بالنسبة لي').selectOption('achievement')
   await page.getByLabel('درجة هيكلة العمل').selectOption('balanced')
   await openView(page,'فرصي')
-  await expect(page.getByText(/فرصك المفسّرة/)).toBeVisible()
+  // Task 28: the title is in plain words ("المفسّرة" is a Task 12 developer term).
+  await expect(page.getByText(/فرصك وأسبابها/)).toBeVisible()
   await expect(page.getByRole('dialog').getByRole('heading',{name:'محلل بيانات',exact:true})).toBeVisible()
   // Task 23: a row opens in place and shows the evidence, gaps and full explanation (was a <details>).
   // The old page listed jobs first, so its first card was the first job; open the first job row.
@@ -278,7 +280,8 @@ test('Person 360 drives explainable job and training matches without a magic sco
   const opened=page.locator('.match-row.is-open')
   await expect(opened.getByText(/فجوات أو حدود/).first()).toBeVisible()
   await expect(page.locator('.match-explorer')).not.toContainText(/\d+%/)
-  await expect(opened.getByText(/غير معاير رقميًا/).first()).toBeVisible()
+  // Task 28: "غير معاير رقميًا" (not numerically calibrated) now says it plainly: a count, not a score.
+  await expect(opened.getByText(/هذا عدّ وليس درجة|لا توجد درجة رقمية/).first()).toBeVisible()
 })
 
 test('academic evidence can move a reference job from conditional to fits while psychometrics never override gaps', async ({ page }) => {
@@ -289,7 +292,7 @@ test('academic evidence can move a reference job from conditional to fits while 
   await page.getByRole('button', { name: /أعتمد السجل/ }).click()
   await page.getByRole('button', { name: /الإدارة والمشاريع/ }).click()
   await openView(page,'اهتماماتي وهدفي')
-  await page.getByRole('checkbox', { name: /أوافق على بناء ملف Person 360/ }).check()
+  await page.getByRole('checkbox', { name: INSIGHT_CONSENT.ar }).check()
   await page.getByRole('button', { name: /ابدأ بصمتي/ }).click()
   await page.locator('input[type="radio"][name="careerInterest"][value="enterprising"]').check()
   await openView(page,'فرصي')
@@ -393,7 +396,7 @@ test('psychometric instruments are visibly research-only until Saudi validation'
   await page.goto('/')
   await page.getByRole('button', { name: /افتح مساحة العمل/ }).first().click()
   await openView(page,'اهتماماتي وهدفي')
-  await page.getByRole('checkbox', { name: /أوافق على بناء ملف Person 360/ }).check()
+  await page.getByRole('checkbox', { name: INSIGHT_CONSENT.ar }).check()
   await page.getByRole('button', { name: /ابدأ بصمتي/ }).click()
   await page.getByText('المقاييس النفسية والبحثية وحدود استخدامها',{exact:true}).click()
   await expect(page.getByText(/لا تؤثر على الملاءمة/)).toBeVisible()
@@ -489,7 +492,8 @@ test('Matches exposes Person360 semantic evidence paths', async ({ page }) => {
 
   const dataCard=page.locator('article.match-card').filter({hasText:'محلل بيانات'})
   await expect(dataCard).toBeVisible()
-  await expect(dataCard).toContainText('مسار الدليل في الشبكة')
+  // Task 28: plain heading; the rule version below is inside the row's "Technical details".
+  await expect(dataCard).toContainText('كيف تقود مقرراتك إلى هنا')
   await expect(dataCard).toContainText('CPIT-240')
   await expect(dataCard).toContainText('STAT-110')
   await expect(dataCard).toContainText('kamin-graph-fit-v1')

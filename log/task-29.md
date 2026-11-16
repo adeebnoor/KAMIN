@@ -10,6 +10,7 @@
   - `7c5cd82`: the whole capability card fits the visible app window at 1366×768 (owner's review), with a test for it.
   - The last commit: `public/tests.html` from CI run 43864785467, desktop en page-length budget lowered to the measured 1.8, the approvals in the budget notes, this log.
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/37 (base `main`).
+- **Merged:** 2026-11-16 13:02 UTC, with the project owner's approval. Merge commit `9d15925ab34b6e2697f0947813f50ebfb6e2740c` (parents `cac3f1a`, the previous `main`, and `aea71f1`, this branch); its tree is identical to `aea71f1`. Post-merge CI on `main`: run 43872008050 ("Kamin Quality Gate", push on `9d15925`), success: unit 442 / 442, browser 656 / 656 (0 on retry), visual 96 / 96. Recorded from the Task 28 branch (`main` is never pushed to directly).
 - **Size:** code and tests 11 files, +383 / −15 (1 new source file: `src/content/levelReasons.js`).
 - **Supervisor approval needed:** no. The rules and version in `src/evidence/levels.js` are untouched; the task only shows reasons that already exist.
 

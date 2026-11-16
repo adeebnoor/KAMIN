@@ -1,10 +1,10 @@
 import {test,expect} from '@playwright/test'
-import { openView, openPrivacySection } from './nav.js'
+import { openView, openPrivacySection, INSIGHT_CONSENT } from './nav.js'
 import oxigraph from 'oxigraph'
 import AxeBuilder from '@axe-core/playwright'
 async function profile(page){
  await page.goto('/en/?start=profile')
- await page.getByRole('checkbox',{name:/I consent to building my Person 360/}).check()
+ await page.getByRole('checkbox',{name:INSIGHT_CONSENT.en}).check()
  await page.getByRole('button',{name:'Start my profile',exact:true}).click()
 }
 async function lab(page){await page.goto('/en/?view=knowledge');await page.getByRole('tab',{name:'SPARQL lab',exact:true}).click()}

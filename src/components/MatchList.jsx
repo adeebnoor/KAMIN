@@ -5,6 +5,7 @@ import { pageHref } from '../../public/site-content.js'
 import { relationGovernance, governanceLine } from '../catalog/governance.js'
 import { opportunityStatus } from '../market/localOpportunities.js'
 import RecommendationReview from './RecommendationReview.jsx'
+import TechDetails from './TechDetails.jsx'
 import { GoalPicker } from './GoalChips.jsx'
 import { MATCH_GROUPS, groupMatches, matchReason } from '../utils/matchReason.js'
 
@@ -33,7 +34,7 @@ export function KnowledgeMatchContext({ item, lang }) {
   if(!external.length&&!activities.length&&!gaps.length&&!bridges.length) return null
   return <div className="knowledge-context">
     <div className="knowledge-context-head">
-      <div><Sparkles size={16}/><span><strong>{lang==='ar'?'شبكة الفرصة':'Opportunity knowledge graph'}</strong><small>{item.graphTrace?.knowledgeGraphVersion||'kamin-ict-kg-v1'}</small></span></div>
+      <div><Sparkles size={16}/><span><strong>{copy[lang].screens.matches.related}</strong></span></div>
       <div className="knowledge-source-chips">{external.map(ref=><a key={ref.id} href={ref.sourceUrl||'#'} target="_blank" rel="noreferrer" title={ref.reviewStatus||''}>{ref.conceptScheme} {ref.notation}</a>)}</div>
     </div>
     {activities.length>0&&<div className="knowledge-activity"><SearchCheck size={15}/><span><strong>{lang==='ar'?'نشاط مهني مرجعي':'Reference work activity'}</strong>{activities.slice(0,2).map(activity=><small key={activity.id}>{activity.label}</small>)}</span></div>}
@@ -64,12 +65,14 @@ function MatchDetails({ item, lang, state, onSaveReview, onPlan, compare }) {
     </div>
     <div className="match-evidence-details" data-testid="match-evidence">
       <strong className="match-evidence-title">{lang==='ar'?'الأدلة والفجوات والتفسير الكامل':'Evidence, gaps and full explanation'}</strong>
-      {item.source&&<p><a href={item.source.url.startsWith('/')?pageHref(item.source.url,lang):item.source.url}>{lang==='ar'?'مرجع المسار':'Pathway reference'}: {item.source.title}</a> · {item.source.checked}<br/>{lang==='ar'?'متطلبات كامن تجريبية؛ ليست تحققًا مؤسسيًا أو معيار أهلية كاملًا.':'Kamin requirements are provisional; not institutional verification or a complete eligibility standard.'}<br/><span className="match-governance">{governanceLine(relationGovernance(item),lang)}</span></p>}
-      <div className="mechanism-block"><strong>{lang==='ar'?'يدعم القرار':'Supporting mechanisms'}</strong>{item.supportingMechanisms.map((m,i)=><p key={i}><Check size={15}/>{m}</p>)}</div>
-      {item.semanticPaths?.some(path=>path.kind==='capability-match')&&<div className="semantic-path-block"><strong>{lang==='ar'?'مسار الدليل في الشبكة':'Evidence paths in the graph'}</strong>{item.semanticPaths.filter(path=>path.kind==='capability-match').map((path,i)=><div className="semantic-path" key={path.claimId||i}><span>{path.courseCode||'Evidence'}</span><b>→</b><span>{localized(path.capabilityLabel,lang)||path.capabilityKey}</span><b>→</b><span>{item.title[lang]}</span></div>)}</div>}
+      {item.source&&<p><a href={item.source.url.startsWith('/')?pageHref(item.source.url,lang):item.source.url}>{lang==='ar'?'مرجع المسار':'Pathway reference'}: {item.source.title}</a> · {item.source.checked}<br/>{lang==='ar'?'متطلبات كامن تجريبية؛ ليست تحققًا مؤسسيًا أو معيار أهلية كاملًا.':'Kamin requirements are provisional; not institutional verification or a complete eligibility standard.'}</p>}
+      <div className="mechanism-block"><strong>{S.supports}</strong>{item.supportingMechanisms.map((m,i)=><p key={i}><Check size={15}/>{m}</p>)}</div>
+      {item.semanticPaths?.some(path=>path.kind==='capability-match')&&<div className="semantic-path-block"><strong>{S.evidencePaths}</strong>{item.semanticPaths.filter(path=>path.kind==='capability-match').map((path,i)=><div className="semantic-path" key={path.claimId||i}><span>{path.courseCode||S.evidenceFallback}</span><b>→</b><span>{localized(path.capabilityLabel,lang)||path.capabilityKey}</span><b>→</b><span>{item.title[lang]}</span></div>)}</div>}
       <KnowledgeMatchContext item={item} lang={lang}/>
       {item.limitingMechanisms.length>0&&<div className="mechanism-block limits"><strong>{lang==='ar'?'فجوات أو حدود':'Gaps / limits'}</strong>{item.limitingMechanisms.map((m,i)=><p key={i}><span aria-hidden="true">△</span>{m}</p>)}</div>}
-      <footer className="match-meta"><span>{item.ruleVersion}</span><span>{item.graphTrace?(item.graphTrace.evidencePathCount+'/'+item.graphTrace.requiredCapabilities+' '+(lang==='ar'?'مسارات دليل · غير معاير رقميًا':'evidence paths · not numerically calibrated')):(lang==='ar'?'غير معاير رقميًا':'not numerically calibrated')}</span></footer>
+      <footer className="match-meta"><span>{item.graphTrace?fill(S.pathCount,{n:item.graphTrace.evidencePathCount,total:item.graphTrace.requiredCapabilities}):S.noScore}</span></footer>
+      {/* Task 28: versions, review owner and scope stay one click away for reviewers. */}
+      <TechDetails lang={lang} className="match-technical"><dl><dt>{S.technical.review}</dt><dd className="match-governance">{governanceLine(relationGovernance(item),lang)}</dd><dt>{S.technical.rule}</dt><dd><code dir="ltr">{item.ruleVersion}</code></dd>{item.knowledgeInsights&&<><dt>{S.technical.graph}</dt><dd><code dir="ltr">{item.graphTrace?.knowledgeGraphVersion||'kamin-ict-kg-v1'}</code></dd></>}</dl></TechDetails>
     </div>
     <RecommendationReview item={item} lang={lang} state={state} onSave={onSaveReview}/>
   </>
@@ -121,7 +124,7 @@ export default function MatchList({ lang, matches, state, onSaveReview, onPlan, 
   const compareFor = onToggleCompare ? id => ({ has: chosen.includes(id), full: chosen.length >= 3, toggle: onToggleCompare }) : () => null
   const details = { state, onSaveReview, onPlan }
   return <div className="match-explorer match-list">
-    <div className="app-title"><small>{lang==='ar'?'من ملفك إلى مسارك':'FROM YOUR PROFILE TO A PATHWAY'}</small><h2>{lang==='ar'?'فرصك المفسّرة':'Your explained matches'}</h2></div>
+    <div className="app-title"><small>{S.kicker}</small><h2>{S.title}</h2></div>
     <GoalPicker lang={lang} goal={state.goal} onChoose={onChooseGoal} testId="match-goal"/>
     {MATCH_GROUPS.map(id => <MatchGroup key={id} id={id} items={groups[id]} lang={lang} openId={openId} setOpenId={setOpenId} details={details} compareFor={compareFor}/>)}
     <p className="opportunity-status" data-testid="opportunity-status">{opportunityStatus().note[lang]}</p>

@@ -30,6 +30,7 @@ export default function DecisionStudio({ lang, matches, state, graph, onReview, 
   const match = matches.find(m => m.id === targetId) || matches[0]
   const plan = useMemo(() => buildDevelopmentPlan(match, lang), [match, lang])
   const Arrow = lang === 'ar' ? ArrowLeft : ArrowRight
+  const S = copy[lang].screens.studio
   const status = state.courses.some(c=>c.source==='demo') ? tr(lang, 'ملف يتضمن بيانات وهمية · تجربة فقط', 'Profile includes synthetic data · demo only') : tr(lang, 'استكشاف مبدئي · كتالوج مرجعي', 'Preliminary exploration · reference catalog')
   const questions = [
     ['why', tr(lang, 'لماذا يرتبط هذا المسار بملفي؟', 'Why does this pathway connect to my profile?')],
@@ -49,9 +50,9 @@ export default function DecisionStudio({ lang, matches, state, graph, onReview, 
     } catch { setExportError(tr(lang, 'تعذر تنزيل الخطة. حاول مرة أخرى.', 'Could not download the plan. Please try again.')) }
   }
   return <div className="decision-studio">
-    <div className="app-title"><small>{tr(lang, 'افهم · استكشف · خطط', 'UNDERSTAND · EXPLORE · PLAN')}</small><h2>{tr(lang, 'شبكتي ومساعد القرار', 'My network & decision guide')}</h2><p>{tr(lang, 'استكشف شبكة اهتماماتك وأهدافك وتفضيلاتك وأدلتك، ثم افهم علاقتها بالمسار الذي تختاره.', 'Explore your interests, goals, preferences and evidence, then understand their relationship to your chosen pathway.')}</p></div>
+    <div className="app-title"><small>{S.kicker}</small><h2>{S.title}</h2><p>{S.intro}</p></div>
     {!state.approved && <div className="studio-grounding"><ShieldCheck size={18}/>{tr(lang,'يمكنك استكشاف الاهتمامات والأهداف الآن. لم تضف دليلًا أكاديميًا بعد؛ وجود اهتمام لا يعني إثبات القدرة أو الجاهزية.','You can explore interests and goals now. Academic evidence has not been added; an interest does not prove capability or readiness.')}</div>}
-    <div className="studio-controls"><label>{tr(lang, 'المسار الذي أريد استكشافه', 'Pathway to explore')}<select value={match?.id || ''} onChange={e => setTargetId(e.target.value)}>{matches.map(m => <option key={m.id} value={m.id}>{m.title[lang]}</option>)}</select></label><div><small>{status}</small><span>{tr(lang, 'مبني على قواعد وشبكة معرفة محلية، دون نموذج محادثة خارجي.', 'Based on local rules and a knowledge graph, without an external chat model.')}</span></div></div>
+    <div className="studio-controls"><label>{tr(lang, 'المسار الذي أريد استكشافه', 'Pathway to explore')}<select value={match?.id || ''} onChange={e => setTargetId(e.target.value)}>{matches.map(m => <option key={m.id} value={m.id}>{m.title[lang]}</option>)}</select></label><div><small>{status}</small><span>{S.basis}</span></div></div>
     {!state.goal && <div className="studio-notice"><TargetNote lang={lang}/><button className="text-button" onClick={onGoal}>{tr(lang, 'حدد اهتماماتي وهدفي', 'Set interests & goal')}<Arrow size={16}/></button></div>}
     <div className="studio-tabs" role="tablist" aria-label={tr(lang, 'خدمات القرار', 'Decision services')}>{[['network', Waypoints, tr(lang, 'شبكة القدرات', 'Capability network')], ['guide', SearchCheck, tr(lang, 'مساعد القرار', 'Decision guide')], ['plan', Route, tr(lang, 'خطة التطوير', 'Development plan')]].map(([id, Icon, text]) => <button key={id} id={`studio-tab-${id}`} role="tab" aria-selected={active === id} aria-controls="studio-panel" tabIndex={active===id?0:-1} onKeyDown={e=>{const ids=['network','guide','plan'];let index=ids.indexOf(id);if(e.key==='Home')index=0;else if(e.key==='End')index=2;else if(['ArrowLeft','ArrowRight'].includes(e.key))index=(index+(e.key===(lang==='ar'?'ArrowLeft':'ArrowRight')?1:2))%3;else return;e.preventDefault();setActive(ids[index]);document.getElementById(`studio-tab-${ids[index]}`)?.focus()}} onClick={() => setActive(id)}><Icon size={18}/>{text}</button>)}</div>
     <div id="studio-panel" role="tabpanel" aria-labelledby={`studio-tab-${active}`}>

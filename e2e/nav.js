@@ -72,6 +72,10 @@ export async function forEachPrivacySection(page, check) {
   for (const id of PRIVACY_SECTION_IDS) { await openPrivacySection(page, id); await check(id) }
 }
 
+// Task 28: the Interests & goal consent checkbox, by its accessible name. One place, so the consent
+// sentence (which needs supervisor approval to change) is changed or reverted in one commit.
+export const INSIGHT_CONSENT = Object.freeze({ ar: /أوافق على أن يبني كامن ملف اهتماماتي/, en: /I agree that KAMIN builds my interests profile/ })
+
 // ---------- Task 30 · every app view, for checks that must cover all of them ----------
 const WORDS = {
   ar: { open: /افتح مساحة العمل/, demo: 'جرّب المثال التوضيحي', consent: /أوافق صراحةً/, approve: /أعتمد السجل/ },

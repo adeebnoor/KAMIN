@@ -85,8 +85,12 @@ for (const lang of ['ar', 'en']) {
     await expect(data.locator('.match-toggle')).toHaveAttribute('aria-expanded', 'true')
     const panel = data.locator('.match-row-panel')
     await expect(panel.getByTestId('match-evidence')).toBeVisible()
-    await expect(panel).toContainText(lang === 'ar' ? 'مسار الدليل في الشبكة' : 'Evidence paths in the graph')
+    // Task 28: plain heading (was "Evidence paths in the graph").
+    await expect(panel).toContainText(lang === 'ar' ? 'كيف تقود مقرراتك إلى هنا' : 'How your courses lead here')
     await expect(panel).toContainText('STAT-110')
+    // Task 28: version, review owner and scope moved under "Technical details", one click away.
+    await expect(panel.locator('.match-governance')).toBeHidden()
+    await panel.locator('.match-technical > summary').click()
     await expect(panel.locator('.match-governance')).toBeVisible()
     await expect(panel.getByRole('button', { name: lang === 'ar' ? 'افتح خطة هذا المسار' : 'Open this pathway’s plan' })).toBeVisible()
     await expect(panel.getByRole('button', { name: lang === 'ar' ? 'راجع هذا الحكم' : 'Review this judgment', exact: true })).toBeVisible()
