@@ -160,7 +160,7 @@ describe('v2 kit (Task 38)', () => {
   it('the GUIDE is bilingual, names every capability and the rules (people write, no AI tools, no copying, label alone)', () => {
     const guide = readFileSync(path.join(KIT, 'GUIDE.md'), 'utf8')
     for (const id of CAPABILITY_IDS) expect(guide, id).toContain(`\`${id}\``)
-    for (const text of ['People write every text', 'يكتب الناس كل النصوص', 'Each reviewer labels alone', 'كل مراجع يصنّف وحده', 'Do not copy or rephrase', 'Nobody runs any method on the set before it is frozen', 'at least 3 cases', 'indicative']) expect(guide).toContain(text)
+    for (const text of ['People write every text', 'يكتب الناس كل النصوص', 'Each reviewer labels alone', 'كل مراجع يصنّف وحده', 'Do not copy or rephrase', 'Nobody runs any method on the set before it is frozen', 'at least 3 positive cases', 'final agreed labels', 'pending the supervisor\'s confirmation', 'تنتظر تأكيد المشرف', 'indicative']) expect(guide).toContain(text)
   })
 
   it('parses spreadsheet CSV: BOM, quotes, commas and line breaks inside a cell, CRLF', () => {
@@ -259,6 +259,32 @@ describe('v2 kit (Task 38)', () => {
     expect(capped.warnings).toContain('set: capability "cyber" has no Arabic positive case (aim for at least 1 per language)')
   })
 
+  it('the 3-case minimum counts POSITIVE cases only: final agreed labels, once per case', () => {
+    const base = resolved()
+    const asCase = (id, text, labels, extra = {}) => ({ id, lang: 'en', category: 'direct', writtenBy: 'human', author: 'FX', text, labels: { reviewerA: labels.a, reviewerB: labels.b, agreed: labels.agreed, ...(labels.adjudication ? { adjudication: labels.adjudication } : {}) }, expected: labels.agreed, ...extra })
+    const without = (c, cap) => ({ ...c, expected: c.expected.filter(id => id !== cap), labels: { ...c.labels, reviewerA: c.labels.reviewerA.filter(id => id !== cap), reviewerB: c.labels.reviewerB.filter(id => id !== cap), agreed: c.labels.agreed.filter(id => id !== cap) } })
+    // ai-work is taken off every fixture case; then only cases that must NOT count are added
+    const notPositive = [
+      asCase('en-90', 'Fixture case en-90 mentions ai-work twice (ai-work) but is labelled database.', { a: ['database'], b: ['database'], agreed: ['database'] }),
+      asCase('en-91', 'Fixture case en-91: only reviewer A labelled ai-work; resolved without it.', { a: ['ai-work'], b: [], agreed: [], adjudication: 'Fixture: not shown in the text.' }, { category: 'should-abstain' }),
+      asCase('en-92', 'Fixture case en-92: reviewers disagree on ai-work; not resolved yet.', { a: ['ai-work', 'database'], b: ['database'], agreed: [] }),
+    ]
+    const set = { ...base, cases: [...base.cases.map(c => without(c, 'ai-work')), ...notPositive] }
+    expect(capabilityCoverage(set.cases)['ai-work']).toEqual({ ar: 0, en: 0, total: 0 })
+    expect(v2(set).errors).toContain('set: capability "ai-work" has 0 positive case(s), needs at least 3 (both languages together)')
+    // the same capability twice in one case counts once
+    const agreeOn = (c, ids, adjudication) => ({ ...c, expected: ids, labels: { ...c.labels, reviewerA: ids, reviewerB: ids, agreed: ids, ...(adjudication ? { adjudication } : {}) } })
+    const twice = { ...set, cases: set.cases.map(c => c.id === 'en-90' ? agreeOn(c, ['database', 'ai-work', 'ai-work']) : c) }
+    expect(capabilityCoverage(twice.cases)['ai-work']).toEqual({ ar: 0, en: 1, total: 1 })
+    // three agreed positive cases meet the rule (a disagreement counts once it is resolved with the capability)
+    const resolvedWith = c => ({ ...c, expected: ['database', 'ai-work'], labels: { ...c.labels, agreed: ['database', 'ai-work'], adjudication: 'Fixture: agreed after discussion.' } })
+    const three = { ...set, cases: set.cases.map(c => c.id === 'en-90' ? agreeOn(c, ['database', 'ai-work']) : c.id === 'en-92' ? resolvedWith(c) : c.id === 'ar-01' ? agreeOn(c, [...c.expected, 'ai-work']) : c) }
+    expect(capabilityCoverage(three.cases)['ai-work']).toEqual({ ar: 1, en: 2, total: 3 })
+    expect(v2(three).errors.join('\n')).not.toMatch(/"ai-work"/)
+    // a writer's target is never stored in the set, so it cannot count in check or freeze
+    expect(imported().set.cases.every(c => !('target' in c))).toBe(true)
+  })
+
   it('live coverage: from the writers\' targets before labelling, from the agreed labels after', () => {
     const { cases, targets } = casesFromCsv(fx('cases.csv'))
     const planned = coverageReport(cases, { targets })
@@ -268,8 +294,13 @@ describe('v2 kit (Task 38)', () => {
     expect(planned.text).toContain('Quota met.')
     const few = coverageReport(cases.slice(0, 5), { targets })
     expect(few.gaps).toContain('ar: 5 of 20 cases')
-    expect(few.gaps.some(g => /^cyber: \d of 3 positive cases$/.test(g))).toBe(true)
-    expect(coverageReport(resolved().cases).perCapability.project.total).toBe(4)
+    expect(few.gaps.some(g => /^cyber: \d of 3 planned positive cases$/.test(g))).toBe(true)
+    expect(few.text).toContain('planned cases; need ≥3 total')
+    // after labelling: positive cases from the final agreed labels
+    const after = coverageReport(resolved().cases)
+    expect(after.perCapability.project.total).toBe(4)
+    expect(after.text).toContain('positive cases; need ≥3 total')
+    expect(after.text).toContain('final agreed labels only')
   })
 
   it('command line: import-v2 → resolve-v2 → check --v2 on a copy; the repository v2 set is never touched', () => {

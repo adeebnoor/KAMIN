@@ -162,8 +162,10 @@ export function agreement(cases) {
 
 // Task 38: the categories of the Task 38 kit (direct, synonym, tech-name, multi, should-abstain,
 // dialect); "mixed" is kept so a file written with the Task 07 list still loads.
-// minPositivesPerCapability: every capability needs at least 3 cases whose agreed labels include it,
-// across both languages (project owner's decision, 2026-11-16; docs/EVALUATION_PROTOCOL.md §4).
+// minPositivesPerCapability: every capability needs at least 3 POSITIVE cases: cases whose final agreed
+// gold labels (labels.agreed = expected) include it, both languages together. A mention in the text, a
+// label from one reviewer only, an unresolved disagreement or a writer's target does not count.
+// Project owner's decision, 2026-11-16; pending supervisor confirmation (docs/EVALUATION_PROTOCOL.md §4).
 export const V2_RULES = Object.freeze({ minPerLanguage: 20, minSynonymPerLanguage: 2, minDialectArabic: 2, minShouldAbstainPerLanguage: 2, minPositivesPerCapability: 3, categories: ['direct', 'synonym', 'tech-name', 'multi', 'should-abstain', 'dialect', 'mixed'] })
 
 // ---- Task 38 · mechanical text checks ----------------------------------------------------------
@@ -202,7 +204,8 @@ export function closestText(text, others) {
   return best
 }
 
-// Positive cases per capability (agreed labels, or `expected` when there are no labels), per language.
+// Positive cases per capability, per language: cases whose final agreed labels (`labels.agreed`; `expected`
+// for a set without labels) include it. Each case counts once per capability.
 export function capabilityCoverage(cases) {
   const out = Object.fromEntries(CAPABILITY_IDS.map(id => [id, { ar: 0, en: 0, total: 0 }]))
   for (const c of cases) for (const id of new Set(c?.labels?.agreed || c?.expected || [])) if (out[id]) { out[id][c.lang] = (out[id][c.lang] || 0) + 1; out[id].total++ }
@@ -445,12 +448,12 @@ export function coverageReport(cases, { targets = null } = {}) {
   }
   if ((byCategory.dialect?.ar || 0) < minimum.dialect) gaps.push(`ar: ${byCategory.dialect?.ar || 0} of ${minimum.dialect} dialect cases`)
   for (const [id, n] of Object.entries(perCapability)) {
-    if (n.total < V2_RULES.minPositivesPerCapability) gaps.push(`${id}: ${n.total} of ${V2_RULES.minPositivesPerCapability} positive cases`)
+    if (n.total < V2_RULES.minPositivesPerCapability) gaps.push(`${id}: ${n.total} of ${V2_RULES.minPositivesPerCapability} ${targets ? 'planned positive cases' : 'positive cases'}`)
     else for (const lang of LANGS) if (!n[lang]) gaps.push(`${id}: no ${lang} case yet (aim, not required)`)
   }
-  const lines = [`Cases: ar ${count('ar')}, en ${count('en')}${targets ? ' · capabilities counted from the writers\' targets (planning only; the reviewers\' labels decide)' : ' · capabilities counted from the agreed labels'}`, '',
+  const lines = [`Cases: ar ${count('ar')}, en ${count('en')}${targets ? ' · capabilities counted from the writers\' targets (planning only; the reviewers\' labels decide)' : ' · capabilities counted as positive cases: final agreed labels only'}`, '',
     'Category        ar   en', ...Object.entries(byCategory).map(([cat, n]) => `${cat.padEnd(15)} ${String(n.ar || 0).padStart(2)}   ${String(n.en || 0).padStart(2)}`), '',
-    'Capability          ar   en   total  (need ≥3 total, aim ≥1 per language)',
+    `Capability          ar   en   total  (${targets ? 'planned' : 'positive'} cases; need ≥${V2_RULES.minPositivesPerCapability} total, aim ≥1 per language; rule pending supervisor confirmation)`,
     ...Object.entries(perCapability).map(([id, n]) => `${id.padEnd(18)} ${String(n.ar).padStart(3)}  ${String(n.en).padStart(3)}  ${String(n.total).padStart(5)}${n.total < V2_RULES.minPositivesPerCapability ? '  ← short' : ''}`), '',
     gaps.length ? `Still needed:\n- ${gaps.join('\n- ')}` : 'Quota met.']
   return { byCategory, perCapability, gaps, text: lines.join('\n') }

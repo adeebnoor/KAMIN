@@ -14,7 +14,7 @@ A case is a short description of project work, written the way a student would d
 
 ## 2. Rules for this set · قواعد هذه المجموعة
 
-1. **People write every text.** Do not use ChatGPT, Claude, Gemini, a translator that rewrites, or any other AI tool to write, rephrase, translate or label a case. (Cases drafted by Claude are a separate, approved set, kept in a different file. They never go into `testset-v2.json`, and you do not copy from them.)
+1. **People write every text.** Do not use ChatGPT, Claude, Gemini, a translator that rewrites, or any other AI tool to write, rephrase, translate or label a case. (Cases drafted by Claude are a separate set, approved by the supervisor and kept in a different file. They never go into `testset-v2.json`, and you do not copy from them.)
 2. **Write from real student work**: things you or classmates actually did in courses, projects or training at FCIT. Change details so no one can be identified.
 3. **No personal data**: no names, student numbers, phone numbers, emails, health or money details.
 4. **Do not copy or rephrase** cases from `dev-set.json`, `testset.json` (v1) or `testset-ai-v2.json`. Do not open those files while writing. The check reports copies and close texts.
@@ -76,16 +76,16 @@ The check refuses to freeze the set until **all** of these hold (`coverage-quota
 - at least **20 Arabic and 20 English** cases; **30 + 30 is better** (fewer cases give very wide error bars) · ‏٢٠ حالة عربية و٢٠ إنجليزية على الأقل، و٣٠ + ٣٠ أفضل
 - per language: at least **2 synonym** and **2 should-abstain** cases · ‏في كل لغة: حالتا مرادفات وحالتا «لا يُقترح شيء» على الأقل
 - at least **2 Arabic dialect** cases · ‏حالتان باللهجة على الأقل
-- **every capability in at least 3 cases** (agreed labels, both languages together) · ‏**كل قدرة في ٣ حالات على الأقل** (التصنيف المتفق عليه، اللغتان معًا)
+- **every capability in at least 3 positive cases**: cases whose **final agreed labels** include it, both languages together. A case that only mentions a word, a label from one reviewer, an unresolved disagreement or a writer's target does not count. *This rule is the project owner's decision and is pending the supervisor's confirmation.* · ‏**كل قدرة في ٣ حالات إيجابية على الأقل**: حالات يتضمن **تصنيفها النهائي المتفق عليه** هذه القدرة، اللغتان معًا. لا تُحسب حالة تذكر الكلمة فقط، ولا تصنيف مراجع واحد، ولا خلاف لم يُحسم، ولا هدف الكاتب. *هذه القاعدة قرار مالك المشروع وتنتظر تأكيد المشرف.*
 - aim for **at least 1 Arabic and 1 English** case per capability (a warning, not a block) · ‏استهدف حالة عربية وحالة إنجليزية على الأقل لكل قدرة (تنبيه لا منع)
 
 `db-operations`, `systems-analysis` and `software` were short in every earlier set: plan them first.
 
 كانت `db-operations` و`systems-analysis` و`software` ناقصة في كل المجموعات السابقة: خطط لها أولًا.
 
-**Limitation.** With 3 cases, a capability's own result can only be 0%, 33%, 67% or 100%, and "2 of 3" means anything from about 21% to 94%. Per-capability numbers are **indicative**. The official claim is the overall precision, recall and F1 per language.
+**Limitation.** With 3 positive cases, a capability's own result can only be 0%, 33%, 67% or 100%, and "2 of 3" means anything from about 21% to 94%. Per-capability numbers are **indicative**. The official claim is the overall precision, recall and F1 per language.
 
-**حدود.** مع ٣ حالات لا تكون نتيجة القدرة إلا ٠٪ أو ٣٣٪ أو ٦٧٪ أو ١٠٠٪، و«٢ من ٣» تعني أي قيمة بين نحو ٢١٪ و٩٤٪. أرقام كل قدرة **استرشادية**؛ النتيجة الرسمية هي الدقة والاستدعاء وF1 الإجمالية لكل لغة.
+**حدود.** مع ٣ حالات إيجابية لا تكون نتيجة القدرة إلا ٠٪ أو ٣٣٪ أو ٦٧٪ أو ١٠٠٪، و«٢ من ٣» تعني أي قيمة بين نحو ٢١٪ و٩٤٪. أرقام كل قدرة **استرشادية**؛ النتيجة الرسمية هي الدقة والاستدعاء وF1 الإجمالية لكل لغة.
 
 ## 6. Step by step · الخطوات
 
@@ -120,7 +120,7 @@ Keep the sheets in `eval/project-suggest/v2-kit/work/` (that folder is not commi
 
 ## 7. What the check reports · ماذا يفحص
 
-**Blocks freezing** · **يمنع التجميد**: missing or extra ids in a reviewer sheet; an unknown capability column; a value other than `1` or empty; an unknown category; a case in the wrong language (an Arabic case whose letters are mostly Latin, or an English case with Arabic text); a text copied from the development, v1 or ai-v2 set (after ignoring punctuation, case and Arabic spelling variants); a should-abstain case with agreed labels; an unresolved disagreement; fewer cases than section 5 requires.
+**Blocks freezing** · **يمنع التجميد**: missing or extra ids in a reviewer sheet; an unknown capability column; a value other than `1` or empty; an unknown category; a case in the wrong language (an Arabic case whose letters are mostly Latin, or an English case with Arabic text); a text copied from the development, v1 or ai-v2 set (after ignoring punctuation, case and Arabic spelling variants); a should-abstain case with agreed labels; an unresolved disagreement; fewer cases than section 5 requires (including fewer than 3 positive cases for a capability).
 
 **Warns only** · **تنبيه فقط**: a text close to one in those sets (check that it was not copied); a capability with no case in one language; a should-abstain case that a reviewer labelled before resolution; a labelled category with empty agreed labels.
 

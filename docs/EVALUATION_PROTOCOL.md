@@ -86,12 +86,16 @@ Recorded here so no rule changes silently. Tooling: [`eval/project-suggest/v2-ki
 
 - **Categories** are `direct`, `synonym`, `tech-name`, `multi`, `should-abstain`, `dialect` (the
   Task 38 list, also used by `testset-ai-v2.json`); `mixed` is still accepted for older files.
-- **New rule: every capability in at least 3 cases** of the official set (agreed labels, Arabic and
-  English together), so that every capability is tested at all. Decided by the project owner on
-  2026-11-16; `check --v2` enforces it, so the set cannot be frozen without it. *To be confirmed by
-  the supervisor* (the approval reported on 2026-11-16 named Claude's role, below, not this rule). At
-  least 1 case per capability in each language is the aim and only warns. **Limitation:** with 3
-  cases a capability's own recall can only be 0, 33, 67 or 100%, and "2 of 3" has a 95% interval of
+- **New rule, pending supervisor confirmation: every capability in at least 3 positive cases** of
+  the official set, Arabic and English together, so that every capability is tested at all. A
+  *positive case* for a capability is a case whose **final agreed labels** (`labels.agreed`, equal to
+  `expected`) include it; a mention in the text, a label from one reviewer only, an unresolved
+  disagreement or a writer's planning target does not count, and a case counts once per capability.
+  Decided by the project owner on 2026-11-16; `check --v2` and `freeze` enforce it. **It is not
+  covered by the supervisor approval recorded below**, which concerns Claude's role only; it stays
+  marked *pending supervisor confirmation* until the supervisor confirms it. At least 1 positive case
+  per capability in each language is the aim and only warns. **Limitation:** with 3 positive cases a
+  capability's own recall can only be 0, 33, 67 or 100%, and "2 of 3" has a 95% interval of
   roughly 21–94%, so per-capability results are **indicative**; the official claim stays overall
   precision, recall and F1 per language.
 - **Copy and language checks** (`check --v2`): a text equal to one in the development, v1 **or

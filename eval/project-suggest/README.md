@@ -67,12 +67,13 @@ Each case in the file:
 ```
 
 `check --v2` requires: at least 20 Arabic and 20 English cases; at least 2 synonym and 2
-should-abstain cases per language and 2 Arabic dialect cases; **every capability in at least 3 cases**
-(agreed labels, both languages together; Task 38); two different reviewers; `expected` equal to
+should-abstain cases per language and 2 Arabic dialect cases; **every capability in at least 3 positive
+cases** (cases whose final agreed labels include it, both languages together; Task 38, project owner's
+decision, pending supervisor confirmation); two different reviewers; `expected` equal to
 `labels.agreed`; an adjudication note wherever A and B differ; each case in its own language; no text
 copied from the development, v1 or ai-v2 set (compared after normalising punctuation, case and Arabic
 spelling); and the agreement block (`observed`, `kappa`) matching the labels (`import-v2` writes it).
 It also warns, without blocking, about texts close to those sets and capabilities missing in one
 language. Capability ids: `testing db-operations web-development systems-analysis requirements
-software database project statistics cyber ai-work`. With 3 cases per capability, per-capability
+software database project statistics cyber ai-work`. With 3 positive cases per capability, per-capability
 results are indicative only; the official claim is overall precision, recall and F1 per language.
