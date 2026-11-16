@@ -6,6 +6,7 @@
   - `19c0e84`: the status card, the five sections, section links, styles, tests, budget; Task 24's merge recorded in `log/task-24.md` and `log/README.md`.
   - The page-and-log commit(s): `public/tests.html` regenerated with `npm run test:report` from the GitHub CI run's reports, the Linux page-length numbers, and this log.
 - **PR:** https://github.com/AmjdFouad/KAMIN/pull/36 (base `main`).
+- **Merged:** 2026-11-16 10:13 UTC, with the project owner's approval (after review of the phone page length, the Share wording and the test changes). Merge commit `cac3f1a7fba79f3e50bf90e6fa0fbe8a932d1954` (parents `cf13604`, the previous `main`, and `cda7887`, this branch); `origin/main` = `cac3f1a`, whose tree is identical to `cda7887`. Post-merge CI on `main`: run 43846933716 ("Kamin Quality Gate", push on `cac3f1a`), success: unit 414 / 414, browser 644 / 644 (0 on retry), visual 96 / 96. Recorded from the Task 29 branch (`main` is never pushed to directly).
 - **Size:** code and tests 30 files, +904 / −167 (7 new source files: `src/components/privacy/{PrivacySection,StatusSummary,PermissionsSection,BackupSection,DeleteSection}.jsx`, `src/utils/privacySections.js`; 1 new spec); then `public/tests.html`, the Linux page-length numbers and 2 log files.
 - **Supervisor approval needed:** no. Blocks moved; no consent or deletion sentence changed (a unit test snapshots all of them, see Tests). Two headings were removed, see "Wording".
 

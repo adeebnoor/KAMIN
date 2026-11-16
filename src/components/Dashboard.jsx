@@ -6,6 +6,7 @@ import TechDetails from './TechDetails.jsx'
 import { levelLabel, basisLabel, evidenceSentence } from '../evidence/levels.js'
 import { rowProvenance, skillProvenance, provenanceLabel } from '../utils/provenance.js'
 import { courseEvidencePrinciple } from '../content/trustCopy.js'
+import { ACTION_LABELS, LEVEL_MEANINGS, limitLine, sharedLimitLine } from '../content/levelReasons.js'
 import { collegeHasMap } from '../catalog/colleges.js'
 import { skills as skillsCatalog } from '../data.js'
 import { ssceReference } from '../reference/ssce.js'
@@ -39,10 +40,10 @@ export function SkillCard({ skill, lang, projects = [], verified = false }) {
 }
 
 // Hand-typed rows that match a mapped course: visible, but never counted as evidence.
-export function AwaitingEvidence({ lang, rows }) {
+export function AwaitingEvidence({ lang, rows, onUpload }) {
   if (!rows.length) return null
   const names = id => localized(skillsCatalog[id]?.labels, lang) || id
-  return <div className="mapping-note awaiting-evidence" data-testid="awaiting-evidence" role="note"><SearchCheck size={17}/><div><strong>{tr(lang, 'دليل بانتظار مستند أو مراجعة', 'Evidence waiting for a document or review')}</strong><p>{tr(lang, 'هذه المقررات أُدخلت يدويًا، لذلك لا تُنشئ قدرة حتى ترفع سجلًا رسميًا يتضمنها أو تُراجَع:', 'These courses were typed by hand, so they create no capability until an official record containing them is uploaded or they are reviewed:')}</p><ul>{rows.map(r => <li key={r.code}>{r.code} · {localized(r.name, lang)} → {r.skills.map(names).join(tr(lang, '، ', ', '))}</li>)}</ul></div></div>
+  return <div className="mapping-note awaiting-evidence" data-testid="awaiting-evidence" role="note"><SearchCheck size={17}/><div><strong>{tr(lang, 'دليل بانتظار مستند أو مراجعة', 'Evidence waiting for a document or review')}</strong><p>{tr(lang, 'هذه المقررات أُدخلت يدويًا، لذلك لا تُنشئ قدرة حتى ترفع سجلًا رسميًا يتضمنها أو تُراجَع:', 'These courses were typed by hand, so they create no capability until an official record containing them is uploaded or they are reviewed:')}</p><ul>{rows.map(r => { const why = limitLine({ level: 'none', reasons: r.reasons }, lang, { code: r.code }); return <li key={r.code}>{r.code} · {localized(r.name, lang)} → {r.skills.map(names).join(tr(lang, '، ', ', '))}{why && <WhyLine why={why} lang={lang} onAction={{ upload: onUpload }} testId="awaiting-why"/>}</li> })}</ul></div></div>
 }
 
 export function EducationClassificationCard({ lang, classification }) {
@@ -77,17 +78,37 @@ function AlertSlot({ lang, change, needsReview, offerSave, onKeep, onNotNow, onD
   return <div className="dashboard-alert" data-testid="dashboard-alert">{body}</div>
 }
 
+// Task 29 · one "because" line naming only what limits the level, and the one thing the student can
+// do about it (no button when only the department or the KAMIN team can change it).
+function WhyLine({ why, lang, onAction = {}, testId, className = '', id }) {
+  const act = why.action && onAction[why.action]
+  return <p className={`capability-why ${className}`.trim()} data-testid={testId} id={id}>{why.text}{act && <> <button type="button" className="text-button" data-testid={`${testId}-action`} onClick={act}>{ACTION_LABELS[lang === 'ar' ? 'ar' : 'en'][why.action]}</button></>}</p>
+}
+
+function LevelLegend({ lang }) {
+  const m = LEVEL_MEANINGS[lang === 'ar' ? 'ar' : 'en']
+  return <details className="level-legend" data-testid="level-legend"><summary>{m.title}</summary>
+    <ul>{['none', 'limited', 'moderate', 'strong'].map(level => <li key={level} data-level={level}>{m[level]}</li>)}</ul>
+    <p>{m.rule}</p><p data-testid="level-legend-principle">{courseEvidencePrinciple(lang)}</p>
+  </details>
+}
+
 const SOURCE_ICON = { document: BookOpen, synthetic: BookOpen, mixed: BookOpen, edited: PencilLine, declared: PencilLine }
-function CapabilityList({ lang, state, skills, expandAll, onOpenMyData, onCollege, projectsFor, verifiedIds }) {
+function CapabilityList({ lang, state, skills, expandAll, onOpenMyData, onUpload, onCollege, projectsFor, verifiedIds }) {
   const [open, setOpen] = useState(() => new Set())
   useEffect(() => { if (expandAll) setOpen(new Set(skills.map(s => s.id))) }, [expandAll, skills])
   const allOpen = skills.length > 0 && skills.every(s => open.has(s.id))
   const toggle = id => setOpen(prev => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next })
+  // Task 29: the same reason on every capability is said once above the list, not on every row.
+  const shared = sharedLimitLine(skills, lang)
+  const actions = { review: onOpenMyData, upload: onUpload }
   return <section className="panel capability-list" aria-labelledby="capability-list-title" id="my-skills">
-    <div className="panel-head"><h3 id="capability-list-title">{tr(lang, 'قدراتي', 'My capabilities')}</h3>
+    {/* Task 29: the legend sits next to the heading, where the line has room, so the list still fits at 1366×768. */}
+    <div className="panel-head"><h3 id="capability-list-title">{tr(lang, 'قدراتي', 'My capabilities')}</h3>{skills.length > 0 && <LevelLegend lang={lang}/>}
       <span className="capability-list-links"><button type="button" className="text-button" data-testid="open-my-data" onClick={onOpenMyData}>{tr(lang, 'راجع وصحح بياناتي', 'Review and correct my data')}</button>
         {skills.length > 0 && <button type="button" className="text-button" data-testid="expand-all-capabilities" aria-expanded={allOpen} onClick={() => setOpen(allOpen ? new Set() : new Set(skills.map(s => s.id)))}>{allOpen ? tr(lang, 'إخفاء الأدلة', 'Hide evidence') : tr(lang, 'اعرض كل الأدلة', 'Show all evidence')}</button>}</span>
     </div>
+    {shared && <WhyLine why={shared} lang={lang} onAction={actions} testId="capability-why-all" className="shared" id="capability-why-all"/>}
     {!collegeHasMap(state.college) && <div className="college-prompt" data-testid="college-prompt" role="note"><Suspense fallback={null}><CollegePicker lang={lang} college={state.college} onChange={onCollege} testId="college-picker-dashboard"/></Suspense></div>}
     {!skills.length && <p className="capability-empty">{tr(lang, 'لا توجد قدرة مدعومة بالدليل بعد. القدرات تأتي من مقررات مربوطة ربطًا معتمدًا في سجلك.', 'No evidence-backed capability yet. Capabilities come from courses with an approved mapping in your record.')}</p>}
     <ul className="capability-rows">{skills.map(skill => {
@@ -97,13 +118,15 @@ function CapabilityList({ lang, state, skills, expandAll, onOpenMyData, onColleg
       const Icon = practical ? ShieldCheck : SOURCE_ICON[provenance] || BookOpen
       const source = practical ? tr(lang, 'اعتماد موثّق', 'verified credential') : provenanceLabel(provenance, lang)
       const expanded = open.has(skill.id)
+      const why = !shared && limitLine(skill, lang, { code: (skill.evidence.find(e => e.reasons === skill.reasons) || skill.evidence[0])?.code })
       return <li key={skill.id} data-skill={skill.id}>
-        <button type="button" className="skill-row capability-row" aria-expanded={expanded} aria-controls={`capability-${skill.id}`} onClick={() => toggle(skill.id)}>
+        <button type="button" className="skill-row capability-row" aria-expanded={expanded} aria-controls={`capability-${skill.id}`} aria-describedby={why ? `capability-why-${skill.id}` : shared ? 'capability-why-all' : undefined} onClick={() => toggle(skill.id)}>
           <span className="capability-name">{skill.labels[lang]}</span>
           <span className={`capability-level ${level}`}>{levelLabel(level, lang)}</span>
           <span className="capability-source" title={source}><Icon size={15} aria-hidden="true"/><span className="sr-only">{tr(lang, 'المصدر: ', 'Source: ')}{source}</span></span>
           <ChevronDown size={16} className="capability-chevron" aria-hidden="true"/>
         </button>
+        {why && <WhyLine why={why} lang={lang} onAction={actions} testId="capability-why" id={`capability-why-${skill.id}`}/>}
         {expanded && <div id={`capability-${skill.id}`} className="capability-detail"><SkillCard skill={skill} lang={lang} projects={projectsFor(skill.id)} verified={verifiedIds.has(skill.id)}/></div>}
       </li>
     })}</ul>
@@ -129,16 +152,16 @@ function NextStepCard({ lang, state, matches, onChooseGoal, onOpen }) {
 }
 
 export default function Dashboard(props) {
-  const { lang, state, skills, matches, change, offerSave, onKeep, onNotNow, onDismissChange, expandAll, onOpenMyData, onCollege, onChooseGoal, onOpenNext, projectsFor, verifiedIds, awaiting, projectPanel, moreProps } = props
+  const { lang, state, skills, matches, change, offerSave, onKeep, onNotNow, onDismissChange, expandAll, onOpenMyData, onUpload, onCollege, onChooseGoal, onOpenNext, projectsFor, verifiedIds, awaiting, projectPanel, moreProps } = props
   const [moreOpen, setMoreOpen] = useState(false)
   return <>
     <div className="app-title dashboard-title"><small>{tr(lang, 'قدراتي', 'My capabilities')}</small><h2>{copy[lang].screens.dashboard.title}</h2></div>
     <AlertSlot lang={lang} change={change} needsReview={state.needsReview} offerSave={offerSave} onKeep={onKeep} onNotNow={onNotNow} onDismissChange={onDismissChange}/>
     <div className="dashboard-main">
-      <CapabilityList lang={lang} state={state} skills={skills} expandAll={expandAll} onOpenMyData={onOpenMyData} onCollege={onCollege} projectsFor={projectsFor} verifiedIds={verifiedIds}/>
+      <CapabilityList lang={lang} state={state} skills={skills} expandAll={expandAll} onOpenMyData={onOpenMyData} onUpload={onUpload} onCollege={onCollege} projectsFor={projectsFor} verifiedIds={verifiedIds}/>
       <NextStepCard lang={lang} state={state} matches={matches} onChooseGoal={onChooseGoal} onOpen={onOpenNext}/>
     </div>
-    <AwaitingEvidence lang={lang} rows={awaiting}/>
+    <AwaitingEvidence lang={lang} rows={awaiting} onUpload={onUpload}/>
     {projectPanel}
     <details className="dashboard-more" data-testid="dashboard-more" open={moreOpen} onToggle={e => setMoreOpen(e.currentTarget.open)}>
       <summary>{tr(lang, 'المزيد: المهام، القرار التالي، الروابط، التصنيف الوطني', 'More: tasks, next decision, connections, national classification')}</summary>

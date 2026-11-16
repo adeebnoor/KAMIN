@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { webcrypto } from 'node:crypto'
 import { evidenceLevel, evidenceSentence, gradeCap, weakest, EVIDENCE_LEVELS_VERSION, levelLabel, basisLabel } from '../src/evidence/levels.js'
+import { limitingReasons } from '../src/evidence/levels.js'
+import { ACTION_LABELS, LEVEL_MEANINGS, limitLine, sharedLimitLine } from '../src/content/levelReasons.js'
 import { inferSkills, awaitingEvidence, rowEvidence } from '../src/utils/engine.js'
 import { editCourseRow } from '../src/utils/provenance.js'
 import { demoCourses } from '../src/data.js'
@@ -180,5 +182,115 @@ describe('Task 02 · evidence levels in RDF and matching', () => {
     const analyst = matchTargets(buildMatchingProfile({ graph }), { lang: 'en' }).find(m => m.id === 'job-data-analyst')
     expect(analyst.missingSkills).not.toContain('statistics')
     expect(analyst.semanticPaths.find(p => p.kind === 'capability-match' && p.capabilityKey === 'statistics').relationChain.map(e => e.predicate)).toContain('kamin:verifiedBy')
+  })
+})
+
+// Task 29 · "why is this level limited?": the reasons that set the level, in plain words. Reads the
+// reasons evidenceLevel() already produces; the tests above are unchanged.
+const ALL_CODES = ['grade-high', 'grade-medium', 'grade-low', 'grade-none', 'grade-original', 'grade-lowered',
+  'assessment-project', 'assessment-lab', 'assessment-mixed', 'assessment-exam', 'assessment-unknown',
+  'source-document', 'source-edited', 'source-code-edited', 'source-declared', 'source-synthetic', 'source-verified-credential',
+  'mapping-approved', 'mapping-proposed', 'mapping-missing']
+const strongRow = { grade: 'A', assessment: 'project', provenance: 'document', mappingStatus: 'approved' }
+// [input, level, the limiting codes]
+const LIMIT_CASES = [
+  [strongRow, 'strong', []],
+  [{ ...strongRow, assessment: 'lab' }, 'strong', []],
+  [{ ...strongRow, provenance: 'synthetic' }, 'strong', []],
+  [{ ...strongRow, provenance: 'edited', editedFields: ['name'] }, 'strong', []],
+  [{ provenance: 'verified-credential' }, 'strong', []],
+  [{ ...strongRow, grade: 'C' }, 'moderate', ['grade-medium']],
+  [{ ...strongRow, grade: 'D' }, 'limited', ['grade-low']],
+  [{ ...strongRow, grade: 'F' }, 'none', ['grade-none']],
+  [{ ...strongRow, provenance: 'edited', grade: 'A', originalGrade: 'D' }, 'limited', ['grade-low', 'grade-original']],
+  [{ ...strongRow, provenance: 'edited', grade: 'D', originalGrade: 'A' }, 'limited', ['grade-low', 'grade-lowered']],
+  [{ ...strongRow, assessment: 'exam' }, 'moderate', ['assessment-exam']],
+  [{ ...strongRow, assessment: 'mixed' }, 'moderate', ['assessment-mixed']],
+  [{ ...strongRow, assessment: 'unknown' }, 'limited', ['assessment-unknown']],
+  [{ ...strongRow, provenance: 'edited', editedFields: ['code'] }, 'limited', ['source-code-edited']],
+  [{ ...strongRow, provenance: 'declared' }, 'none', ['source-declared']],
+  [{ ...strongRow, mappingStatus: 'proposed' }, 'limited', ['mapping-proposed']],
+  [{ ...strongRow, mappingStatus: 'missing' }, 'none', ['mapping-missing']],
+  [{ ...strongRow, assessment: 'unknown', mappingStatus: 'proposed' }, 'limited', ['assessment-unknown', 'mapping-proposed']],
+  [{ ...strongRow, grade: 'D', assessment: 'unknown', mappingStatus: 'proposed' }, 'limited', ['grade-low', 'assessment-unknown', 'mapping-proposed']],
+  [{ ...strongRow, grade: 'C', assessment: 'unknown' }, 'limited', ['assessment-unknown']],
+]
+const codesOf = reasons => reasons.map(r => r.code)
+
+describe('Task 29 · limitingReasons: the reasons whose cap equals the final level', () => {
+  for (const [input, level, codes] of LIMIT_CASES) it(`${JSON.stringify(input)} → ${level}: ${codes.join(', ') || 'nothing limits it'}`, () => {
+    const result = evidenceLevel(input)
+    expect(result.level).toBe(level)
+    expect(codesOf(limitingReasons(result))).toEqual(codes)
+    // The same reasons levels.js already marks as limiting: the helper adds no rule of its own.
+    if (level !== 'strong') expect(codesOf(limitingReasons(result))).toEqual(codesOf(result.reasons.filter(r => r.limiting)))
+  })
+  it('every reason code in levels.js is exercised above', () => {
+    const seen = new Set(LIMIT_CASES.flatMap(([input]) => codesOf(evidenceLevel(input).reasons)))
+    expect(ALL_CODES.filter(code => !seen.has(code))).toEqual([])
+  })
+  it('works on a capability from inferSkills (evidenceLevel) as on one result (level); nothing for strong or unknown input', () => {
+    for (const skill of inferSkills(demoCourses)) expect(codesOf(limitingReasons(skill))).toEqual(['assessment-unknown', 'mapping-proposed'])
+    expect(limitingReasons({ evidenceLevel: 'strong', reasons: evidenceLevel(strongRow).reasons })).toEqual([])
+    expect(limitingReasons(null)).toEqual([])
+    expect(limitingReasons({ evidenceLevel: 'odd', reasons: [{ cap: 'odd' }] })).toEqual([])
+  })
+})
+
+describe('Task 29 · the "because" line and the shared line', () => {
+  const line = (input, lang, code = 'CPIS-334') => limitLine(evidenceLevel(input), lang, { code })
+  it('names only the limiting factor, in plain words, with the one action the student can take', () => {
+    expect(line({ ...strongRow, mappingStatus: 'proposed' }, 'en')).toEqual({ codes: ['mapping-proposed'], action: null,
+      text: 'Limited because the department has not approved this course link yet, not because of your grade.' })
+    expect(line({ ...strongRow, assessment: 'unknown' }, 'en').text).toBe('Limited because we don’t know yet how this course is assessed, not because of your grade.')
+    expect(line({ ...strongRow, grade: 'D' }, 'en')).toEqual({ codes: ['grade-low'], action: null, text: 'Limited by the grade D in CPIS-334.' })
+    expect(line({ ...strongRow, grade: 'C+' }, 'en').text).toBe('Moderate because of the grade C+ in CPIS-334.')
+    expect(line({ ...strongRow, provenance: 'declared' }, 'en')).toEqual({ codes: ['source-declared'], action: 'upload', text: 'Waiting for a document: you typed this course in.' })
+    expect(line({ ...strongRow, provenance: 'edited', grade: 'A', originalGrade: 'D' }, 'en')).toEqual({ codes: ['grade-low', 'grade-original'], action: 'review',
+      text: 'Limited by the grade D in CPIS-334. Your edit is not counted; the document’s grade is used.' })
+    expect(line({ ...strongRow, provenance: 'edited', editedFields: ['code'] }, 'en').action).toBe('review')
+    expect(line({ ...strongRow, assessment: 'exam' }, 'en').text).toBe('Moderate because this course is assessed by exams, not because of your grade.')
+    expect(line(strongRow, 'en')).toBeNull()
+    expect(line({ provenance: 'verified-credential' }, 'en')).toBeNull()
+  })
+  it('every limiting code above has a line in Arabic and English, and Arabic says the same thing', () => {
+    for (const [input, level, codes] of LIMIT_CASES) {
+      if (!codes.length || codes.every(c => c === 'grade-none' || c === 'mapping-missing')) continue
+      for (const lang of ['ar', 'en']) expect(line(input, lang)?.text, `${level} ${codes} ${lang}`).toBeTruthy()
+    }
+    expect(line({ ...strongRow, mappingStatus: 'proposed' }, 'ar').text).toBe('قرينة محدودة لأن القسم لم يعتمد ربط هذا المقرر بعد، وليس بسبب درجتك.')
+    expect(line({ ...strongRow, provenance: 'declared' }, 'ar').text).toBe('بانتظار مستند: أدخلت هذا المقرر يدويًا.')
+    expect(line({ ...strongRow, grade: 'D' }, 'ar').text).toBe('قرينة محدودة بسبب الدرجة D في CPIS-334.')
+  })
+  it('a level with no student action has no action; the actions are upload and review only', () => {
+    for (const [input] of LIMIT_CASES) expect([null, undefined, 'upload', 'review']).toContain(line(input, 'en')?.action)
+    expect(line({ ...strongRow, mappingStatus: 'proposed', assessment: 'unknown' }, 'en').action).toBeNull()
+    expect(Object.keys(ACTION_LABELS.en)).toEqual(['upload', 'review'])
+  })
+  it('the synthetic profile: one shared line (the department links and the assessment type), not your grades', () => {
+    const skills = inferSkills(demoCourses)
+    expect(sharedLimitLine(skills, 'en')).toEqual({ codes: ['mapping-proposed', 'assessment-unknown'], action: null,
+      text: 'All limited for the same reasons, not your grades: the department has not approved these course links yet, and we don’t know yet how these courses are assessed.' })
+    expect(sharedLimitLine(skills, 'ar').text).toBe('كلها محدودة للأسباب نفسها، وليس بسبب درجاتك: القسم لم يعتمد ربط هذه المقررات بعد، ولا نعرف بعد كيف تُقيَّم هذه المقررات.')
+  })
+  it('no shared line when the reasons differ, depend on one course (a grade), or there is one capability', () => {
+    const limited = input => ({ evidenceLevel: 'limited', reasons: evidenceLevel(input).reasons })
+    const proposed = limited({ ...strongRow, mappingStatus: 'proposed' })
+    expect(sharedLimitLine([proposed, proposed], 'en').codes).toEqual(['mapping-proposed'])
+    expect(sharedLimitLine([proposed, proposed], 'en').text).toMatch(/^All limited for the same reason, not your grades: /)
+    expect(sharedLimitLine([proposed, limited({ ...strongRow, assessment: 'unknown' })], 'en')).toBeNull()
+    expect(sharedLimitLine([limited({ ...strongRow, grade: 'D' }), limited({ ...strongRow, grade: 'D' })], 'en')).toBeNull()
+    expect(sharedLimitLine([proposed], 'en')).toBeNull()
+    const strong = { evidenceLevel: 'strong', reasons: evidenceLevel(strongRow).reasons }
+    expect(sharedLimitLine([strong, strong], 'en')).toBeNull()
+  })
+  it('the level meanings: four levels and the rule, in both languages; no percentage', () => {
+    for (const lang of ['ar', 'en']) {
+      const m = LEVEL_MEANINGS[lang]
+      for (const level of ['none', 'limited', 'moderate', 'strong', 'title', 'rule']) expect(m[level], `${lang} ${level}`).toBeTruthy()
+      expect(Object.values(m).join(' ')).not.toMatch(/\d+\s*%|٪/)
+      expect(Object.isFrozen(m)).toBe(true)
+    }
+    for (const level of ['none', 'limited', 'moderate', 'strong']) expect(LEVEL_MEANINGS.en[level].startsWith(levelLabel(level, 'en'))).toBe(true)
   })
 })
