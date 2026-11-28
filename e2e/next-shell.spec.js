@@ -265,9 +265,10 @@ for (const lang of LANGS) test.describe(`frame (${lang})`, () => {
 
 // ---------- Task 61 · light and dark theme ----------
 // Colours as the browser computes them (public/brand.css light, src/ui2/theme.css dark).
-// Task 75: the light page is the old interface's cream working surface (#f4f0e6); the top bar is the old white top bar.
-const SOFT = { light: 'rgb(244, 240, 230)', dark: 'rgb(10, 28, 54)' }
-const PAPER = { light: 'rgb(255, 255, 255)', dark: 'rgb(16, 40, 74)' }
+// Redesign phase 1 (Amjd, 2026-11-28): the light page is the logo identity's cool white (#f5f7fb), the top bar white; in the
+// dark theme the top bar is the logo's own navy (#072446), so the official dark-mode logo sits on it without a seam.
+const SOFT = { light: 'rgb(245, 247, 251)', dark: 'rgb(10, 28, 54)' }
+const BAR = { light: 'rgb(255, 255, 255)', dark: 'rgb(7, 36, 70)' }
 // Task 75: the name says the theme shown, "(follows your device)" while nothing is saved, and what one tap does (the other
 // theme). Task 61's names (System → Light → Dark) are replaced, with the owner's decision of 2026-11-19.
 const themeName = (lang, shown, follows = false) => {
@@ -290,17 +291,18 @@ for (const lang of LANGS) test.describe(`theme (${lang})`, () => {
     test('with no choice saved, the new interface opens dark (System follows the device)', async ({ page }) => {
       const app = kamin(page, { ui: 'new', lang })
       await app.home()
-      expect(await pageColours(page)).toEqual({ theme: 'system', scheme: 'light dark', page: SOFT.dark, bar: PAPER.dark, body: SOFT.dark })
+      expect(await pageColours(page)).toEqual({ theme: 'system', scheme: 'light dark', page: SOFT.dark, bar: BAR.dark, body: SOFT.dark })
       await expect(app.themeButton()).toHaveAccessibleName(themeName(lang, 'dark', true))
       expect(await page.evaluate(() => localStorage.getItem('kamin-theme'))).toBe(null)
-      // Task 75: the brand is the old "ك" mark (brand navy with the gold letter), the same in both themes.
-      expect(await app.logo().locator('.ui2-mark').evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(11, 47, 91)', 'rgb(234, 211, 152)'])
+      // Redesign phase 1: the brand is the official logo; the dark theme shows its official dark-mode file.
+      await expect(app.logo().locator('img.ui2-logo-dark')).toBeVisible()
+      await expect(app.logo().locator('img.ui2-logo-light')).toBeHidden()
       // While nothing is saved, the page follows the device as it changes, without a reload.
       await page.emulateMedia({ colorScheme: 'light' })
-      expect(await pageColours(page)).toMatchObject({ theme: 'system', page: SOFT.light, bar: PAPER.light })
+      expect(await pageColours(page)).toMatchObject({ theme: 'system', page: SOFT.light, bar: BAR.light })
       await expect(app.themeButton()).toHaveAccessibleName(themeName(lang, 'light', true))
       await page.emulateMedia({ colorScheme: 'dark' })
-      expect(await pageColours(page)).toMatchObject({ theme: 'system', page: SOFT.dark, bar: PAPER.dark })
+      expect(await pageColours(page)).toMatchObject({ theme: 'system', page: SOFT.dark, bar: BAR.dark })
     })
 
     // Task 75: one tap always shows the other theme (Task 61 cycled System → Light → Dark → System).
@@ -309,12 +311,12 @@ for (const lang of LANGS) test.describe(`theme (${lang})`, () => {
       await app.home()
       await app.themeButton().click()
       await expect(app.themeButton()).toHaveAccessibleName(themeName(lang, 'light'))
-      expect(await pageColours(page)).toMatchObject({ theme: 'light', scheme: 'light', page: SOFT.light, bar: PAPER.light })
+      expect(await pageColours(page)).toMatchObject({ theme: 'light', scheme: 'light', page: SOFT.light, bar: BAR.light })
       expect(await page.evaluate(() => localStorage.getItem('kamin-theme'))).toBe('light')
       await page.reload()
       await expect(app.heading('home')).toBeVisible()
       await expect(app.themeButton()).toHaveAccessibleName(themeName(lang, 'light'))
-      expect(await pageColours(page)).toMatchObject({ theme: 'light', page: SOFT.light, bar: PAPER.light })
+      expect(await pageColours(page)).toMatchObject({ theme: 'light', page: SOFT.light, bar: BAR.light })
       // The toggle works by keyboard and keeps focus.
       await app.themeButton().focus()
       await page.keyboard.press('Enter')
@@ -380,11 +382,11 @@ for (const lang of LANGS) test.describe(`theme (${lang})`, () => {
     await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('kamin-theme', 'dark'); sessionStorage.setItem('seeded', '1') } })
     const app = kamin(page, { ui: 'new', lang })
     await app.home()
-    expect(await pageColours(page)).toMatchObject({ theme: 'dark', scheme: 'dark', page: SOFT.dark, bar: PAPER.dark })
+    expect(await pageColours(page)).toMatchObject({ theme: 'dark', scheme: 'dark', page: SOFT.dark, bar: BAR.dark })
     await expect(app.themeButton()).toHaveAccessibleName(themeName(lang, 'dark'))
     await page.evaluate(() => localStorage.setItem('kamin-theme', 'light'))
     await page.reload()
     await expect(app.heading('home')).toBeVisible()
-    expect(await pageColours(page)).toMatchObject({ theme: 'light', scheme: 'light', page: SOFT.light, bar: PAPER.light })
+    expect(await pageColours(page)).toMatchObject({ theme: 'light', scheme: 'light', page: SOFT.light, bar: BAR.light })
   })
 })

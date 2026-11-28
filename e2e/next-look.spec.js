@@ -1,4 +1,6 @@
 // Task 75 · Amjd's feedback of 2026-11-19 after using the new interface. Desktop and phone projects, Arabic and English.
+// Redesign phase 1 (Amjd, 2026-11-28): part 1 now checks the official KAMIN logo's identity, which replaces the old look
+// (Amjd approved replacing these look values); parts 2 to 4 check the same things as before.
 // 1. Look: in the light theme the new interface wears the old interface's colours. Until Task 70 each value was read from
 //    the old interface with the same approved example; it is deleted, so the values it gave (OLD_LOOK) are kept here: the working surface, the cards and their line, the top bar and its line,
 //    the sidebar and its current item (desktop) or the bottom bar and its current item (phone), the main button and the
@@ -25,23 +27,25 @@ const style = (locator, props) => locator.first().evaluate((el, names) => Object
 const isPhone = page => page.viewportSize().width < 760
 // The old interface's light colours, as Task 75's test read them from it (the same on both languages); Task 70 deleted
 // it, so they are kept as numbers. Phone: the bottom bar and its current item; desktop: the side bar and its current item.
-const OLD_LOOK = {
-  page: { backgroundColor: 'rgb(244, 240, 230)' },
-  card: { backgroundColor: 'rgb(255, 253, 248)', borderTopColor: 'rgb(217, 208, 189)' },
-  bar: { backgroundColor: 'rgb(255, 255, 255)', borderBottomColor: 'rgb(216, 208, 189)' },
-  button: { backgroundColor: 'rgb(8, 117, 110)', borderTopLeftRadius: '7px' },
+// Redesign phase 1: the logo's identity (src/ui2/theme.css): cool white page, white cards, white top bar, the logo's navy
+// side rail with its teal bar on the current item, the logo's blue main button with 10px corners.
+const LOGO_LOOK = {
+  page: { backgroundColor: 'rgb(245, 247, 251)' },
+  card: { backgroundColor: 'rgb(255, 255, 255)', borderTopColor: 'rgb(223, 230, 240)' },
+  bar: { backgroundColor: 'rgb(255, 255, 255)', borderBottomColor: 'rgb(223, 230, 240)' },
+  button: { backgroundColor: 'rgb(10, 94, 219)', borderTopLeftRadius: '10px' },
 }
-const OLD_NAV = {
-  phone: { nav: { backgroundColor: 'rgb(255, 255, 255)' }, current: { backgroundColor: 'rgb(243, 247, 251)' } },
-  desktop: { nav: { backgroundColor: 'rgb(8, 45, 58)' }, current: { backgroundColor: 'rgb(22, 85, 101)', boxShadow: 'rgb(163, 226, 214) 3px 0px 0px 0px inset' } },
+const LOGO_NAV = {
+  phone: { nav: { backgroundColor: 'rgb(255, 255, 255)' }, current: { backgroundColor: 'rgb(230, 239, 255)' } },
+  desktop: { nav: { backgroundColor: 'rgb(7, 36, 70)' }, current: { backgroundColor: 'rgb(15, 58, 107)', boxShadow: 'rgb(47, 179, 183) 3px 0px 0px 0px inset' } },
 }
 
 for (const lang of LANGS) test.describe(`Task 75 · look (${lang})`, () => {
   test.use({ colorScheme: 'light' })
 
-  test('light theme: the same colours, card, top bar, side bar or bottom bar, main button and corners as the old interface', async ({ page }) => {
+  test('light theme: the logo identity\'s colours, card, top bar, side bar or bottom bar, main button and corners', async ({ page }) => {
     const phone = isPhone(page)
-    const before = { ...OLD_LOOK, ...OLD_NAV[phone ? 'phone' : 'desktop'] }
+    const before = { ...LOGO_LOOK, ...LOGO_NAV[phone ? 'phone' : 'desktop'] }
     const app = kamin(page, { ui: 'new', lang })
     await app.sample()
     await app.goToView('profile')
@@ -54,18 +58,17 @@ for (const lang of LANGS) test.describe(`Task 75 · look (${lang})`, () => {
       button: await style(app.topBar().getByTestId('ui2-main-action'), ['backgroundColor', 'borderTopLeftRadius']),
     }
     expect(after).toEqual({ page: before.page, card: before.card, bar: before.bar, nav: before.nav, current: before.current, button: before.button })
-    expect(before.page.backgroundColor, 'the old cream working surface').toBe('rgb(244, 240, 230)')
-    expect(before.button.backgroundColor, 'the old teal main button').toBe('rgb(8, 117, 110)')
-    // The old brand: the "ك" mark (brand navy and gold), then the name and the tagline.
-    const mark = app.topBar().locator('.ui2-mark')
-    await expect(mark).toHaveText('ك')
-    expect(await style(mark, ['backgroundColor', 'color'])).toEqual({ backgroundColor: 'rgb(11, 47, 91)', color: 'rgb(234, 211, 152)' })
+    // The brand: the official logo, the light file in the light theme (decorative image; the link names KAMIN: Home).
     await expect(app.topBar().getByRole('link', { name: tr(lang, 'كامن: الرئيسية', 'KAMIN: Home'), exact: true })).toBeVisible()
-    if (!phone) await expect(app.topBar().locator('.ui2-brand strong')).toHaveText(tr(lang, 'كامن', 'Kamin'))
-    await expect(app.topBar().locator('img'), 'no new logo image').toHaveCount(0)
+    const logo = app.topBar().locator('img.ui2-logo-light')
+    await expect(logo).toBeVisible()
+    await expect(logo).toHaveAttribute('src', '/brand/kamin-logo-light.jpg')
+    await expect(logo).toHaveAttribute('alt', '')
+    expect(await logo.evaluate(img => img.complete && img.naturalWidth > 0), 'the logo file loads').toBe(true)
+    await expect(app.topBar().locator('img.ui2-logo-dark')).toBeHidden()
   })
 
-  test('Home: the old hero, the sentence, KAMIN\'s idea in three short lines and one button, nothing else', async ({ page }) => {
+  test('Home: the navy hero, the sentence, KAMIN\'s idea in three short lines and one button, nothing else', async ({ page }) => {
     const app = kamin(page, { ui: 'new', lang })
     await app.home()
     const home = app.main().locator('[data-view="home"]')
@@ -77,8 +80,8 @@ for (const lang of LANGS) test.describe(`Task 75 · look (${lang})`, () => {
     await expect(home.getByRole('button')).toHaveText(NEXT_COPY[lang].home.start)
     await expect(home.getByRole('link')).toHaveCount(0)
     expect(await home.evaluate(el => [...el.children].map(child => child.tagName))).toEqual(['H1', 'UL', 'BUTTON'])
-    // The old landing hero's gradient behind them.
-    expect((await style(home, ['backgroundImage'])).backgroundImage).toMatch(/^linear-gradient\(135deg, rgb\(251, 248, 240\) 0%, rgb\(244, 239, 226\) 55%, rgb\(237, 244, 239\) 100%\)$/)
+    // Redesign phase 1: the logo's navy → blue → teal hero behind them.
+    expect((await style(home, ['backgroundImage'])).backgroundImage).toMatch(/^linear-gradient\(135deg, rgb\(7, 36, 70\) 0%, rgb\(10, 51, 102\) 55%, rgb\(11, 74, 92\) 100%\)$/)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   })
 })

@@ -234,9 +234,9 @@ describe('Task 61 · contrast of every text and control pair in src/ui2, in both
 })
 
 // Task 75 (Amjd, 2026-11-19) · the old interface's look on the new interface, and dark mode for the old parts it reuses.
-describe('Task 75 · the look is the old interface\'s own values, not new ones', () => {
+describe('Task 75 → redesign phase 1 · the old look is gone; the logo\'s identity replaces it', () => {
   const OLD = read('src/redesign.css') + read('src/styles.css')
-  it('the light values of the new interface are copied from the old CSS (working surface, card, top bar, sidebar, main button, hero)', () => {
+  it('the old look\'s rules stay removed, and the light values are the official logo\'s colours', () => {
     // The card and the buttons' radius are still rules of the old CSS (the reused old parts use them):
     for (const rule of ['.panel,.skill-card{background:#fffdf8;border-color:#d9d0bd}', '.button,.text-button,.icon-button{border-radius:7px}']) expect(OLD, rule).toContain(rule)
     // Task 76: the old interface's own frame (working surface, top bar, sidebar, main button, landing hero, bottom bar)
@@ -245,18 +245,16 @@ describe('Task 75 · the look is the old interface\'s own values, not new ones',
     // none of them is back in the old CSS. (The card rule above then also named .match-card, the old Matches card.)
     const REMOVED_IN_TASK_76 = ['.app-content-wrap{background:#f4f0e6}', '.app-topbar{background:#fff}', '.app-topbar{border-bottom-color:#d8d0bd}', '.app-sidebar{background:#082d3a}', '.app-sidebar nav button.active{background:#165565;box-shadow:inset 3px 0 0 #a3e2d6}', '.app-content .button.primary{background:#08756e}', '.app-content .button.primary:hover{background:#065d58}', 'background:linear-gradient(135deg,#fbf8f0 0%,#f4efe2 55%,#edf4ef 100%)', 'radial-gradient(circle at 1px 1px,#b4a77f 1px,transparent 0)', 'color:#215d5a', '.bottom-nav button.active{color:var(--navy);background:#f3f7fb}']
     for (const rule of REMOVED_IN_TASK_76) expect(OLD, rule).not.toContain(rule)
-    const value = (rule, re) => rule.match(re)?.[1]
-    expect(value(REMOVED_IN_TASK_76[0], /background:(#\w+)/)).toBe(themeShared['--soft'])
-    expect(value(REMOVED_IN_TASK_76[3], /background:(#\w+)/)).toBe(themeShared['--ui2-rail'])
-    expect(value(REMOVED_IN_TASK_76[5], /background:(#\w+)/)).toBe(themeShared['--ui2-primary'])
-    expect(themeShared).toMatchObject({ '--soft': '#f4f0e6', '--paper': '#fffdf8', '--line': '#d9d0bd', '--radius-card': '10px', '--ui2-bar': '#fff', '--ui2-bar-line': '#d8d0bd', '--ui2-rail': '#082d3a', '--ui2-rail-current': '#165565', '--ui2-rail-mark': '#a3e2d6', '--ui2-tab-current': '#f3f7fb', '--ui2-primary': '#08756e', '--ui2-primary-hover': '#065d58', '--ui2-hero-1': '#fbf8f0', '--ui2-hero-2': '#f4efe2', '--ui2-hero-3': '#edf4ef', '--ui2-hero-dot': '#b4a77f', '--ui2-hero-ink': '#215d5a' })
-    // The "ك" mark: the old .brand-mark's brand navy and gold.
-    // Task 76: .brand-mark (the old top bar's) matched nothing after Task 70 and is removed from src/styles.css; at 57d1266 it
-    // read .brand-mark{…background:var(--navy);color:var(--gold-2)…}.
+    // Redesign phase 1 (Amjd, 2026-11-28): the new interface now wears the official KAMIN logo's identity instead of these
+    // old values (none of the old rules above comes back). The light tokens are the logo's colours:
+    expect(themeShared).toMatchObject({ '--soft': '#f5f7fb', '--paper': '#fff', '--ui2-bar': '#fff', '--ui2-rail': '#072446', '--ui2-rail-mark': '#2fb3b7', '--ui2-primary': '#0a5edb', '--ui2-here-fill': '#2fb3b7', '--ui2-hero-1': '#072446' })
+    // The brand in the top bar is the official logo (public/brand/, cropped and scaled from docs/brand/), not a drawn mark.
     expect(STYLES).not.toMatch(/\.brand-mark(?![\w-])/)
-    expect([themeShared['--ui2-mark'], themeShared['--ui2-mark-ink']]).toEqual([brandTokens['--navy'], brandTokens['--gold-2']])
-    expect(read('src/ui2/TopBar.jsx')).toMatch(/<span className="ui2-mark" aria-hidden="true">ك<\/span>/)
-    expect(read('src/ui2/TopBar.jsx')).not.toMatch(/<img/)
+    const topBar = read('src/ui2/TopBar.jsx')
+    expect(topBar).not.toMatch(/ui2-mark/)
+    expect(topBar).toMatch(/src="\/brand\/kamin-logo-light\.jpg"/)
+    expect(topBar).toMatch(/src="\/brand\/kamin-logo-dark\.jpg"/)
+    for (const file of ['public/brand/kamin-logo-light.jpg', 'public/brand/kamin-logo-dark.jpg', 'docs/brand/kamin-logo-official.jpg']) expect(readFileSync(file).length, file).toBeGreaterThan(1000)
   })
 
   it('the tabs use the old sidebar\'s icons where the old interface had the same place', () => {
