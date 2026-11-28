@@ -1,11 +1,11 @@
 // Task 60 · the slim top bar (sticky, 56px). Only five controls: the logo (goes Home), the main button
 // (Start with no profile yet, Continue where the flow stopped), Profile, the language switch and the theme
 // toggle (Task 61: System, Light, Dark; src/ui2/ThemeToggle.jsx). Nothing else goes here.
-// Task 75: the logo is the old interface's brand (its sidebar's .app-brand): the "ك" mark, then "Kamin" and the tagline
-// from src/i18n.js (name, tagline; in the startup bundle already). The link's name stays "KAMIN: Home". Profile has the
+// Redesign phase 1 (2026-11-28): the logo is the official KAMIN logo (public/brand/, used as supplied, only cropped and
+// scaled): the light file on the light bar, the official dark-mode file on the dark bar. The images are decorative (alt="");
+// the link's name stays "KAMIN: Home". Profile has the
 // icon of the old "My capabilities" (LayoutDashboard, AppNav.jsx), like its tab.
 import { ArrowLeft, ArrowRight, LayoutDashboard } from 'lucide-react'
-import { copy } from '../i18n.js'
 import { urlWithApp } from '../utils/useAppHistory.js'
 import { VIEW_TEXT } from './views.js'
 import { followLink } from './NavTabs.jsx'
@@ -21,8 +21,8 @@ export default function TopBar({ lang, action, view, onNavigate, onLanguage }) {
   const Forward = lang === 'ar' ? ArrowLeft : ArrowRight
   return <header className="ui2-topbar" data-testid="ui2-topbar">
     <a className="ui2-logo" href={urlWithApp('home')} aria-label={w.home} onClick={event => followLink(event, () => onNavigate('home'))}>
-      <span className="ui2-mark" aria-hidden="true">ك</span>
-      <span className="ui2-brand" aria-hidden="true"><strong>{copy[lang].name}</strong><small>{copy[lang].tagline}</small></span>
+      <img className="ui2-logo-light" src="/brand/kamin-logo-light.jpg" alt="" width="400" height="160"/>
+      <img className="ui2-logo-dark" src="/brand/kamin-logo-dark.jpg" alt="" width="400" height="174"/>
     </a>
     <div className="ui2-topbar-actions">
       <button type="button" className="ui2-btn ui2-btn-primary" data-testid="ui2-main-action" data-kind={action.kind} onClick={() => onNavigate(action.view)}>
