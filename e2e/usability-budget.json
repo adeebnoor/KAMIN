@@ -1,0 +1,87 @@
+{
+  "note": "Task 15: maximum clicks per task (shortest route, app already open, checkboxes and confirmations included) and maximum visible controls when a journey starts. Set to the values measured after Tasks 09-15; see docs/USABILITY_BASELINE.md. Raising a number needs a reason in the PR. Raised once, by Task 26 (2026-11-15, approved by the project owner): choices start-screen 10 -> 11 (the language button in the app top bar) and dashboard 22 -> 24 (the language button and the save status chip). Task 26 requires both in the top bar on every screen, and the texts it removed were not controls. No click count changed. Task 23 (2026-11-15) adds matches: 24, the visible controls on My next step → Matches at load (measured 24 desktop / 23 phone; the task allows up to 30; it had 111). Raised by Task 29 (2026-11-16, approved by the project owner): dashboard 24 -> 25 for the one “What do the levels mean?” toggle that Task 29 requires under the My capabilities heading (measured 25 desktop / 24 phone). No click count changed. Task 70 (2026-11-21): the old interface is deleted, and so are its entries (its journeys' clicks other than build-profile, choices, screens, sidewaysScroll360, cutOffInputs360 and knownProblems; the old values are in git history and log/task-70.md). build-profile stays: e2e/next-upload.spec.js checks it on the interface. Every other journey's clicks are the keep-tests' limits (docs/FEATURE_INVENTORY.md), and each view's budgets are newInterface.",
+  "clicks": {
+    "build-profile": 3
+  },
+  "newInterface": {
+    "note": "Task 69 (2026-11-19): the new interface (src/ui2) is the default; these are its budgets, one entry per view of src/ui2/views.js, checked by the last block of e2e/page-length.spec.js in Arabic and English on the desktop and phone projects. clicks: the most clicks from Home to open the view by the shortest route a student takes (e2e/roles.js counts every click, tap, tick and untick): before a record, Home 0 and step 1 1 (Start); with the approved synthetic example, projects 1 (Continue), interests 2 (Continue, Skip for now), next 2 (My plan, See your next steps), plan 1 and profile 1 (their tabs), settings 2 (Profile, Settings), help 1 (Help in the footer on Home). choices: the most visible controls on the whole page when the view opens (top bar, tabs and footer included), the same in both languages and on both projects. screens: the document's height divided by the window height (the new interface is a full page, not the old app window), with the same allowance as above (3%, at least 0.1 screen). Measured on Windows, not Linux CI (the team works on one computer for now; log/task-69.md), with the default Playwright windows of the projects (1280x720 desktop, Pixel 7 phone 412x839); re-measure on Linux CI when CI is used again and replace these numbers in one change. Clicks and choices may only go down, as everywhere in this file. The old interface's budgets that stood above were removed with it in Task 70. Task 74 (2026-11-19): profile choices 25 → 26, the one \"My map\" row the team and the supervisor asked for (Person 360 map); raising it was approved by the owner on 2026-11-19. My plan's development plan (K08) and step 4's review (K37) live inside sheets, so no other number changed. Redesign (2026-11-28, Amjd approved the plan and its test updates): the top bar's Profile button was removed (the Profile tab stays), so every view's choices went down by 1; the new goals step (?app=goals, step 4 of 5) was added: 1 click (Continue, which opens the first step still needed), 31 choices (the goal chips), screens measured on Linux in this change; projects is now 1 click through Home's \"Your journey\" instead of Continue. Interactive goals (Amjd, 2026-11-29, his spec asks for each control): the goal picker on goals, next and My plan gains four filter tabs (All, Career paths, Applied projects, Labs) and \"Pick my best fits\"; the top bar's Continue is left out on the five journey steps (one primary button per step). Choices: goals 31 -> 35, next 31 -> 36 (also \"Try the top picks\" in the empty feed), plan 32 -> 37. Screens re-measured on Linux: the tabs, the live counter and the fixed-height path preview add height (desktop en next 1.6; phone ar goals 1.9, next 2.2, plan 2.2; phone en goals 2.1, next 2.4, plan 2.4). No click count changed.",
+    "clicks": {
+      "home": 0,
+      "upload": 1,
+      "projects": 1,
+      "interests": 2,
+      "next": 2,
+      "plan": 1,
+      "profile": 1,
+      "settings": 2,
+      "help": 1,
+      "goals": 1
+    },
+    "choices": {
+      "home": 18,
+      "upload": 11,
+      "projects": 12,
+      "interests": 25,
+      "next": 36,
+      "plan": 37,
+      "profile": 25,
+      "settings": 16,
+      "help": 25,
+      "goals": 35
+    },
+    "screens": {
+      "desktop-chromium": {
+        "ar": {
+          "home": 1,
+          "upload": 1,
+          "projects": 1,
+          "interests": 1.5,
+          "next": 1.4,
+          "plan": 1.6,
+          "profile": 1.6,
+          "settings": 1.1,
+          "help": 1,
+          "goals": 1.2
+        },
+        "en": {
+          "home": 1,
+          "upload": 1,
+          "projects": 1,
+          "interests": 1.5,
+          "next": 1.6,
+          "plan": 1.5,
+          "profile": 1.6,
+          "settings": 1.1,
+          "help": 1,
+          "goals": 1.1
+        }
+      },
+      "mobile-chromium": {
+        "ar": {
+          "home": 1,
+          "upload": 1,
+          "projects": 1,
+          "interests": 1.5,
+          "next": 2.2,
+          "plan": 2.2,
+          "profile": 1.6,
+          "settings": 1.1,
+          "help": 1.2,
+          "goals": 1.9
+        },
+        "en": {
+          "home": 1,
+          "upload": 1,
+          "projects": 1,
+          "interests": 1.9,
+          "next": 2.4,
+          "plan": 2.4,
+          "profile": 1.7,
+          "settings": 1.1,
+          "help": 1.2,
+          "goals": 2.1
+        }
+      }
+    }
+  }
+}

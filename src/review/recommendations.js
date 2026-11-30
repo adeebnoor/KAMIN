@@ -2,7 +2,7 @@ import { TARGET_CATALOG_VERSION, targetProfiles } from '../matching/targets.js'
 import { opportunities } from '../data.js'
 import { emptyInsightState } from '../insight.js'
 import { normalizeDigitalInterests } from '../digitalInterests.js'
-import { inferSkills } from '../utils/engine.js'
+import { profileSkills } from '../utils/engine.js'
 
 export const REVIEW_VERSION = 'kamin-human-review-v1'
 export const MAX_REVIEWS = 200
@@ -17,7 +17,7 @@ const stable = value => JSON.stringify(value, (_, v) => v && typeof v === 'objec
 export function describeRecommendation(item, kind, state) {
   const required = identifiers(kind === 'course' ? item.requires : item.requiredSkills)
   const supported = new Set(kind === 'course'
-    ? (state.approved ? inferSkills(state.courses).map(s => s.id) : [])
+    ? profileSkills(state).map(s => s.id)
     : (item.semanticPaths || []).filter(p => p.kind === 'capability-match').map(p => p.capabilityKey))
   return {
     key: `${kind}:${item.id}`, kind, targetId: item.id,
@@ -124,11 +124,15 @@ export function recommendationReviewStatus(record, fingerprint) {
 }
 
 // Deliberate allowlist: no reviewer, free text, grades, evidence, times or profile fingerprint.
-export function buildRedTeamCandidate(record) {
+// Task 70: `knownTargetIds` are the ids of the target the review screen itself shows (a step-4 card's item from the
+// learning list, which this module does not load: it stays out of the interface's first chunk). Imported records still
+// need a catalog id.
+export function buildRedTeamCandidate(record, { knownTargetIds = [] } = {}) {
   if (record.action !== 'contested') throw new Error('CONTEST_REQUIRED')
   // Imported records are untrusted: even metadata could contain personal text.
   const catalog = record.kind === 'pathway' ? targetProfiles : record.kind === 'course' ? opportunities : []
-  if (!catalog.some(target => target.id === record.targetId) || !REVIEW_REASONS.includes(record.reason)) throw new Error('UNRECOGNIZED_REVIEW_TARGET')
+  const known = catalog.some(target => target.id === record.targetId) || (!record.imported && knownTargetIds.includes(record.targetId))
+  if (!known || !REVIEW_REASONS.includes(record.reason)) throw new Error('UNRECOGNIZED_REVIEW_TARGET')
   const ruleVersion = ['kamin-graph-fit-v1', 'kamin-fit-v1', 'kamin-course-fit-v1'].includes(record.ruleVersion)
     ? record.ruleVersion : 'unrecognized-version'
   return {
