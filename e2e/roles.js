@@ -92,7 +92,6 @@ class NewUI extends Driver {
   tabLink(id) { return this.tabs().getByRole('link', { name: NEXT_TABS.find(tab => tab.id === id).labels[this.lang], exact: true }) }
   mainAction() { return this.topBar().getByTestId('ui2-main-action') }
   logo() { return this.topBar().getByRole('link', { name: this.t('كامن: الرئيسية', 'KAMIN: Home'), exact: true }) }
-  profileButton() { return this.topBar().getByRole('button', { name: VIEW_TEXT.profile.title[this.lang], exact: true }) }
   languageButton() { return this.topBar().getByRole('button', { name: this.t('English', 'العربية'), exact: true }) }
   themeButton() { return this.topBar().getByTestId('ui2-theme') }
   sheet(name) { return this.page.getByRole('dialog', { name, exact: true }) }
@@ -152,8 +151,10 @@ class NewUI extends Driver {
 
   // ----- K03 · step 2: projects (Task 63) -----
   get wp() { return this.w.projects }
-  // Home's Continue opens the step where the flow stopped: step 2 once the transcript is approved.
-  async openProjects() { await this.click(this.homeAction(), 'continue'); await expect(this.heading('projects')).toBeVisible() }
+  // Redesign phase 4: once the transcript is approved, Home's "Your journey" lists the steps; one tap on Projects opens
+  // step 2 (Continue now opens the first step still needed, the goals step: approved change B). Still one click.
+  journeyStep(step) { return this.main().locator(`[data-testid="ui2-journey-step"][data-step="${step}"]`) }
+  async openProjects() { await this.click(this.journeyStep('projects'), 'journey: projects'); await expect(this.heading('projects')).toBeVisible() }
   projects() { return this.main() }
   projectForm() { return this.main().getByTestId('ui2-project-form') }
   projectCards() { return this.main().getByTestId('ui2-project') }

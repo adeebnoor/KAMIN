@@ -21,7 +21,7 @@ import StepChip from '../StepChip.jsx'
 import Chip from '../Chip.jsx'
 import Skeleton from '../Skeleton.jsx'
 import FreeInterestCard, { longEnough, MAX_INTEREST } from '../components/FreeInterestCard.jsx'
-import { appendFreeInterest, CHIP_QUESTIONS, chosenOf, grantInterests, hasInterests, questionFull, replaceFreeInterest, restoreFreeInterest, tapPreference, toggleFreeChip } from '../interestsState.js'
+import { appendFreeInterest, CHIP_QUESTIONS, chosenOf, grantInterests, hasInterests, questionFull, PREFERENCE_CHOICES_MAX, replaceFreeInterest, restoreFreeInterest, tapPreference, toggleFreeChip } from '../interestsState.js'
 import '../interests.css'
 
 // The engine loads once, on the first Add or edit, and is kept for the page's life.
@@ -90,13 +90,14 @@ export default function Interests({ lang, profile, focusHeading, onNavigate, not
     notify(w.deleted, { action: { label: w.undo, onClick: () => actions.setState(s => restoreFreeInterest(s, entry, index)) } })
   }
   // Task 66: opened from Profile's Edit, the step's way on is "Back to Profile".
-  const toNext = () => onNavigate(editMode ? 'profile' : 'next')
+  // Redesign phase 3: the journey's next step is "Your direction" (goals).
+  const toNext = () => onNavigate(editMode ? 'profile' : 'goals')
   const Forward = lang === 'ar' ? ArrowLeft : ArrowRight
   const chosen = consent && hasInterests(state)
   const reasonId = `${id}-reason`
 
   return <section className="ui2-page ui2-interests" aria-labelledby="ui2-page-title" data-view="interests" data-testid="ui2-page">
-    {!editMode && <StepChip view="interests" lang={lang} onNavigate={onNavigate}/>}
+    {!editMode && <StepChip view="interests" lang={lang} onNavigate={onNavigate} state={profile.state}/>}
     <h1 id="ui2-page-title" tabIndex={-1} ref={heading}>{VIEW_TEXT.interests.title[lang]}</h1>
     <p className="ui2-interests-line">{VIEW_TEXT.interests.line[lang]}</p>
 
@@ -114,6 +115,8 @@ export default function Interests({ lang, profile, focusHeading, onNavigate, not
         const picked = chosenOf(state, schemeId)
         return <fieldset className="ui2-interest-question" key={schemeId} aria-describedby={consent ? `${id}-${schemeId}-hint` : reasonId}>
           <legend>{w[QUESTION_WORDS[schemeId]]}</legend>
+          {/* Interactive look (Amjd, 2026-11-29): the same live "n / 3" pill as the goals; the hint below says it in words. */}
+          {consent && <span key={picked.length} className="ui2-goal-count" aria-hidden="true" data-full={questionFull(state, schemeId) || undefined}>{fillIn(nextCopy(lang).next.counter, { n: picked.length, max: PREFERENCE_CHOICES_MAX })}</span>}
           <p className="ui2-interest-hint" id={`${id}-${schemeId}-hint`} aria-live="polite" data-testid={`ui2-interests-hint-${schemeId}`}>{consent && questionFull(state, schemeId) ? w.pickFull : w.pickUpTo}</p>
           <div>{scheme.options.map(option => <Chip key={option.id} data-option={option.id} selected={picked.includes(option.id)} disabled={!consent}
             onClick={() => tap(schemeId, option.id)}>{option.label[lang]}</Chip>)}</div>

@@ -270,7 +270,9 @@ describe('Task 65 · the screens', () => {
     expect(text).toContain(fillStep(lang))
     expect(text).toContain(w.where)
     expect(text).toContain(w.aboutPaths)
-    const chips = [...html.matchAll(/<button type="button" class="ui2-chip" aria-pressed="false"[^>]*>([^<]*)<\/button>/g)].map(m => textOf(m[1]))
+    // Interactive goals (Amjd, 2026-11-29): a chip now holds its category icon and, for a best fit, a badge (both
+    // aria-hidden); the chip's name is still the pathway's name alone.
+    const chips = [...html.matchAll(/<button type="button" class="ui2-chip" aria-pressed="false"[^>]*>(.*?)<\/button>/g)].map(m => textOf(m[1].replace(/<span class="ui2-chip-badge"[^>]*>[^<]*<\/span>/g, '')))
     expect(chips).toEqual(derivedFor(SAMPLE).matches.map(m => goalName(m.id, lang)))
     expect(html).toContain('data-testid="ui2-skeleton"')
     expect(text).not.toMatch(PERCENT)
@@ -375,8 +377,9 @@ describe('Task 65 · step 4 and My plan load on their own; the startup modules s
     expect(staticImporters("stepsEngine\\.js'")).toEqual([])
     expect(read('src/ui2/useStepsEngine.js')).toContain("import('./stepsEngine.js')")
     for (const f of files.filter(f => f.startsWith('src/ui2/') && f !== 'src/ui2/stepsEngine.js')) expect(read(f), f).not.toMatch(/^import[^\n]*(path\/nextSteps|path\/suggest|learning-opportunities)/m)
-    expect(staticImporters("next\\.css'")).toEqual(['src/ui2/screens/NextSteps.jsx', 'src/ui2/screens/Plan.jsx'])
-    expect(staticImporters("components/(StepCard|GoalPicker)\\.jsx'").sort()).toEqual(['src/ui2/screens/NextSteps.jsx', 'src/ui2/screens/Plan.jsx'])
+    // Redesign phase 3: the goals step (Goals.jsx) shares step 5's GoalPicker and its CSS.
+    expect(staticImporters("next\\.css'").sort()).toEqual(['src/ui2/screens/Goals.jsx', 'src/ui2/screens/NextSteps.jsx', 'src/ui2/screens/Plan.jsx'])
+    expect(staticImporters("components/(StepCard|GoalPicker)\\.jsx'").sort()).toEqual(['src/ui2/screens/Goals.jsx', 'src/ui2/screens/NextSteps.jsx', 'src/ui2/screens/Plan.jsx'])
   })
   it('the startup modules never import planEdits.js (it loads with the screens)', () => {
     for (const file of ['src/plan/plan.js', 'src/state/profileState.js', 'src/state/useKaminProfile.js', 'src/main.jsx']) expect(read(file).replace(/^\s*\/\/.*$/gm, ''), file).not.toContain('planEdits')
@@ -407,7 +410,7 @@ describe('Task 65 · step 4 and My plan load on their own; the startup modules s
   })
 })
 
-function fillStep(lang) { return NEXT_COPY[lang].steps.step.replace('{n}', '4').replace('{of}', '4') }
+function fillStep(lang) { return NEXT_COPY[lang].steps.step.replace('{n}', '5').replace('{of}', '5') }
 
 // ---------- Task 74 · the development plan in My plan (K08) and the review in step 4's Details (K37) ----------
 describe('Task 74 · K08: one development plan for both interfaces, inside My plan', () => {
@@ -446,9 +449,11 @@ describe('Task 74 · K08: one development plan for both interfaces, inside My pl
     // read from those files at b443bad, stay word for word.
     expect([NEXT_COPY.ar.next.openPlan, NEXT_COPY.en.next.openPlan], 'a Matches row\'s link').toEqual(['افتح خطة هذا المسار', 'Open this pathway’s plan'])
     expect([NEXT_COPY.ar.next.planTitle, NEXT_COPY.en.next.planTitle], '"Show connections"\' tab').toEqual(['خطة التطوير', 'Development plan'])
-    // My plan's page itself gets no new control (its budget of visible controls stays 33).
+    // My plan's page itself gets no new control (its budget of visible controls was 33; 32 since the redesign removed the
+    // top bar's Profile button, 2026-11-28; 37 since Amjd's interactive goals, 2026-11-29: the goal picker's four filter
+    // tabs and "Pick my best fits", none of them for the development plan).
     const budget = JSON.parse(read('e2e/usability-budget.json')).newInterface.choices
-    expect(budget.plan).toBe(33)
+    expect(budget.plan).toBe(37)
   })
 })
 

@@ -15,7 +15,7 @@
 // student's own words (no chosen goal), each is a one-tap "Make it my goal" chip. Every goal that is a pathway has a
 // "Roadmap" button that opens its roadmap (src/ui2/components/Roadmap.jsx; the data loads on demand) in a sheet.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Compass } from 'lucide-react'
 import { copy } from '../../i18n.js'
 import { LEARNING_PATH_COPY } from '../../content/learningPathCopy.js'
 import { VIEW_TEXT } from '../views.js'
@@ -23,14 +23,14 @@ import { fillIn, nextCopy } from '../copy.js'
 import StepChip from '../StepChip.jsx'
 import Skeleton from '../Skeleton.jsx'
 import Sheet from '../Sheet.jsx'
-import GoalPicker, { goalName } from '../components/GoalPicker.jsx'
+import GoalPicker, { goalName, goalPicks } from '../components/GoalPicker.jsx'
 import Roadmap from '../components/Roadmap.jsx'
 import { normalizePlan } from '../../plan/plan.js'
 import { tickRoadmapItem } from '../../roadmap/roadmap.js'
 import { useRoadmaps } from '../useRoadmaps.js'
 import StepCard, { StepDetails, capabilityName } from '../components/StepCard.jsx'
 import RecommendationReview from '../../components/RecommendationReview.jsx'
-import { dropStep, feedInput, hideStep, isPathway, takeStep, toggleGoal, unhideStep, wordPathways } from '../nextState.js'
+import { GOALS_MAX, dropStep, feedInput, hideStep, isPathway, takeStep, toggleGoal, unhideStep, wordPathways } from '../nextState.js'
 import { useStepsEngine } from '../useStepsEngine.js'
 import { recordStepChoice, takeBackStepChoice } from '../../pilot/studyCounts.js'
 import '../next.css'
@@ -80,29 +80,39 @@ export default function NextSteps({ lang, profile, focusHeading, onNavigate, not
   const wordsOnly = !normalizePlan(state).goals.length ? wordPathways(state) : []
   const gapNames = feed ? [...new Set(feed.uncovered.flatMap(u => u.capabilities))].map(cap => capabilityName(cap, lang)).join(lang === 'ar' ? '، ' : ', ') : ''
   const roadmapGoals = feed ? feed.goals.filter(isPathway) : []
+  // Redesign (Amjd, 2026-11-29): "Next: My plan" stays quiet until the feed has a direction (a goal, or a pathway from
+  // the student's words); a tap before that moves focus to the goals instead. "Try the top picks" chooses the same
+  // "Best fit" pathways as the goal picker.
+  const ready = normalizePlan(state).goals.length > 0 || wordPathways(state).length > 0
+  const topPicks = goalPicks(derived.matches, wordPathways(state)).slice(0, GOALS_MAX - normalizePlan(state).goals.length)
+  const tryBest = () => topPicks.forEach(toggle)
   const opened = details && feed?.cards.find(card => card.itemId === details)
   const openedItem = opened && engine.catalogItem(opened.itemId)
 
   return <section className="ui2-page ui2-next" aria-labelledby="ui2-page-title" data-view="next" data-testid="ui2-page">
-    {!editMode && <StepChip view="next" lang={lang} onNavigate={onNavigate}/>}
+    {!editMode && <StepChip view="next" lang={lang} onNavigate={onNavigate} state={profile.state}/>}
     <h1 id="ui2-page-title" tabIndex={-1} ref={heading}>{VIEW_TEXT.next.title[lang]}</h1>
     <p className="ui2-next-line">{VIEW_TEXT.next.line[lang]}</p>
 
-    <GoalPicker lang={lang} state={state} matches={derived.matches} onToggle={toggle}/>
+    <GoalPicker lang={lang} state={state} matches={derived.matches} onToggle={toggle} skills={derived.skills}/>
 
     <section className="ui2-feed" aria-labelledby="ui2-feed-title" data-testid="ui2-feed" aria-busy={!feed}>
       <h2 id="ui2-feed-title" tabIndex={-1} ref={feedHeading}>{L.steps}</h2>
       {!feed ? <Skeleton lang={lang} lines={4}/>
         : feed.cards.length ? <>
           <p className="ui2-feed-rule" data-testid="ui2-feed-rule">{T.rule}</p>
-          <ul className="ui2-feed-list">{feed.cards.map(card => <li key={card.itemId}>
+          <ul className="ui2-feed-list" key={feed.goals.join('|')}>{feed.cards.map((card, i) => <li key={card.itemId} style={{ '--ui2-stagger': Math.min(i, 5) }}>
             <StepCard lang={lang} card={card} item={engine.catalogItem(card.itemId)} goals={feed.goals}
               ref={node => { if (node) cardHeadings.current.set(card.itemId, node); else cardHeadings.current.delete(card.itemId) }}
               onTake={() => take(card)} onHide={() => hide(card)} onDetails={() => setDetails(card.itemId)}/>
           </li>)}</ul>
         </>
           : <div className="ui2-feed-empty" data-testid="ui2-feed-empty" data-reason={empty}>
-            {empty === 'no-goal' && <><p><strong>{feed.reason[lang]}</strong></p><p>{w.noGoalHint}</p></>}
+            {empty === 'no-goal' && <div className="ui2-feed-start">
+              <Compass className="ui2-feed-start-icon" size={28} aria-hidden="true"/>
+              <p><strong>{feed.reason[lang]}</strong></p><p>{w.noGoalHint}</p>
+              {topPicks.length > 0 && <button type="button" className="ui2-btn ui2-btn-smart" data-testid="ui2-try-best" onClick={tryBest}>{w.tryBest}</button>}
+            </div>}
             {empty === 'list-empty' && <><p><strong>{fillIn(w.listEmpty, { capabilities: gapNames })}</strong></p><p>{w.listEmptyHint}</p>{feed.handled > 0 && <p>{w.handledHint}</p>}</>}
             {empty === 'handled' && <><p><strong>{w.handled}</strong></p><p>{w.handledHint}</p></>}
             {empty === 'no-gap' && <><p><strong>{w.noGap}</strong></p><p>{w.noGapHint}</p></>}
@@ -128,13 +138,14 @@ export default function NextSteps({ lang, profile, focusHeading, onNavigate, not
       {/* Task 66: opened from Profile's Edit (goals), the way on is "Back to Profile". */}
       {editMode
         ? <button type="button" className="ui2-btn ui2-btn-primary" onClick={() => onNavigate('profile')}>{nextCopy(lang).profile.backToProfile}</button>
-        : <button type="button" className="ui2-btn ui2-btn-primary" onClick={() => onNavigate('plan')}>{w.toPlan}<Forward size={18} aria-hidden="true"/></button>}
+        : <>
+          <button type="button" className="ui2-btn ui2-btn-primary" aria-disabled={!ready || undefined} aria-describedby={ready ? undefined : 'ui2-need-goal'} data-testid="ui2-to-plan"
+            onClick={() => (ready ? onNavigate('plan') : document.querySelector('[data-testid="ui2-goals"] button')?.focus())}>{w.toPlan}<Forward size={18} aria-hidden="true"/></button>
+          {!ready && <p className="ui2-next-need" id="ui2-need-goal">{w.needGoal}</p>}
+        </>}
     </div>
 
-    {engine && <details className="ui2-next-technical">
-      <summary>{w.technical}</summary>
-      <p dir="ltr">{fillIn(w.method, { method: engine.NEXT_STEPS_VERSION })}</p>
-    </details>}
+    {/* Amjd, 2026-11-30: no "Technical details" on this page; the feed's version still goes into the trial counts. */}
 
     <Sheet open={Boolean(roadmapOf)} onClose={() => setRoadmapOf(null)} title={roadmapOf ? fillIn(nextCopy(lang).roadmap.title, { path: goalName(roadmapOf, lang) }) : ''} lang={lang}>
       {roadmapOf && (roadmaps ? <Roadmap lang={lang} data={roadmaps} pathwayId={roadmapOf} state={state} onTick={tick} level={3}/> : <Skeleton lang={lang} lines={5}/>)}

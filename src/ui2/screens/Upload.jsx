@@ -71,7 +71,7 @@ export default function Upload({ lang, profile, focusHeading, onNavigate, onAppr
   const showCard = !processing && !error && (draft.rows.length > 0 || draft.validation?.mode === 'manual')
   return <section className="ui2-page ui2-upload" aria-labelledby="ui2-page-title" data-view="upload" data-testid="ui2-page">
     {/* Task 66: "Update transcript" on Profile opens this step in edit mode (no step chip; Approve comes back to Profile). */}
-    {!editMode && <StepChip view="upload" lang={lang} onNavigate={onNavigate}/>}
+    {!editMode && <StepChip view="upload" lang={lang} onNavigate={onNavigate} state={profile.state}/>}
     <h1 id="ui2-page-title" tabIndex={-1} ref={heading}>{VIEW_TEXT.upload.title[lang]}</h1>
 
     {error && <div className="ui2-error" role="alert" tabIndex={-1} ref={errorRef} data-testid={scanned ? 'scanned-pdf' : 'upload-error'}>

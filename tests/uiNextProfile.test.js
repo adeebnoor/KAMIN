@@ -17,6 +17,7 @@ import CapabilityRow, { capabilitySource } from '../src/ui2/components/Capabilit
 import Projects from '../src/ui2/screens/Projects.jsx'
 import Interests from '../src/ui2/screens/Interests.jsx'
 import NextSteps from '../src/ui2/screens/NextSteps.jsx'
+import Goals from '../src/ui2/screens/Goals.jsx'
 import Upload from '../src/ui2/screens/Upload.jsx'
 import { CHIP_QUESTIONS, grantInterests } from '../src/ui2/interestsConsent.js'
 import * as interestsState from '../src/ui2/interestsState.js'
@@ -194,9 +195,10 @@ describe('Task 66 · steps 1–4 opened from Profile\'s Edit', () => {
   const props = (lang, state, editMode) => ({ lang, profile: { state, derived: { skills: profileSkills(state), matches: [] }, actions: { setState: noop, log: noop, deleteOne: noop, saveProject: noop, removeProject: noop, changePersistence: noop, clearDraft: noop }, status: { processing: false }, draft: { rows: [], validation: null } }, focusHeading: false, onNavigate: noop, notify: noop, onApprove: noop, editMode })
   for (const lang of LANGS) it(`${lang}: "Back to Profile" instead of the step chip and Next; without edit mode, as before`, () => {
     const back = W(lang).backToProfile
-    const steps = [[Projects, 2], [Interests, 3], [NextSteps, 4], [Upload, 1]]
+    // Redesign phase 3: five steps (goals is step 4, the feed step 5).
+    const steps = [[Projects, 2], [Interests, 3], [Goals, 4], [NextSteps, 5], [Upload, 1]]
     for (const [Screen, n] of steps) {
-      const chip = fillIn(NEXT_COPY[lang].steps.step, { n, of: 4 })
+      const chip = fillIn(NEXT_COPY[lang].steps.step, { n, of: 5 })
       const edit = textOf(renderToStaticMarkup(createElement(Screen, props(lang, SAMPLE, true))))
       const flow = textOf(renderToStaticMarkup(createElement(Screen, props(lang, SAMPLE, false))))
       expect(edit, `step ${n} in edit mode`).not.toContain(chip)

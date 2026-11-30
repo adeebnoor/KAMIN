@@ -50,27 +50,28 @@ test.describe('one interface', () => {
 })
 
 for (const lang of LANGS) test.describe(`frame (${lang})`, () => {
-  test('the top bar holds exactly the five controls, is at most 56px high and sticky', async ({ page }) => {
+  test('the top bar holds exactly the four controls, is at most 56px high and sticky', async ({ page }) => {
     await page.setViewportSize(PHONE)
     const app = kamin(page, { ui: 'new', lang })
     await app.home()
     const controls = app.topBar().locator('a[href], button, input, select, summary')
-    await expect(controls).toHaveCount(5)
-    // In order: logo (Home), Start/Continue, Profile, AR/EN, theme.
+    // Redesign phase 2 (Amjd, 2026-11-28): four controls; the Profile button is gone (it repeated the Profile tab).
+    await expect(controls).toHaveCount(4)
+    // In order: logo (Home), Start/Continue, AR/EN, theme.
     await expect(controls.nth(0)).toHaveAccessibleName(words(lang, 'كامن: الرئيسية', 'KAMIN: Home'))
     await expect(controls.nth(1)).toHaveText(words(lang, 'ابدأ', 'Start'))
-    await expect(controls.nth(2)).toHaveAccessibleName(VIEW_TEXT.profile.title[lang])
-    await expect(controls.nth(3)).toHaveAccessibleName(words(lang, 'English', 'العربية'))
+    await expect(app.topBar().getByRole('button', { name: VIEW_TEXT.profile.title[lang], exact: true })).toHaveCount(0)
+    await expect(controls.nth(2)).toHaveAccessibleName(words(lang, 'English', 'العربية'))
     // Task 61: the theme toggle is real now (it was a disabled placeholder in Task 60); System is the default.
     // Task 75: its name says the theme shown (here the device's light) and that one tap shows Dark.
-    await expect(controls.nth(4)).toHaveAccessibleName(words(lang, 'المظهر: فاتح (حسب جهازك). اضغط للتبديل إلى الداكن', 'Theme: Light (follows your device). Tap to switch to Dark'))
+    await expect(controls.nth(3)).toHaveAccessibleName(words(lang, 'المظهر: فاتح (حسب جهازك). اضغط للتبديل إلى الداكن', 'Theme: Light (follows your device). Tap to switch to Dark'))
     await expect(app.themeButton()).not.toHaveAttribute('aria-disabled', /.*/)
     for (const size of [PHONE, DESKTOP, NARROW]) {
       await page.setViewportSize(size)
       const box = await app.topBar().boundingBox()
       expect(box.height, `top bar height at ${size.width}px`).toBeLessThanOrEqual(56)
       expect(box.y).toBe(0)
-      for (let i = 0; i < 5; i++) await expect(controls.nth(i), `control ${i} visible at ${size.width}px`).toBeInViewport()
+      for (let i = 0; i < 4; i++) await expect(controls.nth(i), `control ${i} visible at ${size.width}px`).toBeInViewport()
     }
     expect(await app.topBar().evaluate(el => getComputedStyle(el).position)).toBe('sticky')
     // The logo goes Home.
@@ -86,7 +87,8 @@ for (const lang of LANGS) test.describe(`frame (${lang})`, () => {
     await app.home()
     const links = app.tabs().getByRole('link')
     await expect(links).toHaveCount(3)
-    await expect(links).toHaveText([words(lang, 'الرئيسية', 'Home'), words(lang, 'خطتي', 'My plan'), words(lang, 'ملفي', 'Profile')])
+    // Redesign phase 2: the first tab is "Journey" (it holds Home and the journey's steps).
+    await expect(links).toHaveText([words(lang, 'الرحلة', 'Journey'), words(lang, 'خطتي', 'My plan'), words(lang, 'ملفي', 'Profile')])
     await expect(app.tabLink('home')).toHaveAttribute('aria-current', 'page')
     let nav = await app.tabs().boundingBox()
     expect(Math.round(nav.y + nav.height), 'bottom bar touches the bottom').toBe(PHONE.height)
@@ -116,7 +118,7 @@ for (const lang of LANGS) test.describe(`frame (${lang})`, () => {
     await expect(app.heading('plan')).toBeFocused()
     await expect(page).toHaveURL(/[?&]app=plan(&|$)/)
     await expect(app.tabLink('plan')).toHaveAttribute('aria-current', 'page')
-    await app.profileButton().click()
+    await app.tab('profile')
     await expect(app.heading('profile')).toBeVisible()
     await app.main().getByRole('button', { name: VIEW_TEXT.settings.title[lang], exact: true }).click()
     await expect(app.heading('settings')).toBeVisible()
@@ -144,23 +146,24 @@ for (const lang of LANGS) test.describe(`frame (${lang})`, () => {
     await expect(app.mainAction()).toHaveText(words(lang, 'ابدأ', 'Start'))
     await app.mainAction().click()
     await expect(app.heading('upload')).toBeVisible()
-    await expect(app.main().getByText(words(lang, 'الخطوة 1 من 4', 'Step 1 of 4'), { exact: true })).toBeVisible()
+    await expect(app.main().getByText(words(lang, 'الخطوة 1 من 5', 'Step 1 of 5'), { exact: true })).toBeVisible()
     await page.evaluate(record => sessionStorage.setItem('kamin-session-v3', record), APPROVED)
     await app.home()
     await expect(app.mainAction()).toHaveText(words(lang, 'تابع', 'Continue'))
     await app.mainAction().click()
-    await expect(app.heading('projects')).toBeVisible()
+    // Redesign phase 3 (approved change B): projects and interests are optional, so Continue opens the goals step.
+    await expect(app.heading('goals')).toBeVisible()
   })
 
   test('the sheet opens and closes by keyboard, keeps focus inside and gives it back', async ({ page }) => {
     const app = kamin(page, { ui: 'new', lang })
     await page.setViewportSize(DESKTOP)
-    // Task 62: Home is one sentence and one button; the four steps open from each step's indicator (`Step 1 of 4`).
+    // Task 62: Home is one sentence and one button; the five steps open from each step's indicator (`Step 1 of 5`).
     await app.goToView('upload')
-    const opener = app.main().getByRole('button', { name: words(lang, 'الخطوة 1 من 4', 'Step 1 of 4'), exact: true })
+    const opener = app.main().getByRole('button', { name: words(lang, 'الخطوة 1 من 5', 'Step 1 of 5'), exact: true })
     await opener.focus()
     await page.keyboard.press('Enter')
-    const sheet = app.sheet(words(lang, 'الخطوات الأربع', 'The four steps'))
+    const sheet = app.sheet(words(lang, 'خطوات الرحلة', 'Journey steps'))
     await expect(sheet).toBeVisible()
     await expect(sheet).toHaveAttribute('aria-modal', 'true')
     expect(await sheet.evaluate(el => el.contains(document.activeElement))).toBe(true)
@@ -191,11 +194,11 @@ for (const lang of LANGS) test.describe(`frame (${lang})`, () => {
   test('on a phone the sheet comes up from the bottom and a swipe down closes it', async ({ page }) => {
     const app = kamin(page, { ui: 'new', lang })
     await page.setViewportSize(PHONE)
-    // Task 62: Home is one sentence and one button; the four steps open from each step's indicator (`Step 1 of 4`).
+    // Task 62: Home is one sentence and one button; the five steps open from each step's indicator (`Step 1 of 5`).
     await app.goToView('upload')
-    const opener = app.main().getByRole('button', { name: words(lang, 'الخطوة 1 من 4', 'Step 1 of 4'), exact: true })
+    const opener = app.main().getByRole('button', { name: words(lang, 'الخطوة 1 من 5', 'Step 1 of 5'), exact: true })
     await opener.click()
-    const sheet = app.sheet(words(lang, 'الخطوات الأربع', 'The four steps'))
+    const sheet = app.sheet(words(lang, 'خطوات الرحلة', 'Journey steps'))
     await expect(sheet).toBeVisible()
     const box = await sheet.boundingBox()
     expect(Math.round(box.y + box.height)).toBe(PHONE.height)
@@ -253,21 +256,24 @@ for (const lang of LANGS) test.describe(`frame (${lang})`, () => {
       if (report.violations.length) found[label] = report.violations.map(v => `${v.id} (${v.impact}): ${v.nodes.map(node => node.target.join(' ')).join(', ')}`)
     }
     await app.walkViews(check)
-    // Task 62: the four steps open from step 1's indicator (Home is one sentence and one button).
+    // Task 62: the journey's steps open from step 1's indicator (Home is one sentence and one button).
     await app.goToView('upload')
-    await app.main().getByRole('button', { name: words(lang, 'الخطوة 1 من 4', 'Step 1 of 4'), exact: true }).click()
-    await expect(app.sheet(words(lang, 'الخطوات الأربع', 'The four steps'))).toBeVisible()
+    await app.main().getByRole('button', { name: words(lang, 'الخطوة 1 من 5', 'Step 1 of 5'), exact: true }).click()
+    await expect(app.sheet(words(lang, 'خطوات الرحلة', 'Journey steps'))).toBeVisible()
     await check('step 1 + sheet')
     expect(found).toEqual({})
-    expect(NEW_APP_VIEWS).toHaveLength(9)
+    // Redesign phase 3: the goals step is the tenth view.
+    expect(NEW_APP_VIEWS).toHaveLength(10)
   })
 })
 
 // ---------- Task 61 · light and dark theme ----------
 // Colours as the browser computes them (public/brand.css light, src/ui2/theme.css dark).
-// Task 75: the light page is the old interface's cream working surface (#f4f0e6); the top bar is the old white top bar.
-const SOFT = { light: 'rgb(244, 240, 230)', dark: 'rgb(10, 28, 54)' }
-const PAPER = { light: 'rgb(255, 255, 255)', dark: 'rgb(16, 40, 74)' }
+// Redesign phase 1 (Amjd, 2026-11-28): the light page is the logo identity's cool white (#f5f7fb), the top bar white; in the
+// dark theme the top bar is the logo's own navy (#072446), so the official dark-mode logo sits on it without a seam.
+// Design review (Amjd, 2026-11-28): the dark theme's own canvas and top bar (src/ui2/theme.css).
+const SOFT = { light: 'rgb(248, 250, 252)', dark: 'rgb(9, 9, 11)' }
+const BAR = { light: 'rgb(255, 255, 255)', dark: 'rgb(9, 9, 11)' }
 // Task 75: the name says the theme shown, "(follows your device)" while nothing is saved, and what one tap does (the other
 // theme). Task 61's names (System → Light → Dark) are replaced, with the owner's decision of 2026-11-19.
 const themeName = (lang, shown, follows = false) => {
@@ -290,17 +296,18 @@ for (const lang of LANGS) test.describe(`theme (${lang})`, () => {
     test('with no choice saved, the new interface opens dark (System follows the device)', async ({ page }) => {
       const app = kamin(page, { ui: 'new', lang })
       await app.home()
-      expect(await pageColours(page)).toEqual({ theme: 'system', scheme: 'light dark', page: SOFT.dark, bar: PAPER.dark, body: SOFT.dark })
+      expect(await pageColours(page)).toEqual({ theme: 'system', scheme: 'light dark', page: SOFT.dark, bar: BAR.dark, body: SOFT.dark })
       await expect(app.themeButton()).toHaveAccessibleName(themeName(lang, 'dark', true))
       expect(await page.evaluate(() => localStorage.getItem('kamin-theme'))).toBe(null)
-      // Task 75: the brand is the old "ك" mark (brand navy with the gold letter), the same in both themes.
-      expect(await app.logo().locator('.ui2-mark').evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color])).toEqual(['rgb(11, 47, 91)', 'rgb(234, 211, 152)'])
+      // Redesign phase 1: the brand is the official logo; the dark theme shows its official dark-mode file.
+      await expect(app.logo().locator('img.ui2-logo-dark')).toBeVisible()
+      await expect(app.logo().locator('img.ui2-logo-light')).toBeHidden()
       // While nothing is saved, the page follows the device as it changes, without a reload.
       await page.emulateMedia({ colorScheme: 'light' })
-      expect(await pageColours(page)).toMatchObject({ theme: 'system', page: SOFT.light, bar: PAPER.light })
+      expect(await pageColours(page)).toMatchObject({ theme: 'system', page: SOFT.light, bar: BAR.light })
       await expect(app.themeButton()).toHaveAccessibleName(themeName(lang, 'light', true))
       await page.emulateMedia({ colorScheme: 'dark' })
-      expect(await pageColours(page)).toMatchObject({ theme: 'system', page: SOFT.dark, bar: PAPER.dark })
+      expect(await pageColours(page)).toMatchObject({ theme: 'system', page: SOFT.dark, bar: BAR.dark })
     })
 
     // Task 75: one tap always shows the other theme (Task 61 cycled System → Light → Dark → System).
@@ -309,12 +316,12 @@ for (const lang of LANGS) test.describe(`theme (${lang})`, () => {
       await app.home()
       await app.themeButton().click()
       await expect(app.themeButton()).toHaveAccessibleName(themeName(lang, 'light'))
-      expect(await pageColours(page)).toMatchObject({ theme: 'light', scheme: 'light', page: SOFT.light, bar: PAPER.light })
+      expect(await pageColours(page)).toMatchObject({ theme: 'light', scheme: 'light', page: SOFT.light, bar: BAR.light })
       expect(await page.evaluate(() => localStorage.getItem('kamin-theme'))).toBe('light')
       await page.reload()
       await expect(app.heading('home')).toBeVisible()
       await expect(app.themeButton()).toHaveAccessibleName(themeName(lang, 'light'))
-      expect(await pageColours(page)).toMatchObject({ theme: 'light', page: SOFT.light, bar: PAPER.light })
+      expect(await pageColours(page)).toMatchObject({ theme: 'light', page: SOFT.light, bar: BAR.light })
       // The toggle works by keyboard and keeps focus.
       await app.themeButton().focus()
       await page.keyboard.press('Enter')
@@ -368,8 +375,8 @@ for (const lang of LANGS) test.describe(`theme (${lang})`, () => {
       await app.walkViews(check)
       // Task 62: the four steps open from step 1's indicator (Home is one sentence and one button).
       await app.goToView('upload')
-      await app.main().getByRole('button', { name: words(lang, 'الخطوة 1 من 4', 'Step 1 of 4'), exact: true }).click()
-      await expect(app.sheet(words(lang, 'الخطوات الأربع', 'The four steps'))).toBeVisible()
+      await app.main().getByRole('button', { name: words(lang, 'الخطوة 1 من 5', 'Step 1 of 5'), exact: true }).click()
+      await expect(app.sheet(words(lang, 'خطوات الرحلة', 'Journey steps'))).toBeVisible()
       await check('step 1 + sheet')
       expect(found).toEqual({})
     })
@@ -380,11 +387,11 @@ for (const lang of LANGS) test.describe(`theme (${lang})`, () => {
     await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('kamin-theme', 'dark'); sessionStorage.setItem('seeded', '1') } })
     const app = kamin(page, { ui: 'new', lang })
     await app.home()
-    expect(await pageColours(page)).toMatchObject({ theme: 'dark', scheme: 'dark', page: SOFT.dark, bar: PAPER.dark })
+    expect(await pageColours(page)).toMatchObject({ theme: 'dark', scheme: 'dark', page: SOFT.dark, bar: BAR.dark })
     await expect(app.themeButton()).toHaveAccessibleName(themeName(lang, 'dark'))
     await page.evaluate(() => localStorage.setItem('kamin-theme', 'light'))
     await page.reload()
     await expect(app.heading('home')).toBeVisible()
-    expect(await pageColours(page)).toMatchObject({ theme: 'light', scheme: 'light', page: SOFT.light, bar: PAPER.light })
+    expect(await pageColours(page)).toMatchObject({ theme: 'light', scheme: 'light', page: SOFT.light, bar: BAR.light })
   })
 })

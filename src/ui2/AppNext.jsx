@@ -57,6 +57,7 @@ const Projects = lazy(() => import('./screens/Projects.jsx'))
 // Task 64: step 3 (interests) loads on its own; the free-text engine loads only when the student adds a sentence.
 const Interests = lazy(() => import('./screens/Interests.jsx'))
 // Task 65: step 4 (next steps) and My plan load on their own; the feed and the learning list load when one opens.
+const Goals = lazy(() => import('./screens/Goals.jsx'))
 const NextSteps = lazy(() => import('./screens/NextSteps.jsx'))
 const Plan = lazy(() => import('./screens/Plan.jsx'))
 // Task 66: Profile loads on its own; the old components it reuses load only when the student opens them.
@@ -238,6 +239,7 @@ export default function AppNext({ incomingSnapshot = null }) {
               : view === 'upload' ? <Upload key="upload" lang={lang} profile={profile} focusHeading={moved} onNavigate={navigate} onApprove={approve} editMode={edit}/>
               : view === 'projects' ? <Projects key="projects" lang={lang} profile={profile} focusHeading={moved} onNavigate={navigate} notify={show} editMode={edit}/>
               : view === 'interests' ? <Interests key="interests" lang={lang} profile={profile} focusHeading={moved} onNavigate={navigate} notify={show} editMode={edit}/>
+              : view === 'goals' ? <Goals key="goals" lang={lang} profile={profile} focusHeading={moved} onNavigate={navigate} editMode={edit}/>
               : view === 'next' ? <NextSteps key="next" lang={lang} profile={profile} focusHeading={moved} onNavigate={navigate} notify={show} editMode={edit} onReviewHistory={() => openSettings('log')}/>
               : view === 'plan' ? <Plan key="plan" lang={lang} profile={profile} focusHeading={moved} onNavigate={navigate} notify={show}/>
               : view === 'profile' ? <Profile key="profile" lang={lang} profile={profile} focusHeading={moved} onNavigate={navigate} onEdit={openEdit}

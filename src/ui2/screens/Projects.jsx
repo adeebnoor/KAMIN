@@ -116,6 +116,8 @@ export function ProjectForm({ lang, editing = null, full = false, onSave, onCanc
     {deeper && <LookDeeper key={deeper.key} lang={lang} description={draft.description} onFound={foundByMeaning}/>}
     {chips.length > 0 && <fieldset className="ui2-project-chips">
       <legend>{all ? w.allSkills : w.chips}</legend>
+      {/* Interactive look (Amjd, 2026-11-29): a live "n / 5" pill, as on the goals. */}
+      <span key={draft.skillIds.length} className="ui2-goal-count" aria-hidden="true" data-full={draft.skillIds.length >= MAX_PROJECT_SKILLS || undefined}>{fillIn(nextCopy(lang).next.counter, { n: draft.skillIds.length, max: MAX_PROJECT_SKILLS })}</span>
       <div ref={chipsRef}>{chips.map(skillId => <Chip key={skillId} selected={draft.skillIds.includes(skillId)} onClick={() => toggle(skillId)}>{skillName(skillId, lang)}{byMeaning.has(skillId) && <small className="ui2-by-meaning"> · {w.deeper.byMeaning}</small>}</Chip>)}</div>
     </fieldset>}
     {(suggestion || editing) && !all && <button type="button" className="ui2-text-btn" onClick={() => setAll(true)}>{w.chooseSelf}</button>}
@@ -183,7 +185,7 @@ export default function Projects({ lang, profile, focusHeading, onNavigate, noti
   const formFor = editing => <ProjectForm key={form.key} lang={lang} editing={editing} full={full} onSave={save} onCancel={closeForm} onSuggested={setSuggestion}/>
 
   return <section className="ui2-page ui2-projects" aria-labelledby="ui2-page-title" data-view="projects" data-testid="ui2-page">
-    {!editMode && <StepChip view="projects" lang={lang} onNavigate={onNavigate}/>}
+    {!editMode && <StepChip view="projects" lang={lang} onNavigate={onNavigate} state={profile.state}/>}
     <h1 id="ui2-page-title" tabIndex={-1} ref={heading}>{VIEW_TEXT.projects.title[lang]}</h1>
     <p className="ui2-projects-line"><span>{w.line}</span><button type="button" className="ui2-text-btn" aria-haspopup="dialog" onClick={() => setWhyOpen(true)}>{w.why}</button></p>
     <p className="ui2-projects-rule" data-testid="project-rule">{P.rule}</p>

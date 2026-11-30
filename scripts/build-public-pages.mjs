@@ -37,7 +37,7 @@ for(const file of files){
   set(html,'lang',lang);set(html,'dir',lang==='ar'?'rtl':'ltr')
   set(html,'data-document-urls',documentUrls)
   for(const n of all(head,n=>n.tagName==='link'&&attrs(n).as==='font'))remove(n)
-  append(head,`<link rel="preload" href="/fonts/${lang==='en'?'inter-latin':'noto-sans-arabic'}.woff2" as="font" type="font/woff2" crossorigin>`)
+  append(head,`<link rel="preload" href="${lang==='en'?'/fonts/inter-latin.woff2':'/brand/fonts/ibm-plex-sans-arabic-400.woff2'}" as="font" type="font/woff2" crossorigin>`)
   if(!home){
    set(body,'class',[...new Set(`${attrs(body).class||''} k-document`.trim().split(/\s+/))].join(' '))
    set(body,'data-page',file.replace(/\.html$/,''))

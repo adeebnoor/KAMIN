@@ -1,6 +1,7 @@
 // Task 65 · step 4 of the new interface (?ui=next): the feed of next steps and My plan. With the synthetic example and a
 // goal, cards show Builds / Improves / Why in four short lines; "Take this course" / "Get this certificate" puts the item
-// in My plan (≤ 3 taps from the end of step 3 without a goal, ≤ 2 with one); "Not for me" hides it and Undo brings it
+// in My plan (≤ 4 taps from the end of step 3 without a goal, ≤ 3 with one; redesign phase 3 added the goals step,
+// "Your direction", between step 3 and the feed, one more tap on each route); "Not for me" hides it and Undo brings it
 // back; Details shows the evidence sources, the item's source and the "clue, not a guarantee" sentence; an empty feed
 // says why; My plan marks done, removes with Undo, shows the "Not for me" list and compares the goals; keeping the
 // profile on this device keeps the plan after a reload; a skeleton shows while the feed loads; no percentage anywhere;
@@ -48,13 +49,17 @@ const card = (app, id) => app.main().locator(`[data-testid="ui2-step-card"][data
 const noPercent = async (page, what) => expect(await page.locator('body').innerText(), `${what}: no percentage`).not.toMatch(PERCENT)
 
 for (const lang of LANGS) test.describe(`Step 4 and My plan (${lang})`, () => {
-  test('no goal: from the end of step 3, "Skip for now", a goal, "Take this course" = 3 taps; the card reads Builds / Improves / Why in four lines; it is in My plan', async ({ page }) => {
+  test('no goal: from the end of step 3, "Skip for now", Next on the goals step, a goal, "Take this course" = 4 taps; the card reads Builds / Improves / Why in four lines; it is in My plan', async ({ page }) => {
     const w = W(lang)
     const app = await onStep(page, lang, 'interests')
     const { taps, tap } = tapper()
     await tap(app.main().getByRole('button', { name: NEXT_COPY[lang].interests.skip, exact: true }), 'skip for now')
+    // Redesign phase 3 (approved change A): step 4 is the goals step; its Next opens the feed even without a goal.
+    await expect(app.heading('goals')).toBeVisible()
+    await expect(app.main().getByRole('button', { name: fillIn(NEXT_COPY[lang].steps.step, { n: 4, of: 5 }), exact: true })).toBeVisible()
+    await tap(app.main().getByTestId('ui2-goals-next'), 'next: your steps')
     await expect(app.heading('next')).toBeVisible()
-    await expect(app.main().getByRole('button', { name: fillIn(NEXT_COPY[lang].steps.step, { n: 4, of: 4 }), exact: true })).toBeVisible()
+    await expect(app.main().getByRole('button', { name: fillIn(NEXT_COPY[lang].steps.step, { n: 5, of: 5 }), exact: true })).toBeVisible()
     // Without a goal: the question, the chips, and the reason the feed is empty.
     await expect(app.goals().getByText(w.where, { exact: true })).toBeVisible()
     await expect(page.getByTestId('ui2-feed-empty')).toContainText(NO_GOAL_REASON[lang])
@@ -88,7 +93,7 @@ for (const lang of LANGS) test.describe(`Step 4 and My plan (${lang})`, () => {
     await expect(page.locator(':focus')).toHaveCount(1)
     expect(await page.evaluate(() => document.activeElement === document.body), 'focus moved to the feed').toBe(false)
     expect((await stored(page)).plan.map(p => [p.itemId, p.action, p.status])).toEqual([['fcit-cpit-340', 'take-course', 'planned']])
-    expect(taps, taps.join(' → ')).toHaveLength(3)
+    expect(taps, taps.join(' → ')).toHaveLength(4)
     // My plan lists it.
     await app.tab('plan')
     const item = app.main().getByTestId('ui2-plan-item')
@@ -98,16 +103,19 @@ for (const lang of LANGS) test.describe(`Step 4 and My plan (${lang})`, () => {
     await expect(item.getByTestId('ui2-plan-status')).toHaveText(P(lang).status.planned)
   })
 
-  test('with a goal: from the end of step 3, "Skip for now" and "Get this certificate" = 2 taps; Undo takes it out again', async ({ page }) => {
+  test('with a goal: from the end of step 3, "Skip for now", Next on the goals step and "Get this certificate" = 3 taps; Undo takes it out again', async ({ page }) => {
     const w = W(lang)
     const app = await onStep(page, lang, 'interests', [COORDINATOR])
     const { taps, tap } = tapper()
     await tap(app.main().getByRole('button', { name: NEXT_COPY[lang].interests.skip, exact: true }), 'skip for now')
+    // Redesign phase 3: the goals step shows the chosen goal; Next opens the feed.
+    await expect(app.heading('goals')).toBeVisible()
+    await tap(app.main().getByTestId('ui2-goals-next'), 'next: your steps')
     const capm = card(app, 'capm')
     await expect(capm.getByTestId('ui2-step-illustrative')).toHaveText(LEARNING_PATH_COPY[lang].illustrative)
     await expect(capm.getByRole('button', { name: w.take, exact: true })).toHaveCount(0)
     await tap(capm.getByRole('button', { name: w.get, exact: true }), 'get this certificate')
-    expect(taps).toHaveLength(2)
+    expect(taps).toHaveLength(3)
     expect((await stored(page)).plan.map(p => [p.itemId, p.action])).toEqual([['capm', 'get-certificate']])
     await expect(capm).toHaveCount(0)
     // The feed is empty now and says why. Task 79: the real reason, every suggestion handled, never "No gap".

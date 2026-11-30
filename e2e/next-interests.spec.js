@@ -41,10 +41,10 @@ async function addSentence(app, lang, text) {
 }
 
 for (const lang of LANGS) test.describe(`Step 3: interests (${lang})`, () => {
-  test('consent first; two chips and a sentence in ≤ 5 taps; Arabic and English sentences give chips; remove one; levels unchanged; Next opens step 4', async ({ page }) => {
+  test('consent first; two chips and a sentence in ≤ 5 taps; Arabic and English sentences give chips; remove one; levels unchanged; Next opens step 4 (the goals step)', async ({ page }) => {
     const w = W(lang)
     const app = await onStep3(page, lang)
-    await expect(app.main().getByRole('button', { name: fillIn(NEXT_COPY[lang].steps.step, { n: 3, of: 4 }), exact: true })).toBeVisible()
+    await expect(app.main().getByRole('button', { name: fillIn(NEXT_COPY[lang].steps.step, { n: 3, of: 5 }), exact: true })).toBeVisible()
     const before = await app.capabilityLevels()
     expect(before.length).toBeGreaterThan(0)
 
@@ -124,15 +124,16 @@ for (const lang of LANGS) test.describe(`Step 3: interests (${lang})`, () => {
     await expect(app.freeInterestCards()).toHaveCount(2)
     await expect(primaries(app)).toHaveCount(1)
     await app.main().getByRole('button', { name: w.next, exact: true }).click()
-    await expect(app.heading('next')).toBeFocused()
-    await expect(page).toHaveURL(/[?&]app=next(&|$)/)
+    // Redesign phase 3 (approved change A): step 4 is "Your direction" (?app=goals).
+    await expect(app.heading('goals')).toBeFocused()
+    await expect(page).toHaveURL(/[?&]app=goals(&|$)/)
   })
 
-  test('"Skip for now" opens step 4 and saves nothing', async ({ page }) => {
+  test('"Skip for now" opens step 4 (the goals step) and saves nothing', async ({ page }) => {
     const app = await onStep3(page, lang)
     await app.main().getByRole('button', { name: W(lang).skip, exact: true }).click()
-    await expect(app.heading('next')).toBeFocused()
-    await expect(page).toHaveURL(/[?&]app=next(&|$)/)
+    await expect(app.heading('goals')).toBeFocused()
+    await expect(page).toHaveURL(/[?&]app=goals(&|$)/)
     const saved = await stored(page)
     expect(saved.consents.insight).toBeFalsy()
     expect(saved.insight.freeInterests || []).toEqual([])

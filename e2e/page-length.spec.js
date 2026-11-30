@@ -89,6 +89,8 @@ const NEW_ROUTES = {
     await app.openProjects()
     await app.click(app.main().getByRole('button', { name: app.wp.skip, exact: true }), 'skip for now')
   },
+  // Redesign phase 3: with an approved transcript and no goal, Home's Continue opens the goals step (approved change B).
+  goals: app => app.click(app.homeAction(), 'continue'),
   next: async app => { await app.openGoals(); await app.openGoalElsewhere() },
   plan: app => app.openGoals(),
   profile: app => app.tab('profile'),

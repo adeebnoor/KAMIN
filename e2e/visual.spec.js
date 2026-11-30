@@ -16,7 +16,7 @@ for(const lang of ['ar','en'])for(const file of pages){
     await page.goto(`/${lang}/${file==='index.html'?'':file}`)
     await page.evaluate(async()=>{
       // Both fonts occur in the shared language switch, including on EN pages.
-      await Promise.all([document.fonts.load('400 16px Inter'),document.fonts.load('400 16px "Noto Sans Arabic Variable"')])
+      await Promise.all([document.fonts.load('400 16px Inter'),document.fonts.load('400 16px "IBM Plex Sans Arabic"')])
       await document.fonts.ready
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
     })
@@ -38,11 +38,12 @@ for(const lang of ['ar','en'])for(const file of pages){
       const style=getComputedStyle(el)
       return {family:style.fontFamily,size:style.fontSize,weight:style.fontWeight,synthesis:style.fontSynthesis,color:style.color,faces:[...document.fonts].map(f=>({family:f.family.replace(/["']/g,''),weight:f.weight,status:f.status}))}
     })
-    expect(typography.family).toContain(lang==='ar'?'Noto Sans Arabic Variable':'Inter')
+    // Redesign (Amjd, 2026-11-28): the Arabic face is IBM Plex Sans Arabic (four static weights, 400-700).
+    expect(typography.family).toContain(lang==='ar'?'IBM Plex Sans Arabic':'Inter')
     expect(typography.weight).toBe('800')
     expect(typography.synthesis).toBe('none')
     expect(typography.color).toBe(file==='index.html'?'rgb(33, 93, 90)':'rgb(11, 47, 91)')
-    expect(typography.faces).toEqual(expect.arrayContaining([expect.objectContaining({family:lang==='ar'?'Noto Sans Arabic Variable':'Inter',weight:'100 900',status:'loaded'})]))
+    expect(typography.faces).toEqual(expect.arrayContaining([expect.objectContaining(lang==='ar'?{family:'IBM Plex Sans Arabic',status:'loaded'}:{family:'Inter',weight:'100 900',status:'loaded'})]))
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
     // The public pages load app CSS (tokens.css, semantic-tools.css). A var() that is not defined on the page
     // silently becomes 0 or the initial value: after Task 13 every table cell here lost its padding this way.

@@ -69,7 +69,7 @@ for (const lang of LANGS) test.describe(`Home and step 1 (${lang})`, () => {
     await expect(page).toHaveURL(/[?&]app=upload(&|$)/)
     // Step 1: the step indicator, one area to choose or drop the file (images too, so a phone offers its camera),
     // the privacy promise with "Why?", and nothing that offers the example.
-    await expect(app.main().getByRole('button', { name: fillIn(W(lang).steps.step, { n: 1, of: 4 }), exact: true })).toBeVisible()
+    await expect(app.main().getByRole('button', { name: fillIn(W(lang).steps.step, { n: 1, of: 5 }), exact: true })).toBeVisible()
     await expect(app.uploadControl()).toContainText(W(lang).upload.hint)
     await expect(fileInput(page)).toHaveAttribute('accept', TRANSCRIPT_ACCEPT)
     await expect(app.main().getByText(W(lang).upload.privacy, { exact: true })).toBeVisible()
@@ -139,7 +139,7 @@ for (const lang of LANGS) test.describe(`Home and step 1 (${lang})`, () => {
     // Home now offers Continue, with the one-line summary.
     await app.logo().click()
     await expect(app.homeAction()).toHaveText(W(lang).home.continue)
-    await expect(page.getByTestId('ui2-home-summary')).toHaveText(`${fillIn(W(lang).home.approvedCourses, { n: expected.rows.length })} · ${fillIn(W(lang).home.nextStep, { step: VIEW_TEXT.projects.title[lang] })}`)
+    await expect(page.getByTestId('ui2-home-summary')).toHaveText(`${fillIn(W(lang).home.approvedCourses, { n: expected.rows.length })} · ${fillIn(W(lang).home.nextStep, { step: VIEW_TEXT.goals.title[lang] })}`)
   })
 
   test('unknown-college: the short note with the printed text and one Fix; one tap chooses; approval is never blocked by it', async ({ page }) => {

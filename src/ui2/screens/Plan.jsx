@@ -93,7 +93,7 @@ export default function Plan({ lang, profile, focusHeading, onNavigate, notify }
     <p className="ui2-plan-line">{VIEW_TEXT.plan.line[lang]}</p>
 
     {/* Task 74: "Why these paths?" here also opens each pathway's development plan (K08). */}
-    <GoalPicker lang={lang} state={state} matches={derived.matches} onToggle={toggleGoalHere} withPlan/>
+    <GoalPicker lang={lang} state={state} matches={derived.matches} onToggle={toggleGoalHere} skills={derived.skills} withPlan/>
     <button type="button" className="ui2-btn ui2-plan-compare" aria-haspopup="dialog" onClick={() => setCompare(true)}><Columns3 size={18} aria-hidden="true"/>{w.compare}</button>
 
     <section className="ui2-plan-block" aria-labelledby="ui2-plan-steps" data-testid="ui2-plan-steps">

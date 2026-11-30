@@ -94,7 +94,8 @@ keep('K02', 'review, correct and approve the transcript', { old: 4, new: 6 }, as
 })
 
 // Task 63: the new interface's step 2 asks for a short description and suggests the skills (the old panel lets the
-// student tick one); the same four clicks from Home: Continue, Add project, Suggest skills, Save.
+// student tick one); the same four clicks from Home: Projects in "Your journey" (redesign phase 4; Continue before), Add
+// project, Suggest skills, Save.
 keep('K03', 'add project evidence', 4, async ({ app, page, lang }) => {
   await app.sample()
   await app.home()

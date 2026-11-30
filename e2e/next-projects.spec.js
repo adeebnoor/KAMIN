@@ -66,7 +66,7 @@ for (const lang of LANGS) test.describe(`Step 2: projects (${lang})`, () => {
     const w = W(lang)
     const app = await onStep2(page, lang)
     // The step indicator, the one sentence, the self-declared rule word for word; "Add project" is the one main action.
-    await expect(app.main().getByRole('button', { name: fillIn(NEXT_COPY[lang].steps.step, { n: 2, of: 4 }), exact: true })).toBeVisible()
+    await expect(app.main().getByRole('button', { name: fillIn(NEXT_COPY[lang].steps.step, { n: 2, of: 5 }), exact: true })).toBeVisible()
     await expect(app.main().getByText(w.line, { exact: true })).toBeVisible()
     await expect(app.main().getByText(P(lang).rule, { exact: true })).toBeVisible()
     await expect(primaries(app)).toHaveCount(1)

@@ -4,7 +4,8 @@ import { test, expect } from '@playwright/test'
 import { VIEW_TEXT } from '../src/ui2/views.js'
 
 test('Arabic font asset and privacy page are available', async ({ page, request }) => {
-  const fontResponse = await request.get('/fonts/noto-sans-arabic.woff2')
+  // Redesign (Amjd, 2026-11-28): IBM Plex Sans Arabic replaced Noto Sans Arabic.
+  const fontResponse = await request.get('/brand/fonts/ibm-plex-sans-arabic-400.woff2')
   expect(fontResponse.ok()).toBeTruthy()
 
   const privacyResponse = await request.get('/privacy.html')
@@ -13,7 +14,7 @@ test('Arabic font asset and privacy page are available', async ({ page, request 
   await page.goto('/?lang=ar')
   await expect(page.locator('h1')).toHaveText(VIEW_TEXT.home.line.ar)
   await page.evaluate(() => document.fonts.ready)
-  const loaded = await page.evaluate(() => document.fonts.check('16px "Noto Sans Arabic Variable"'))
+  const loaded = await page.evaluate(() => document.fonts.check('16px "IBM Plex Sans Arabic"'))
   expect(loaded).toBe(true)
 })
 
@@ -24,5 +25,5 @@ test('Arabic language label remains readable in English mode', async ({ page }) 
   await expect(label).toHaveText('ع')
   await expect(label).toHaveAttribute('lang', 'ar')
   const family = await label.evaluate(el => getComputedStyle(el).fontFamily)
-  expect(family).toMatch(/Noto Sans Arabic Variable/)
+  expect(family).toMatch(/IBM Plex Sans Arabic/)
 })

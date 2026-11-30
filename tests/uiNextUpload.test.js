@@ -68,7 +68,11 @@ describe('Task 62 · Home: one sentence and one button', () => {
   // Task 75 (Amjd, 2026-11-19): under the heading, KAMIN's idea in three short lines; still one button and nothing else.
   it('Home renders the sentence as its heading, KAMIN\'s idea in three short lines and one button, nothing else (no demo, steps, FAQ or tour)', () => {
     const home = read('src/ui2/screens/Home.jsx').replace(/^\s*\/\/.*$/gm, '')
-    expect(home.match(/<button\b/g)).toHaveLength(1)
+    // Redesign phase 4 (approved plan): the hero keeps its one button; "Your journey" (its own component, shown only once
+    // the transcript is approved) adds one button per step and My plan.
+    const hero = home.slice(home.indexOf('export default function Home('))
+    expect(hero.match(/<button\b/g)).toHaveLength(1)
+    expect(hero).toMatch(/\{state\?\.approved && <Journey /)
     expect(home).not.toMatch(/<a\b|Sheet|sample|demo|loadExample|HelpPageLink/i)
     expect(home).toMatch(/<h1 [^>]*>\{VIEW_TEXT\.home\.line\[lang\]\}<\/h1>/)
     expect(home).toMatch(/<ul className="ui2-home-idea" data-testid="ui2-home-idea">\{w\.idea\.map\(line => <li key=\{line\}>\{line\}<\/li>\)\}<\/ul>/)
@@ -99,8 +103,9 @@ describe('Task 62 · Home: one sentence and one button', () => {
     const fresh = { ...blankState }
     expect(homeSummary(fresh, mainAction(fresh, hasMeaningfulProfileState(fresh)), 'en')).toBe(null)
     const approved = { ...blankState, approved: true, courses: ROWS }
-    expect(homeSummary(approved, mainAction(approved, true), 'en')).toBe('Approved courses: 3 · Next step: Your projects')
-    expect(homeSummary(approved, mainAction(approved, true), 'ar')).toBe('مقرراتك المعتمدة: 3 · الخطوة التالية: مشاريعك')
+    // Redesign phase 3 (approved change B): after approval Continue goes to the goals step.
+    expect(homeSummary(approved, mainAction(approved, true), 'en')).toBe('Approved courses: 3 · Next step: Your direction')
+    expect(homeSummary(approved, mainAction(approved, true), 'ar')).toBe('مقرراتك المعتمدة: 3 · الخطوة التالية: وجهتك')
     const drafted = { ...blankState, courses: ROWS }
     expect(homeSummary(drafted, mainAction(drafted, true), 'en')).toBe('Next step: Your transcript')
   })

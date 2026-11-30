@@ -11,7 +11,7 @@
 // old development plan (src/plan/developmentPlan.jsx, the same code and words as "Show connections" → "Development
 // plan"), its four steps and its text download, in the old panel (inside .ui2-legacy, as Profile's reused parts).
 import { useId, useRef, useState } from 'react'
-import { ChevronDown, X } from 'lucide-react'
+import { Briefcase, Check, ChevronDown, Code2, FlaskConical, Sparkles, X } from 'lucide-react'
 import { copy, fill } from '../../i18n.js'
 import { pageHref } from '../../../public/site-content.js'
 import { normalizePlan } from '../../plan/plan.js'
@@ -19,7 +19,8 @@ import { opportunityStatus } from '../../market/localOpportunities.js'
 import { MATCH_GROUPS, groupMatches, matchReason } from '../../utils/matchReason.js'
 import { PATHWAY_COPY } from '../../content/pathwayCopy.js'
 import { fillIn, nextCopy } from '../copy.js'
-import { goalsFull, isPathway, pathwayTitle, wordPathways } from '../nextState.js'
+import { GOALS_MAX, goalCategory, goalPicks, goalsFull, isPathway, pathwayOutcome, pathwayTitle, wordPathways } from '../nextState.js'
+import { capabilityName } from '../capabilityName.js'
 import Chip from '../Chip.jsx'
 import Sheet from '../Sheet.jsx'
 import HelpPageLink from '../HelpPageLink.jsx'
@@ -56,13 +57,34 @@ function PathRow({ item, lang, open, onToggle, planState = null }) {
 }
 
 // The pathways, grouped as the old Matches list groups them (fits, fits with conditions, not for now).
-export function PathwaysSheet({ open, onClose, lang, matches, planState = null }) {
+// Redesign (Amjd, 2026-11-29): the sheet opens with what the suggestions were built from: the student's own skills that
+// have evidence (with the course codes behind them) and the pathways from their words. Read from the profile only.
+function EvidenceBasis({ lang, skills, words }) {
+  const w = nextCopy(lang).next
+  const sep = lang === 'ar' ? '، ' : ', '
+  const shown = (skills || []).filter(skill => skill.evidenceLevel && skill.evidenceLevel !== 'none').slice(0, 6)
+  return <section className="ui2-basis" aria-labelledby="ui2-basis-title" data-testid="ui2-basis">
+    <h3 id="ui2-basis-title"><Sparkles size={16} aria-hidden="true"/>{w.basisTitle}</h3>
+    {shown.length ? <>
+      <p className="ui2-basis-label">{w.basisSkills}</p>
+      <ul className="ui2-basis-list">{shown.map(skill => {
+        const codes = [...new Set((skill.evidence || []).map(e => e.code).filter(Boolean))].slice(0, 3)
+        return <li key={skill.id}><span className="ui2-basis-skill">{capabilityName(skill.id, lang)}</span>
+          {codes.length > 0 && <span className="ui2-basis-courses" dir="auto">{fillIn(w.basisCourses, { courses: codes.join(sep) })}</span>}</li>
+      })}</ul>
+    </> : <p className="ui2-basis-label">{w.basisNone}</p>}
+    {words.length > 0 && <p className="ui2-basis-label">{fillIn(w.basisWords, { paths: words.map(id => goalName(id, lang)).join(sep) })}</p>}
+  </section>
+}
+
+export function PathwaysSheet({ open, onClose, lang, matches, planState = null, skills = null, words = [] }) {
   const S = copy[lang].screens.matches
   const w = nextCopy(lang).next
   const [openId, setOpenId] = useState(null)
   const groups = groupMatches(matches)
   return <Sheet open={open} onClose={onClose} title={w.pathsTitle} lang={lang}>
     <div className="ui2-paths" data-testid="ui2-paths">
+      {skills && <EvidenceBasis lang={lang} skills={skills} words={words}/>}
       {MATCH_GROUPS.filter(group => groups[group].length).map(group => <section key={group} aria-label={S.groups[group]}>
         <h3>{S.groups[group]} ({groups[group].length})</h3>
         <ul>{groups[group].map(item => <PathRow key={item.id} item={item} lang={lang} planState={planState} open={openId === item.id} onToggle={() => setOpenId(openId === item.id ? null : item.id)}/>)}</ul>
@@ -74,7 +96,11 @@ export function PathwaysSheet({ open, onClose, lang, matches, planState = null }
   </Sheet>
 }
 
-export default function GoalPicker({ lang, state, matches = [], onToggle, withPlan = false }) {
+const CATEGORY_ICON = { career: Briefcase, project: Code2, lab: FlaskConical }
+const FILTERS = ['all', 'career', 'project', 'lab']
+const FILTER_WORD = { all: 'filterAll', career: 'filterCareer', project: 'filterProject', lab: 'filterLab' }
+
+export default function GoalPicker({ lang, state, matches = [], onToggle, withPlan = false, skills = null }) {
   const w = nextCopy(lang).next
   const id = useId()
   const goals = normalizePlan(state).goals
@@ -84,6 +110,9 @@ export default function GoalPicker({ lang, state, matches = [], onToggle, withPl
   const [chosenOpen, setPicking] = useState(false)
   const picking = chosenOpen || (!goals.some(isPathway) && !words.length)
   const [sheet, setSheet] = useState(false)
+  const [filter, setFilter] = useState('all')
+  const [preview, setPreview] = useState(null)
+  const [stagger, setStagger] = useState([])
   const order = useRef(null)
   const ids = matches.map(item => item.id)
   if (picking && !order.current) order.current = ids
@@ -91,9 +120,48 @@ export default function GoalPicker({ lang, state, matches = [], onToggle, withPl
   const fixed = (order.current || ids).filter(pathway => ids.includes(pathway))
   const full = goalsFull(state)
   const fromWords = wordPathways(state)
-  const chip = pathway => <Chip key={pathway} selected={goals.includes(pathway)} disabled={full && !goals.includes(pathway)} onClick={() => { setPicking(true); onToggle(pathway) }}>{goalName(pathway, lang)}</Chip>
+  // "Best fit" is read once per visit, so a tap that changes the engine's judgments never moves the badges.
+  const picksRef = useRef(null)
+  if (!picksRef.current && matches.length) picksRef.current = goalPicks(matches, fromWords)
+  const picks = picksRef.current || []
+  const open = picks.filter(pathway => !goals.includes(pathway))
+  const room = GOALS_MAX - goals.length
+  const pickBest = () => {
+    const chosen = open.slice(0, room)
+    setStagger(chosen)
+    setPicking(true)
+    chosen.forEach(pathway => onToggle(pathway))
+  }
+  const clearAll = () => { setStagger([]); [...goals].forEach(goal => onToggle(goal)) }
+  const counts = Object.fromEntries(FILTERS.map(f => [f, f === 'all' ? fixed.length : fixed.filter(p => goalCategory(p) === f).length]))
+  const shown = pathway => filter === 'all' || goalCategory(pathway) === filter
+  const chip = pathway => {
+    const Icon = CATEGORY_ICON[goalCategory(pathway)]
+    const selected = goals.includes(pathway)
+    const best = picks.includes(pathway)
+    const n = stagger.indexOf(pathway)
+    return <Chip key={pathway} selected={selected} disabled={full && !selected} data-category={goalCategory(pathway) || undefined}
+      data-best={best || undefined} style={n >= 0 ? { '--ui2-stagger': n } : undefined}
+      aria-describedby={best ? `${id}-best` : undefined}
+      onMouseEnter={() => setPreview(pathway)} onMouseLeave={() => setPreview(null)} onFocus={() => setPreview(pathway)} onBlur={() => setPreview(null)}
+      onClick={() => { setStagger([]); setPicking(true); onToggle(pathway) }}>
+      {Icon && <Icon className="ui2-chip-icon" size={15} aria-hidden="true"/>}
+      {goalName(pathway, lang)}
+      {best && <span className="ui2-chip-badge" aria-hidden="true">{w.bestFit}</span>}
+      {selected && <Check className="ui2-chip-check" size={15} aria-hidden="true"/>}
+    </Chip>
+  }
+  const previewText = preview && pathwayOutcome(preview, lang)
   return <section className="ui2-goals" aria-labelledby={`${id}-title`} data-testid="ui2-goals">
-    <h2 id={`${id}-title`}>{w.yourGoals}</h2>
+    <div className="ui2-goals-head">
+      <h2 id={`${id}-title`}>{w.yourGoals}</h2>
+      <span key={goals.length} className="ui2-goal-count" data-full={full || undefined} data-testid="ui2-goal-count">{fillIn(w.counter, { n: goals.length, max: GOALS_MAX })}</span>
+      <span className="ui2-goals-tools">
+        {open.length > 0 && room > 0 && <button type="button" className="ui2-btn ui2-btn-smart" data-testid="ui2-pick-best" onClick={pickBest}>{w.pickBest}</button>}
+        {goals.length > 0 && <button type="button" className="ui2-text-btn" data-testid="ui2-clear-goals" onClick={clearAll}>{w.clearAll}</button>}
+      </span>
+    </div>
+    <span id={`${id}-best`} hidden>{w.bestFitWhy}</span>
     {goals.length > 0 && <ul className="ui2-goal-list" aria-labelledby={`${id}-title`}>
       {goals.map(goal => <li key={goal}>
         <button type="button" className="ui2-chip ui2-goal-chip" aria-label={fillIn(w.removeGoal, { goal: goalName(goal, lang) || goal })} onClick={() => onToggle(goal)}>
@@ -103,15 +171,26 @@ export default function GoalPicker({ lang, state, matches = [], onToggle, withPl
     </ul>}
     {words.length > 0 && <p className="ui2-goal-words">{fillIn(w.alsoWords, { paths: words.map(pathway => goalName(pathway, lang)).join(lang === 'ar' ? '، ' : ', ') })}</p>}
     {picking
-      ? <fieldset className="ui2-goal-picker" aria-describedby={`${id}-hint`}>
+      ? <fieldset className="ui2-goal-picker" aria-describedby={`${id}-hint`} data-full={full || undefined}>
         <legend>{w.where}</legend>
+        <div className="ui2-goal-filters" role="toolbar" aria-label={w.filters}>
+          {FILTERS.filter(f => f === 'all' || counts[f] > 0).map(f => <button key={f} type="button" className="ui2-goal-filter" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            {w[FILTER_WORD[f]]}<span className="ui2-goal-filter-n" aria-hidden="true">{counts[f]}</span>
+          </button>)}
+        </div>
         <p className="ui2-goal-hint" id={`${id}-hint`}>{full ? w.full : w.pickUpTo}</p>
-        {fromWords.length > 0 && <div role="group" aria-label={w.fromWords}><span className="ui2-goal-group">{w.fromWords}</span>{fixed.filter(pathway => fromWords.includes(pathway)).map(chip)}</div>}
-        <div role="group" aria-label={w.allPaths}>{fromWords.length > 0 && <span className="ui2-goal-group">{w.allPaths}</span>}{fixed.filter(pathway => !fromWords.includes(pathway)).map(chip)}</div>
+        {fromWords.length > 0 && fixed.some(p => fromWords.includes(p) && shown(p)) && <div role="group" aria-label={w.fromWords}><span className="ui2-goal-group">{w.fromWords}</span>{fixed.filter(pathway => fromWords.includes(pathway) && shown(pathway)).map(chip)}</div>}
+        <div role="group" aria-label={w.allPaths}>{fromWords.length > 0 && <span className="ui2-goal-group">{w.allPaths}</span>}{fixed.filter(pathway => !fromWords.includes(pathway) && shown(pathway)).map(chip)}</div>
+        {/* A fixed-height box, always there while the chips are open: a preview that came and went would move the
+            page under the pointer (scrolled to the end, the next chip slid away between press and release). */}
+        <p className="ui2-goal-preview" aria-hidden="true" data-testid="ui2-goal-preview" data-idle={!previewText || undefined}>{previewText || w.previewIdle}</p>
         {goals.some(isPathway) && <button type="button" className="ui2-btn" onClick={() => setPicking(false)}>{w.done}</button>}
       </fieldset>
       : <button type="button" className="ui2-text-btn" onClick={() => setPicking(true)}>{w.changeGoals}</button>}
-    <button type="button" className="ui2-text-btn ui2-goal-about" aria-haspopup="dialog" onClick={() => setSheet(true)}>{w.aboutPaths}</button>
-    <PathwaysSheet open={sheet} onClose={() => setSheet(false)} lang={lang} matches={matches} planState={withPlan ? state : null}/>
+    <button type="button" className="ui2-text-btn ui2-goal-about" aria-haspopup="dialog" onClick={() => setSheet(true)}><Sparkles size={15} aria-hidden="true"/>{w.aboutPaths}</button>
+    <PathwaysSheet open={sheet} onClose={() => setSheet(false)} lang={lang} matches={matches} planState={withPlan ? state : null} skills={skills} words={fromWords}/>
   </section>
 }
+
+/** The same "Best fit" list for the feed's empty state ("Try the top picks"). */
+export { goalPicks }

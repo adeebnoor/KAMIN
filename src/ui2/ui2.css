@@ -65,14 +65,44 @@ button.ui2-chip{min-height:var(--control-h);border-color:var(--muted);cursor:poi
 button.ui2-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--paper)}
 .ui2-text-btn{display:inline-flex;align-items:center;min-height:var(--control-h);padding:0;border:0;background:none;color:var(--navy);font:inherit;font-weight:650;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
-/* ----- Task 62 · the step indicator (a chip that opens the four steps) ----- */
+/* ----- Task 62 · the step indicator (a chip that opens the journey steps) ----- */
 .ui2-step-chip{gap:var(--space-1)}
+
+/* ----- Redesign phase 3 · the journey's progress bar above the step chip: one segment per step ----- */
+.ui2-progress{display:grid;justify-items:start;gap:var(--space-2);margin-bottom:var(--space-3)}
+.ui2-progress .ui2-step-chip{margin-bottom:0}
+.ui2-progress-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-1);width:100%;max-width:28rem;margin:0;padding:0;list-style:none}
+.ui2-progress-bar li{height:6px;border-radius:var(--radius-pill);background:var(--line)}
+.ui2-progress-bar li[data-state="done"]{background:linear-gradient(90deg,var(--ui2-primary),var(--ui2-here-fill))}
+.ui2-progress-bar li[data-state="current"]{background:var(--ui2-here-fill)}
+.ui2-progress-bar li[data-optional][data-state="open"]{background:none;border:1px dashed var(--muted)}
+.ui2-progress-state{margin-inline-start:var(--space-2);font-size:var(--text-sm);font-weight:600;color:var(--muted)}
+.ui2-progress-state[data-state="current"]{color:var(--ui2-here)}
+.ui2-direction-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-4)}
+.ui2-direction-actions .ui2-text-btn{gap:var(--space-1)}
 
 /* ----- Task 62 · Home: one sentence (the heading), the summary when a profile exists, one main button ----- */
 .ui2-home{display:grid;justify-items:start;gap:var(--space-4);padding-block:var(--space-6)}
 .ui2-page.ui2-home h1{margin:0;font-size:clamp(1.6rem,1rem + 2.4vw,2.4rem);line-height:1.3}
-.ui2-page.ui2-home .ui2-home-summary{margin:0;color:var(--muted)}
+.ui2-page.ui2-home .ui2-home-summary{margin:0;color:var(--ui2-hero-text)}
 .ui2-btn-large{min-height:52px;padding-inline:var(--space-6);font-size:var(--text-lg)}
+
+/* ----- Redesign phase 4 · Home, returning student: "Your journey" under the hero, a --paper box of the five steps ----- */
+.ui2-journey{display:grid;gap:var(--space-3);margin-top:var(--space-5);padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--paper);color:var(--ink);box-shadow:var(--ui2-card-shadow)}
+.ui2-journey-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-1) var(--space-3)}
+.ui2-journey-head h2{margin:0;font-size:var(--text-lg);color:var(--navy)}
+.ui2-journey-progress{margin:0;font-size:var(--text-sm);font-weight:600;color:var(--muted)}
+.ui2-journey-list{display:grid;gap:var(--space-1);margin:0;padding:0;list-style:none}
+.ui2-journey-step{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.ui2-journey-dot{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:var(--soft);color:var(--muted);font-size:var(--text-sm);font-weight:700}
+.ui2-journey-step[data-state="done"] .ui2-journey-dot{border-color:var(--ui2-here);background:var(--paper);color:var(--ui2-here)}
+.ui2-journey-step[data-state="upNext"] .ui2-journey-dot{border-color:var(--ui2-primary);background:var(--ui2-primary);color:var(--ui2-on-primary)}
+.ui2-journey-open{display:flex;flex:1;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-1) var(--space-3);min-width:0;min-height:var(--control-h);padding:var(--space-1) var(--space-3);border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.ui2-journey-open:hover{border-color:var(--line);background:var(--soft);color:var(--ink)}
+.ui2-journey-name{font-weight:650;color:var(--navy)}
+.ui2-journey-state{font-size:var(--text-sm);font-weight:600;color:var(--muted)}
+.ui2-journey-step[data-state="done"] .ui2-journey-state{color:var(--ui2-here)}
+.ui2-journey-step[data-state="upNext"] .ui2-journey-state{color:var(--ui2-primary)}
 
 /* ----- Task 62 · the trial layer (Task 18's PilotStudy.jsx, reused): its buttons in the theme's colours ----- */
 .ui2 .button.primary{background:var(--navy);color:var(--paper)}

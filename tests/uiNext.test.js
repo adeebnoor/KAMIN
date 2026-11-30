@@ -147,11 +147,12 @@ describe('Task 70 · "delete everything" keeps the language and the theme, and r
 })
 
 describe('Task 60 · views, tabs and the address (src/ui2/views.js)', () => {
-  it('has the nine views of the brief, three tabs and the four steps', () => {
-    expect(NEXT_VIEWS).toEqual(['home', 'upload', 'projects', 'interests', 'next', 'plan', 'profile', 'settings', 'help'])
+  it('has the views of the brief (with the journey\'s goals step), three tabs and the five steps', () => {
+    expect(NEXT_VIEWS).toEqual(['home', 'upload', 'projects', 'interests', 'goals', 'next', 'plan', 'profile', 'settings', 'help'])
     expect(NEXT_TABS.map(tab => tab.id)).toEqual(['home', 'plan', 'profile'])
-    expect(NEXT_TABS.map(tab => tab.labels.en)).toEqual(['Home', 'My plan', 'Profile'])
-    expect(FLOW).toEqual(['upload', 'projects', 'interests', 'next'])
+    expect(NEXT_TABS.map(tab => tab.labels.en)).toEqual(['Journey', 'My plan', 'Profile'])
+    // Redesign phase 3 (approved change A): the goal choice is its own step before the feed.
+    expect(FLOW).toEqual(['upload', 'projects', 'interests', 'goals', 'next'])
     // Settings and Help are reached from Profile, not tabs.
     expect(NEXT_TABS.map(tab => tab.id)).not.toContain('settings')
     expect(NEXT_TABS.map(tab => tab.id)).not.toContain('help')
@@ -169,7 +170,7 @@ describe('Task 60 · views, tabs and the address (src/ui2/views.js)', () => {
       expect(NEXT_TABS.map(tab => tab.id)).toContain(tabOf(view))
     }
     expect(Object.fromEntries(NEXT_VIEWS.map(view => [view, tabOf(view)]))).toEqual({
-      home: 'home', upload: 'home', projects: 'home', interests: 'home', next: 'home', plan: 'plan', profile: 'profile', settings: 'profile', help: 'profile',
+      home: 'home', upload: 'home', projects: 'home', interests: 'home', goals: 'home', next: 'home', plan: 'plan', profile: 'profile', settings: 'profile', help: 'profile',
     })
   })
 
@@ -192,11 +193,16 @@ describe('Task 60 · views, tabs and the address (src/ui2/views.js)', () => {
     const drafted = { ...blankState, courses: [{ code: 'CPIT-110', grade: 'A' }] }
     expect(mainAction(drafted, hasMeaningfulProfileState(drafted))).toEqual({ kind: 'continue', view: 'upload' })
     const approved = { ...blankState, approved: true, courses: drafted.courses }
-    expect(mainAction(approved, hasMeaningfulProfileState(approved))).toEqual({ kind: 'continue', view: 'projects' })
+    // Redesign phase 3 (approved change B): projects and interests are optional, so Continue goes to the first step
+    // that is still needed: no goal → goals, goals but an empty plan → next, a plan → My plan.
+    expect(mainAction(approved, hasMeaningfulProfileState(approved))).toEqual({ kind: 'continue', view: 'goals' })
     const withProject = { ...approved, projects: [{ id: 'p1' }] }
-    expect(resumeView(withProject)).toBe('interests')
+    expect(resumeView(withProject)).toBe('goals')
     const withInterests = { ...approved, consents: { ...blankState.consents, analyze: true, insight: true } }
-    expect(resumeView(withInterests)).toBe('next')
+    expect(resumeView(withInterests)).toBe('goals')
+    const withGoal = { ...approved, goals: ['software-engineering'] }
+    expect(resumeView(withGoal)).toBe('next')
+    expect(resumeView({ ...withGoal, plan: [{ itemId: 'x' }] })).toBe('plan')
     // Interests given before any transcript: the flow still stops at step 1.
     expect(resumeView({ ...blankState, consents: { ...blankState.consents, insight: true } })).toBe('upload')
     expect(resumeView(undefined)).toBe('upload')
