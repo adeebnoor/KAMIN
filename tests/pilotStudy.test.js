@@ -16,6 +16,8 @@ import { createHash } from 'node:crypto'
 import { PILOT_CONSENT, PILOT_COPY } from '../src/content/pilotConsent.js'
 import { syntheticTranscript, SYNTHETIC_TRANSCRIPTS } from '../src/pilot/syntheticTranscripts.js'
 import { catalogCourse } from '../src/catalog/fcit.js'
+// Supervisor 2026-12-01 · the trial's completion code.
+import { COMPLETION_CODE, completionCode } from '../src/pilot/completion.js'
 
 import { validate as check } from './helpers/miniJsonSchema.js'
 
@@ -356,5 +358,31 @@ describe('Task 44 · suggestion and step counts in the trial', () => {
       expect(storage.length).toBe(0)
       expect(recordCount('suggest_shown', 1, ENGINE, { storage }).recorded).toBe(false)
     }
+  })
+})
+
+
+describe('trial completion code', () => {
+  it('is null outside the trial', () => {
+    expect(completionCode({ storage: new MemoryStorage() })).toBeNull()
+  })
+  it('is random, short, stable for the session and different from the study code', () => {
+    const storage = new MemoryStorage()
+    const study = join(storage)
+    const code = completionCode({ storage })
+    expect(code).toMatch(COMPLETION_CODE)
+    expect(code.slice(2)).not.toBe(study.studyCode.slice(2))
+    expect(completionCode({ storage })).toBe(code)
+  })
+  it('stays out of the downloaded study file and goes with withdrawal', () => {
+    const storage = new MemoryStorage()
+    join(storage)
+    const code = completionCode({ storage })
+    expect(JSON.stringify(buildStudyFile({ storage }))).not.toContain(code)
+    withdrawFromStudy({ storage })
+    expect(completionCode({ storage })).toBeNull()
+  })
+  it('has its words in both languages', () => {
+    for (const lang of ['ar', 'en']) for (const key of ['trialUpload', 'completionTitle', 'completionText']) expect(PILOT_COPY[lang][key]).toBeTruthy()
   })
 })

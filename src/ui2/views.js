@@ -4,18 +4,21 @@
 // Pure data and functions (no React): the e2e helpers (e2e/roles.js) read the same lists.
 
 // Every view of the new interface. Tasks 62–68 fill them; in Task 60 each one is a placeholder.
-export const NEXT_VIEWS = Object.freeze(['home', 'upload', 'projects', 'interests', 'next', 'plan', 'profile', 'settings', 'help'])
+// Redesign phase 3 (Amjd, 2026-11-28): `goals` ("Your direction") is its own step between interests and next steps.
+export const NEXT_VIEWS = Object.freeze(['home', 'upload', 'projects', 'interests', 'goals', 'next', 'plan', 'profile', 'settings', 'help'])
 
-// The three tabs: a bottom bar on phones, a side rail from 760px. Settings and Help are not tabs: they are
+// The three tabs: a bottom bar on phones, a side rail from 760px. Redesign phase 2 (2026-11-28): the first tab is named
+// "Journey" (الرحلة): it holds Home and the steps of the journey. Settings and Help are not tabs: they are
 // reached from Profile (and from the footer, Task 68).
 export const NEXT_TABS = Object.freeze([
-  { id: 'home', labels: { ar: 'الرئيسية', en: 'Home' } },
+  { id: 'home', labels: { ar: 'الرحلة', en: 'Journey' } },
   { id: 'plan', labels: { ar: 'خطتي', en: 'My plan' } },
   { id: 'profile', labels: { ar: 'ملفي', en: 'Profile' } },
 ])
 
-// The four steps of the flow, in order, all under the Home tab.
-export const FLOW = Object.freeze(['upload', 'projects', 'interests', 'next'])
+// The five steps of the journey, in order, all under the Journey tab (redesign phase 3: choosing a direction is its own
+// step, so step 5 is only the next steps).
+export const FLOW = Object.freeze(['upload', 'projects', 'interests', 'goals', 'next'])
 
 // The tab that is selected while a view is open.
 export const tabOf = view => (view === 'plan' ? 'plan' : ['profile', 'settings', 'help'].includes(view) ? 'profile' : 'home')
@@ -27,6 +30,7 @@ export const VIEW_TEXT = Object.freeze({
   upload: { title: { ar: 'كشف درجاتك', en: 'Your transcript' }, line: { ar: 'ارفع كشف درجاتك وأكّد ما قُرئ منه. يُقرأ على هذا الجهاز.', en: 'Upload your transcript and confirm what was read. It is read on this device.' } },
   projects: { title: { ar: 'مشاريعك', en: 'Your projects' }, line: { ar: 'أضف مشاريع عملت عليها؛ فهي تُظهر ما طبّقته.', en: 'Add projects you worked on; they show what you have applied.' } },
   interests: { title: { ar: 'اهتماماتك', en: 'Your interests' }, line: { ar: 'اختر ما يهمّك، أو اكتبه بكلماتك.', en: 'Pick what interests you, or say it in your own words.' } },
+  goals: { title: { ar: 'وجهتك', en: 'Your direction' }, line: { ar: 'اختر حتى 3 مسارات تريد أن تقترب منها. تستطيع تغييرها في أي وقت.', en: 'Choose up to 3 pathways you want to move towards. You can change them any time.' } },
   next: { title: { ar: 'خطواتك التالية', en: 'Your next steps' }, line: { ar: 'اقتراحات تقرّبك من هدفك انطلاقًا من سجلك.', en: 'Suggestions that bring you closer to your goal, starting from your record.' } },
   plan: { title: { ar: 'خطتي', en: 'My plan' }, line: { ar: 'الخطوات التي اخترتها في مكان واحد.', en: 'The steps you chose, in one place.' } },
   profile: { title: { ar: 'ملفي', en: 'Profile' }, line: { ar: 'قدراتك، ومع كل قدرة سببها.', en: 'Your capabilities, each with its reason.' } },
@@ -74,7 +78,7 @@ export const nextViewToParam = view => (NEXT_VIEWS.includes(view) ? view : null)
 export const paramToNextView = value => (!value ? null : NEXT_VIEWS.includes(value) ? value : oldAddress(value)?.view || 'home')
 
 // ---------- Task 69 · old addresses still land on a sensible view ----------
-// The old interface's view ids (src/navigation.js, ?app=<view>) and its menu's section ids, each with the nearest
+// The old interface's view ids (its src/navigation.js, deleted in Task 70; ?app=<view>) and its menu's section ids, each with the nearest
 // view of this interface and, where the old view showed one part of it, the Settings section or Help tool that holds
 // that part. A bookmark, a shared link or a page the student had open keeps working after the default changed.
 export const OLD_VIEW_ADDRESSES = Object.freeze({
@@ -114,13 +118,27 @@ export function translateOldAddress(href) {
 }
 
 // ---------- The top bar's main button: Start or Continue ----------
-// Where the flow stopped: the step after the furthest one done. Nothing counts before the transcript is
-// approved; then projects, then interests (the interests consent), then the next steps.
+// Where the journey stopped (redesign phase 3, Amjd approved 2026-11-28). Nothing counts before the transcript is
+// approved; projects and interests are optional, so "Continue" never sends the student back to them: no goal yet →
+// "Your direction"; a goal but nothing in the plan → the next steps; otherwise → My plan. (Before: a student who had
+// finished went to step 4, and one who skipped projects was sent back to them.) Reads the state only, writes nothing.
+export const goalsOf = state => (Array.isArray(state?.goals) && state.goals.length ? state.goals : state?.goal ? [state.goal] : [])
+// A journey step's state, from the profile's own fields (no new stored field): done, or still open. Projects and
+// interests are optional steps.
+export const OPTIONAL_STEPS = Object.freeze(['projects', 'interests'])
+export function stepDone(state, step) {
+  if (step === 'upload') return Boolean(state?.approved)
+  if (step === 'projects') return Boolean(state?.projects?.length)
+  if (step === 'interests') return Boolean(state?.consents?.insight)
+  if (step === 'goals') return goalsOf(state).length > 0
+  if (step === 'next') return Boolean(Array.isArray(state?.plan) && state.plan.length)
+  return false
+}
 export function resumeView(state) {
   if (!state?.approved) return 'upload'
-  if (state.consents?.insight) return 'next'
-  if (state.projects?.length) return 'interests'
-  return 'projects'
+  if (!goalsOf(state).length) return 'goals'
+  if (!(Array.isArray(state.plan) && state.plan.length)) return 'next'
+  return 'plan'
 }
 
 // `started`: the student has a profile (src/state/profileState.js, hasMeaningfulProfileState). No profile

@@ -15,6 +15,7 @@ import { nextCopy } from '../copy.js'
 import StepChip from '../StepChip.jsx'
 import Sheet from '../Sheet.jsx'
 import ResultCard from '../components/ResultCard.jsx'
+import { PILOT_COPY } from '../../content/pilotConsent.js'
 import '../step1.css'
 
 // Shown with the message of a file in which no course was found, when the file carries a verification link (Task 21).
@@ -25,7 +26,9 @@ function ResultSkeleton() {
   return <div className="ui2-card ui2-result-skeleton" aria-hidden="true" data-testid="ui2-result-skeleton"><span/><span/><span/><span/></div>
 }
 
-export default function Upload({ lang, profile, focusHeading, onNavigate, onApprove, editMode = false }) {
+export default function Upload({ lang, profile, focusHeading, onNavigate, onApprove, editMode = false, trialSample = null }) {
+  // Supervisor 2026-12-01: in the trial (AppNext passes trialSample only then) no real transcript is taken.
+  const trial = typeof trialSample === 'function'
   const s = copy[lang].screens.start
   const w = nextCopy(lang).upload
   const { draft, status, actions } = profile
@@ -61,6 +64,7 @@ export default function Upload({ lang, profile, focusHeading, onNavigate, onAppr
   const onDragLeave = event => { if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false) }
   const onDrop = event => {
     event.preventDefault(); event.stopPropagation(); setDragging(false)
+    if (trial) return
     const file = event.dataTransfer?.files?.[0]
     if (!file) return
     if (acceptsTranscriptFile(file)) void read(file)
@@ -71,7 +75,7 @@ export default function Upload({ lang, profile, focusHeading, onNavigate, onAppr
   const showCard = !processing && !error && (draft.rows.length > 0 || draft.validation?.mode === 'manual')
   return <section className="ui2-page ui2-upload" aria-labelledby="ui2-page-title" data-view="upload" data-testid="ui2-page">
     {/* Task 66: "Update transcript" on Profile opens this step in edit mode (no step chip; Approve comes back to Profile). */}
-    {!editMode && <StepChip view="upload" lang={lang} onNavigate={onNavigate}/>}
+    {!editMode && <StepChip view="upload" lang={lang} onNavigate={onNavigate} state={profile.state}/>}
     <h1 id="ui2-page-title" tabIndex={-1} ref={heading}>{VIEW_TEXT.upload.title[lang]}</h1>
 
     {error && <div className="ui2-error" role="alert" tabIndex={-1} ref={errorRef} data-testid={scanned ? 'scanned-pdf' : 'upload-error'}>
@@ -91,9 +95,15 @@ export default function Upload({ lang, profile, focusHeading, onNavigate, onAppr
       <button type="button" className="ui2-btn" data-testid="cancel-reading" onClick={cancel}>{s.cancel}</button>
     </div>}
 
-    {showCard && <ResultCard lang={lang} draft={draft} focusOnMount={justRead} onApprove={onApprove} onAnother={choose}/>}
+    {showCard && <ResultCard lang={lang} draft={draft} focusOnMount={justRead} onApprove={onApprove} onAnother={trial ? null : choose}/>}
 
-    {!processing && !showCard && <>
+    {/* Supervisor 2026-12-01: in the trial no real transcript is taken; the synthetic one is loaded instead. */}
+    {trial && !processing && !showCard && <div className="ui2-card ui2-trial-upload" data-testid="trial-upload">
+      <p>{PILOT_COPY[lang].trialUpload}</p>
+      <button type="button" className="ui2-btn ui2-btn-primary" onClick={() => { setError(''); trialSample() }}><FileText size={16} aria-hidden="true"/>{PILOT_COPY[lang].syntheticButton}</button>
+    </div>}
+
+    {!trial && !processing && !showCard && <>
       <button type="button" ref={dropRef} className={`ui2-drop${dragging ? ' is-dragging' : ''}`} data-testid="upload-drop-zone" onClick={choose}
         onDragEnter={onDrag} onDragOver={onDrag} onDragLeave={onDragLeave} onDrop={onDrop}>
         <UploadCloud size={32} aria-hidden="true"/>
@@ -112,7 +122,7 @@ export default function Upload({ lang, profile, focusHeading, onNavigate, onAppr
 
     {/* The value is cleared after each choice, so "Try another file" can take the same file again. The area
         above opens it; it is not a stop of its own on the keyboard. */}
-    <label className="ui2-vh" htmlFor="ui2-transcript-file">{w.fileLabel}</label>
-    <input id="ui2-transcript-file" className="ui2-vh" ref={fileRef} type="file" tabIndex={-1} accept={TRANSCRIPT_ACCEPT} onChange={event => { void read(event.target.files?.[0]); event.target.value = '' }}/>
+    {!trial && <><label className="ui2-vh" htmlFor="ui2-transcript-file">{w.fileLabel}</label>
+    <input id="ui2-transcript-file" className="ui2-vh" ref={fileRef} type="file" tabIndex={-1} accept={TRANSCRIPT_ACCEPT} onChange={event => { void read(event.target.files?.[0]); event.target.value = '' }}/></>}
   </section>
 }

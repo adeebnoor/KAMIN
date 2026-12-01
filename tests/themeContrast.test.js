@@ -60,6 +60,17 @@ const tokenOf = value => value?.match(/var\(--([\w-]+)/)?.[1]
 // Where a rule's text sits when the rule does not paint its own background.
 const SURFACE = [
   [/^\.ui2-sheet/, ['paper']],
+  // Redesign phase 3 · a step's state (Done, You are here, Optional) is a word in the steps sheet, which is --paper.
+  [/^\.ui2-progress-state\b/, ['paper']],
+  // Redesign phase 4 · Home's "Your journey" is a --paper box; a step's button turns --soft while pointed at, so its words
+  // are checked on both.
+  [/^\.ui2-journey/, ['paper', 'soft']],
+  // Amjd's four tiers (2026-11-29), src/ui2/look.css: heading and journey-step colours set from .ui2 (to win over each
+  // screen's own rule) sit on the --paper cards, the --soft page or the next step's --ui2-primary-soft highlight.
+  [/^\.ui2 \.ui2-journey-step\[data-state="upNext"\]/, ['paper', 'ui2-primary-soft']],
+  // Interactive goals (Amjd, 2026-11-29): "What we used from your record" at the top of "Why these paths?" is a callout box.
+  [/^\.ui2-basis/, ['ui2-callout-bg']],
+  [/^\.ui2 /, ['paper', 'soft']],
   [/^\.ui2-tab\b/, ['paper']],
   [/^\.ui2-btn/, ['paper']],
   // Task 75 · Home sits on the old landing hero's gradient: its words are checked on each of its three colours.
@@ -87,6 +98,10 @@ const SURFACE = [
   // (.ui2-page p.ui2-next-*, p.ui2-plan-*, p.ui2-feed-*) sit on --soft through the .ui2-page rule above; the feed's and
   // the plan's headings sit on --soft too.
   [/^\.ui2-(goals?|goal-[\w-]+|paths?|path-[\w-]+|step|step-[\w-]+|feed-empty|compare|plan-(empty|item|done|offer))\b/, ['paper']],
+  // Task 79 · the empty feed's "Make it my goal" chips sit inside the --paper empty state; a roadmap and its stages,
+  // items and certifications sit in a --paper sheet or in My plan's --paper roadmap box. The feed's roadmap buttons'
+  // title (.ui2-page p.ui2-feed-roadmaps-title) sits on --soft through the .ui2-page rule.
+  [/^\.ui2-(feed-words[\w-]*|feed-roadmaps[\w-]*|plan-roadmap[\w-]*|roadmap|roadmap-[\w-]+)\b|^\.ui2-sheet-body li\.ui2-roadmap/, ['paper']],
   [/^\.ui2-(feed|plan-block)\b/, ['soft']],
   // Task 66 · Profile: the header, My capabilities (rows, the "because" line, the level meanings), the three sections,
   // More and the links are --paper boxes; the reasons sheet is --paper too.
@@ -114,6 +129,16 @@ const DECORATIVE = {
   '.ui2-result-skeleton span': 'loading bars in the shape of the result card, no text; the stage line above them says what is happening',
   '.ui2-sheet-handle span': 'drag handle; the sheet also has a named close button, Esc and a tap outside',
   '.ui2-sheet-backdrop': 'the dimmed page behind the sheet, no text',
+  // Redesign phase 3 · the journey's progress bar is aria-hidden: the step chip beside it names the step in words and
+  // its sheet names each step's state.
+  '.ui2-progress-bar li': 'progress segment, no text; the step chip and its sheet say the same in words',
+  '.ui2-progress-bar li[data-state="done"]': 'progress segment, no text; the step chip and its sheet say the same in words',
+  '.ui2-progress-bar li[data-state="current"]': 'progress segment, no text; the step chip and its sheet say the same in words',
+  // Design review (Amjd, 2026-11-28): two moving accents, both without text. The step's state is also a word beside it.
+  '.ui2 .ui2-progress-bar li[data-state="open"],.ui2 .ui2-progress-bar li[data-optional][data-state="open"]': 'progress segment, no text; upcoming steps are neutral grey (Amjd, 2026-11-29); the step chip and its sheet say the same in words',
+  '.ui2-basis h3 svg': 'the sparkle icon sits next to the heading, which says the same in words',
+  '.ui2-progress-bar li[data-state="current"]::after': 'a sheen moving across the current segment, no text',
+  '.ui2-journey-step[data-state="upNext"] .ui2-journey-dot::after': 'the pulsing "in progress" dot; the step\'s state is the word "Up next" beside it',
 }
 // Surfaces that hold text inheriting --ink.
 const INHERITS_INK = new Set(['.ui2', '.ui2-topbar', '.ui2-tabs', '.ui2-sheet', ':root[data-theme],:root[data-theme] body', ':root[data-theme], :root[data-theme] body'])
@@ -179,7 +204,8 @@ describe('Task 61 · light and dark tokens', () => {
       expect(b, `${name} is navy`).toBeGreaterThan(Math.max(r, g))
       expect(luminance(THEMES.dark[name]), `${name} is dark`).toBeLessThan(0.05)
     }
-    expect(luminance(THEMES.dark['--ink'])).toBeGreaterThan(0.8)
+    // Amjd's four tiers (2026-11-29): dark body copy is #cbd5e1 (headings #f8fafc), so --ink is light but not near white.
+    expect(luminance(THEMES.dark['--ink'])).toBeGreaterThan(0.6)
     expect(THEMES.dark['--gold']).toBe(brandTokens['--gold'])
   })
 })
@@ -230,22 +256,36 @@ describe('Task 61 · contrast of every text and control pair in src/ui2, in both
 })
 
 // Task 75 (Amjd, 2026-11-19) · the old interface's look on the new interface, and dark mode for the old parts it reuses.
-describe('Task 75 · the look is the old interface\'s own values, not new ones', () => {
+describe('Task 75 → redesign phase 1 · the old look is gone; the logo\'s identity replaces it', () => {
   const OLD = read('src/redesign.css') + read('src/styles.css')
-  it('the light values of the new interface are copied from the old CSS (working surface, card, top bar, sidebar, main button, hero)', () => {
-    for (const rule of ['.app-content-wrap{background:#f4f0e6}', '.panel,.match-card,.skill-card{background:#fffdf8;border-color:#d9d0bd}', '.app-topbar{background:#fff}', '.app-topbar{border-bottom-color:#d8d0bd}', '.app-sidebar{background:#082d3a}', '.app-sidebar nav button.active{background:#165565;box-shadow:inset 3px 0 0 #a3e2d6}', '.app-content .button.primary{background:#08756e}', '.app-content .button.primary:hover{background:#065d58}', '.button,.text-button,.icon-button{border-radius:7px}', 'background:linear-gradient(135deg,#fbf8f0 0%,#f4efe2 55%,#edf4ef 100%)', 'radial-gradient(circle at 1px 1px,#b4a77f 1px,transparent 0)', 'color:#215d5a', '.bottom-nav button.active{color:var(--navy);background:#f3f7fb}']) expect(OLD, rule).toContain(rule)
-    expect(themeShared).toMatchObject({ '--soft': '#f4f0e6', '--paper': '#fffdf8', '--line': '#d9d0bd', '--radius-card': '10px', '--ui2-bar': '#fff', '--ui2-bar-line': '#d8d0bd', '--ui2-rail': '#082d3a', '--ui2-rail-current': '#165565', '--ui2-rail-mark': '#a3e2d6', '--ui2-tab-current': '#f3f7fb', '--ui2-primary': '#08756e', '--ui2-primary-hover': '#065d58', '--ui2-hero-1': '#fbf8f0', '--ui2-hero-2': '#f4efe2', '--ui2-hero-3': '#edf4ef', '--ui2-hero-dot': '#b4a77f', '--ui2-hero-ink': '#215d5a' })
-    // The "ك" mark: the old .brand-mark's brand navy and gold.
-    expect(STYLES).toMatch(/\.brand-mark\{[^}]*background:var\(--navy\);color:var\(--gold-2\)/)
-    expect([themeShared['--ui2-mark'], themeShared['--ui2-mark-ink']]).toEqual([brandTokens['--navy'], brandTokens['--gold-2']])
-    expect(read('src/ui2/TopBar.jsx')).toMatch(/<span className="ui2-mark" aria-hidden="true">ك<\/span>/)
-    expect(read('src/ui2/TopBar.jsx')).not.toMatch(/<img/)
+  it('the old look\'s rules stay removed, and the light values are the official logo\'s colours', () => {
+    // The card and the buttons' radius are still rules of the old CSS (the reused old parts use them):
+    for (const rule of ['.panel,.skill-card{background:#fffdf8;border-color:#d9d0bd}', '.button,.text-button,.icon-button{border-radius:7px}']) expect(OLD, rule).toContain(rule)
+    // Task 76: the old interface's own frame (working surface, top bar, sidebar, main button, landing hero, bottom bar)
+    // matched nothing after Task 70, so its rules are removed from the old CSS (scripts/find-unused-css.mjs). They are kept
+    // here as they stood in src/redesign.css and src/styles.css at 57d1266, so the tokens below still prove the copy, and
+    // none of them is back in the old CSS. (The card rule above then also named .match-card, the old Matches card.)
+    const REMOVED_IN_TASK_76 = ['.app-content-wrap{background:#f4f0e6}', '.app-topbar{background:#fff}', '.app-topbar{border-bottom-color:#d8d0bd}', '.app-sidebar{background:#082d3a}', '.app-sidebar nav button.active{background:#165565;box-shadow:inset 3px 0 0 #a3e2d6}', '.app-content .button.primary{background:#08756e}', '.app-content .button.primary:hover{background:#065d58}', 'background:linear-gradient(135deg,#fbf8f0 0%,#f4efe2 55%,#edf4ef 100%)', 'radial-gradient(circle at 1px 1px,#b4a77f 1px,transparent 0)', 'color:#215d5a', '.bottom-nav button.active{color:var(--navy);background:#f3f7fb}']
+    for (const rule of REMOVED_IN_TASK_76) expect(OLD, rule).not.toContain(rule)
+    // Redesign phase 1 (Amjd, 2026-11-28): the new interface now wears the official KAMIN logo's identity instead of these
+    // old values (none of the old rules above comes back). The light tokens are the logo's colours:
+    // Design review (Amjd, 2026-11-28): a calm light frame (light rail with a blue current item) around the same logo colours.
+    expect(themeShared).toMatchObject({ '--soft': '#f8fafc', '--paper': '#fff', '--ui2-bar': '#fff', '--ui2-rail': '#fbfcfe', '--ui2-rail-mark': '#0a5edb', '--ui2-primary': '#0a5edb', '--ui2-here-fill': '#2fb3b7', '--ui2-hero-1': '#072446', '--navy': '#072446' })
+    // The brand in the top bar is the official logo (public/brand/, cropped and scaled from docs/brand/), not a drawn mark.
+    expect(STYLES).not.toMatch(/\.brand-mark(?![\w-])/)
+    const topBar = read('src/ui2/TopBar.jsx')
+    expect(topBar).not.toMatch(/ui2-mark/)
+    expect(topBar).toMatch(/src="\/brand\/kamin-logo-light\.jpg"/)
+    expect(topBar).toMatch(/src="\/brand\/kamin-logo-dark\.jpg"/)
+    for (const file of ['public/brand/kamin-logo-light.jpg', 'public/brand/kamin-logo-dark.jpg', 'docs/brand/kamin-logo-official.jpg']) expect(readFileSync(file).length, file).toBeGreaterThan(1000)
   })
 
   it('the tabs use the old sidebar\'s icons where the old interface had the same place', () => {
     const nav = read('src/ui2/NavTabs.jsx')
     expect(nav).toMatch(/const ICONS = \{ home: House, plan: SearchCheck, profile: LayoutDashboard \}/)
-    expect(read('src/components/AppNav.jsx')).toMatch(/import \{[^}]*LayoutDashboard[^}]*SearchCheck[^}]*\} from 'lucide-react'/)
+    // Task 70: the old sidebar (src/components/AppNav.jsx) is deleted; it imported exactly these icons:
+    // import { Fingerprint, LayoutDashboard, LockKeyhole, UploadCloud, SearchCheck } from 'lucide-react'
+    expect(nav).toMatch(/import \{[^}]*LayoutDashboard[^}]*SearchCheck[^}]*\} from 'lucide-react'/)
   })
 })
 
@@ -281,6 +321,6 @@ describe('Task 75 · dark mode for the reused old parts (src/ui2/legacy-dark.css
   it('it loads with the new interface only, after the old CSS, and the old interface never gets data-scheme', () => {
     expect(read('src/ui2/AppNext.jsx')).toMatch(/^import '\.\/look\.css'\nimport '\.\/legacy-dark\.css'$/m)
     expect(read('src/main.jsx')).not.toMatch(/legacy-dark|look\.css|data-scheme/)
-    expect(read('src/App.jsx')).not.toMatch(/data-scheme|markScheme/)
+    // Task 70: the old interface (src/App.jsx) is deleted, so nothing else can set data-scheme.
   })
 })

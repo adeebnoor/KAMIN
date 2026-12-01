@@ -11,6 +11,26 @@ export { GOALS_MAX }
 const TARGETS = new Map(targetProfiles.map(target => [target.id, target]))
 export const isPathway = id => TARGETS.has(id)
 export const pathwayTitle = (id, lang) => TARGETS.get(id)?.title?.[lang] || null
+// Redesign (Amjd, 2026-11-29): the goal chips' filter tabs. A job is a career path; a training pathway whose English
+// title names a lab is a lab; every other training pathway is an applied project. Read from the catalog, never stored.
+export const goalCategory = id => {
+  const target = TARGETS.get(id)
+  if (!target) return null
+  if (target.type === 'job') return 'career'
+  return /\blab\b/i.test(target.title?.en || '') ? 'lab' : 'project'
+}
+/** A pathway's one-line outcome from the catalog (the chip's preview), or null. */
+export const pathwayOutcome = (id, lang) => TARGETS.get(id)?.outcome?.[lang] || null
+/** "Best fit": up to 3 pathways from the matching engine's own judgments, read with no goal chosen so that picking one
+ * never reshuffles the others: pathways from the student's words first, then "fits", then "fits with conditions"
+ * (fewest missing skills first). Never a score or a percentage; "exploratory" and "not yet" are never suggested. */
+export function goalPicks(matches, words = [], limit = GOALS_MAX) {
+  const usable = (matches || []).filter(m => m.judgment === 'fits' || m.judgment === 'conditional')
+  const rank = m => (m.judgment === 'fits' ? 0 : 1)
+  const ordered = [...usable].sort((a, b) => rank(a) - rank(b) || (a.missingSkills?.length || 0) - (b.missingSkills?.length || 0))
+  const first = ordered.filter(m => words.includes(m.id))
+  return [...new Set([...first, ...ordered].map(m => m.id))].slice(0, limit)
+}
 
 // "Take this course" for a course or a university course, "Get this certificate" for a certificate.
 export const actionFor = kind => (kind === 'certificate' ? 'get-certificate' : 'take-course')

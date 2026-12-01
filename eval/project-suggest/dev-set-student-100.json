@@ -1,0 +1,1860 @@
+{
+ "version": "dev-set-student-100",
+ "status": "dev (tuning set, not a test set)",
+ "writtenBy": "team",
+ "labelledBy": "two reviewers (A, B), resolved together on 2026-11-26",
+ "purpose": "100 student-style project descriptions (Saudi dialect, MSA, mixed, English) used to tune the improved engine. The engine was changed while looking at these cases, so results on this set are training numbers, never test results.",
+ "agreement": {
+  "decisions": 1100,
+  "observed": 0.9882,
+  "kappa": 0.9467,
+  "exactCaseAgreement": 0.87
+ },
+ "cases": [
+  {
+   "id": "st-dia-01",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "سويت برنامج أذكار يوريك أذكار الصباح والمساء وفيه عداد تسبح فيه ويحفظ عدد التسبيحات حتى لو قفلت التطبيق وفيه الوضع الليلي",
+   "expected": [
+    "requirements",
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements",
+     "web-development"
+    ],
+    "reviewerB": [
+     "web-development"
+    ],
+    "adjudication": {
+     "final": [
+      "requirements",
+      "web-development"
+     ],
+     "reason": "واجهة (الوضع الليلي) مع قائمة وظائف واضحة لما يفعله التطبيق"
+    }
+   }
+  },
+  {
+   "id": "st-dia-02",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "بنيت تطبيق حجز ملاعب كورة، المستخدم يختار الوقت والملعب ويدفع، وصاحب الملعب يجيه إشعار ويأكد الحجز",
+   "expected": [
+    "requirements",
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements",
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "requirements",
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-03",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "عملت موقع لبيع القهوة المختصة، صممت الصفحات وخليتها تشتغل زين على الجوال والكمبيوتر وحطيت سلة مشتريات",
+   "expected": [
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "web-development"
+    ],
+    "reviewerB": [
+     "web-development"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-04",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "سويت داتابيس لمكتبة الكلية فيها جدول للكتب وجدول للاستعارة وربطتهم ببعض وكتبت استعلامات تطلع الكتب المتأخرة",
+   "expected": [
+    "database"
+   ],
+   "labels": {
+    "reviewerA": [
+     "database"
+    ],
+    "reviewerB": [
+     "database"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-05",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "كنت المسؤول عن خطة مشروع التخرج، قسمت الشغل على خمسة طلاب وحطيت لكل واحد موعد تسليم وكنت أتابع تقدمهم في الاجتماعات الأسبوعية",
+   "expected": [
+    "project"
+   ],
+   "labels": {
+    "reviewerA": [
+     "project"
+    ],
+    "reviewerB": [
+     "project"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-06",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "بعد ما خلصنا برمجة الموقع قعدت أجربه صفحة صفحة وحطيت بيانات غلط وناقصه عشان أشوف إذا يطلع أخطاء وسجلت كل مشكلة لقيتها",
+   "expected": [
+    "testing"
+   ],
+   "labels": {
+    "reviewerA": [
+     "testing"
+    ],
+    "reviewerB": [
+     "testing"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-07",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "خليت كلمات المرور تتشفر قبل ما تنحفظ في القاعدة وحطيت تحقق بخطوتين عشان محد يقدر يدخل حساب غيره",
+   "expected": [
+    "cyber"
+   ],
+   "labels": {
+    "reviewerA": [
+     "cyber"
+    ],
+    "reviewerB": [
+     "cyber"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-08",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "سوينا نظام صيانة للسكن الجامعي: الطالب يرفع بلاغ، النظام يحوله للفني، والفني بعد ما يصلح الخلل يقفل البلاغ ويروح تقرير للمشرف",
+   "expected": [
+    "requirements",
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements",
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "requirements",
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-09",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "أخذت استبيان من 120 طالب عن جودة التعليم الإلكتروني وحللت نتايجه بالإكسل وطلعت المتوسط والنسب المئوية ورسمت رسوم بيانية",
+   "expected": [
+    "statistics"
+   ],
+   "labels": {
+    "reviewerA": [
+     "statistics"
+    ],
+    "reviewerB": [
+     "statistics"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-10",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "استخدمت الذكاء الاصطناعي عشان نسوي مساعد محادثة يجاوب على أسئلة الطلاب المستجدين عن تسجيل المواد والخطط الدراسية",
+   "expected": [
+    "ai-work"
+   ],
+   "labels": {
+    "reviewerA": [
+     "ai-work"
+    ],
+    "reviewerB": [
+     "ai-work"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-11",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "كل ليلة أسوي نسخة احتياطية من قاعدة بيانات المتجر وأتأكد إني أقدر أرجع البيانات لو خرب السيرفر",
+   "expected": [
+    "db-operations"
+   ],
+   "labels": {
+    "reviewerA": [
+     "db-operations"
+    ],
+    "reviewerB": [
+     "db-operations"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-12",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "كتبت وش لازم يسوي تطبيق النوادي الطلابية: الطالب يسجل دخول، يستعرض الفعاليات، يسجل حضوره، وياخذ شهادة إلكترونية",
+   "expected": [
+    "requirements"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements"
+    ],
+    "reviewerB": [
+     "requirements"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-13",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "برمجت تطبيق جوال بفلاتر يتابع مصروفاتك اليومية ويرتبها حسب الفئة مثل أكل ومواصلات",
+   "expected": [
+    "software"
+   ],
+   "labels": {
+    "reviewerA": [
+     "software"
+    ],
+    "reviewerB": [
+     "software"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-14",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "جلست مع موظفين شؤون الطلاب وفهمت منهم كيف تمشي معاملة الأعذار الطبية خطوة بخطوة ورسمتها عشان نعرف وين التأخير",
+   "expected": [
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-15",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "صممت واجهات تطبيق تبرع بالدم على فيقما وبعدين برمجت صفحات الويب حقته بالرياكت وربطتها بباك اند نود جي اس",
+   "expected": [
+    "software",
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "software",
+     "web-development"
+    ],
+    "reviewerB": [
+     "software",
+     "web-development"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-16",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "سويت داشبورد للمبيعات يعرض الأرباح اليومية والشهرية بالرسم البياني وتقدر تفلتر حسب الفرع",
+   "expected": [
+    "statistics",
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "statistics",
+     "web-development"
+    ],
+    "reviewerB": [
+     "statistics"
+    ],
+    "adjudication": {
+     "final": [
+      "statistics",
+      "web-development"
+     ],
+     "reason": "الرسوم البيانية = statistics، ولوحة تحكم تفاعلية بفلترة = web-development"
+    }
+   }
+  },
+  {
+   "id": "st-dia-17",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "دربت نموذج يتعرف على أمراض أوراق النخيل من الصور عشان يساعد المزارعين يكتشفون المرض بدري",
+   "expected": [
+    "ai-work"
+   ],
+   "labels": {
+    "reviewerA": [
+     "ai-work"
+    ],
+    "reviewerB": [
+     "ai-work"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-18",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "نظفت الكود حق مشروعنا القديم وقسمته إلى دوال وملفات مرتبة عشان يسهل علينا نضيف ميزات جديدة",
+   "expected": [
+    "software"
+   ],
+   "labels": {
+    "reviewerA": [
+     "software"
+    ],
+    "reviewerB": [
+     "software"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-19",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "ضبطت صلاحيات الوصول على قاعدة البيانات بحيث المحاسب يشوف الفواتير بس ومحد يقدر يحذف سجلات",
+   "expected": [
+    "db-operations"
+   ],
+   "labels": {
+    "reviewerA": [
+     "db-operations"
+    ],
+    "reviewerB": [
+     "cyber",
+     "db-operations"
+    ],
+    "adjudication": {
+     "final": [
+      "db-operations"
+     ],
+     "reason": "صلاحيات الوصول على قاعدة البيانات = db-operations لا cyber (مثل ar-32)"
+    }
+   }
+  },
+  {
+   "id": "st-dia-20",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "سويت فحص ثغرات لموقع الجمعية واكتشفت ثغرة إس كيو إل إنجكشن في صفحة البحث وقفلتها",
+   "expected": [
+    "cyber"
+   ],
+   "labels": {
+    "reviewerA": [
+     "cyber"
+    ],
+    "reviewerB": [
+     "cyber"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-21",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "كتبت اختبارات أوتوماتيكية لكل دالة في نظام الدفع عشان نضمن إن الحسابات والخصومات دايم تطلع صح",
+   "expected": [
+    "testing"
+   ],
+   "labels": {
+    "reviewerA": [
+     "testing"
+    ],
+    "reviewerB": [
+     "testing"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-22",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "بنيت موقع لنادي البرمجة يدعم العربي والانقليزي وفيه الدارك مود وأزرار للتسجيل في الدورات",
+   "expected": [
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "web-development"
+    ],
+    "reviewerB": [
+     "web-development"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-23",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "قعدت مع العميل وجمعت منه كل الميزات اللي يحتاجها في المتجر وكتبت له شروط القبول لكل شاشة",
+   "expected": [
+    "requirements"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements"
+    ],
+    "reviewerB": [
+     "requirements"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-24",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "سويت سكربت بالبايثون يقرأ ملفات الحضور ويحسب عدد ساعات الغياب والتأخير لكل موظف",
+   "expected": [
+    "software"
+   ],
+   "labels": {
+    "reviewerA": [
+     "software"
+    ],
+    "reviewerB": [
+     "software"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-25",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "تطبيق توصيل طلبات المطاعم: العميل يطلب الوجبة، المطعم يجهزها، السواق يستلمها ويوصلها للعميل",
+   "expected": [
+    "requirements",
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements",
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "requirements",
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-26",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "استخدمنا ماي سيكول عشان نصمم قاعدة بيانات فيها جداول الطلاب والمقررات والشعب وربطناها بمفاتيح أجنبية",
+   "expected": [
+    "database"
+   ],
+   "labels": {
+    "reviewerA": [
+     "database"
+    ],
+    "reviewerB": [
+     "database"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-27",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "رتبت شغل الفريق على تريلو وقسمنا المشروع إلى ثلاث مراحل وكل أسبوع نشيك على اللي خلصناه",
+   "expected": [
+    "project"
+   ],
+   "labels": {
+    "reviewerA": [
+     "project"
+    ],
+    "reviewerB": [
+     "project"
+    ]
+   }
+  },
+  {
+   "id": "st-dia-28",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "بنيت واجهة بلارافل وربطتها بقاعدة بيانات ماي سيكول وجربت الموقع على كل شاشة للتأكد من عدم وجود أخطاء",
+   "expected": [
+    "database",
+    "software",
+    "testing",
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "database",
+     "software",
+     "testing"
+    ],
+    "reviewerB": [
+     "database",
+     "software",
+     "testing",
+     "web-development"
+    ],
+    "adjudication": {
+     "final": [
+      "database",
+      "software",
+      "testing",
+      "web-development"
+     ],
+     "reason": "النص يذكر الأربع صراحة"
+    }
+   }
+  },
+  {
+   "id": "st-dia-29",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "أبغى أتعلم كيف أسوي تطبيقات جوال بفلاتر وأربطها بفايربيس السنة الجاية",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-dia-30",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "تابعت كورس يوتيوب كامل عن تصميم قواعد البيانات بس ما قد طبقت مشروع حقيقي",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-dia-31",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "حضرت ورشة عمل في الجامعة عن اختبار الاختراق لكن ما كملتها لنهايتها",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-dia-32",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "رحت مع أصحابي لمؤتمر تقني في الرياض واستفدنا من المحاضرات",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-dia-33",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "استخدمت تطبيق توكلنا عشان أطلع تصريح دخول الحرم لأهلي",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-dia-34",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "نظمت رحلة التخرج للشباب وحجزت الاستراحة وقسمت قيمة الأكل علينا",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-dia-35",
+   "lang": "ar",
+   "variety": "dialect",
+   "category": "dialect",
+   "text": "أحب أستخدم الدارك مود في كل برامج الجوال لأنه مريح للعين",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-msa-01",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "طورت نظاماً لإدارة العيادات الطبية يتضمن تصميم قاعدة بيانات علائقية واستعلامات لحفظ ملفات المرضى والمواعيد",
+   "expected": [
+    "database"
+   ],
+   "labels": {
+    "reviewerA": [
+     "database"
+    ],
+    "reviewerB": [
+     "database",
+     "software"
+    ],
+    "adjudication": {
+     "final": [
+      "database"
+     ],
+     "reason": "«طورت نظامًا» بلا تفاصيل برمجية لا يكفي لـ software"
+    }
+   }
+  },
+  {
+   "id": "st-msa-02",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "صممت واجهة أمامية متجاوبة لموقع إخباري تدعم أحجام الشاشات المختلفة وتبديل المظهر الداكن والفاتح",
+   "expected": [
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "web-development"
+    ],
+    "reviewerB": [
+     "web-development"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-03",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "أجريت تحليلاً لإجراءات القبول والتسجيل في الكلية ورسمت مخططات تدفق البيانات والعمليات لتقليل وقت الانتظار",
+   "expected": [
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-04",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "جمعت متطلبات نظام التعلم الإلكتروني من أعضاء هيئة التدريس والطلاب وكتبت قصص المستخدم ومعايير القبول",
+   "expected": [
+    "requirements"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements"
+    ],
+    "reviewerB": [
+     "requirements"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-05",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "برمجت خدمات برمجية خلفية لإدارة الطلبات والدفع الإلكتروني مع تطبيق أنماط التصميم البرمجية",
+   "expected": [
+    "software"
+   ],
+   "labels": {
+    "reviewerA": [
+     "software"
+    ],
+    "reviewerB": [
+     "software"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-06",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "أعددت خطة اختبار شاملة ونفذت اختبارات الوحدة والتكامل لاكتشاف الأخطاء البرمجية قبل إطلاق النسخة النهائية",
+   "expected": [
+    "testing"
+   ],
+   "labels": {
+    "reviewerA": [
+     "testing"
+    ],
+    "reviewerB": [
+     "testing"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-07",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "توليت جدولة النسخ الاحتياطي التلقائي لخادم قاعدة البيانات واختبار استعادة البيانات بعد الأعطال الطارئة",
+   "expected": [
+    "db-operations"
+   ],
+   "labels": {
+    "reviewerA": [
+     "db-operations"
+    ],
+    "reviewerB": [
+     "db-operations"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-08",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "أشرفت على تخطيط مشروع التخرج وإعداد الجدول الزمني وتوزيع المهام ومتابعة تسليمات الفريق وإدارة المخاطر",
+   "expected": [
+    "project"
+   ],
+   "labels": {
+    "reviewerA": [
+     "project"
+    ],
+    "reviewerB": [
+     "project"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-09",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "حللت بيانات استبيان رضا المستفيدين إحصائياً وحسبت المتوسط والانحراف المعياري وأجريت اختبار الفروق بين المجموعات",
+   "expected": [
+    "statistics"
+   ],
+   "labels": {
+    "reviewerA": [
+     "statistics"
+    ],
+    "reviewerB": [
+     "statistics"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-10",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "طبقت آليات حماية للشبكة وتشفير كلمات المرور وتفعيل التحقق الثنائي لمنع محاولات الاختراق",
+   "expected": [
+    "cyber"
+   ],
+   "labels": {
+    "reviewerA": [
+     "cyber"
+    ],
+    "reviewerB": [
+     "cyber"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-11",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "وظفت نماذج التعلم الآلي لتصنيف الشكاوى الواردة تلقائياً حسب الأولوية والقسم المختص",
+   "expected": [
+    "ai-work"
+   ],
+   "labels": {
+    "reviewerA": [
+     "ai-work"
+    ],
+    "reviewerB": [
+     "ai-work"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-12",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "نظام إلكتروني لمتابعة طلبات الصيانة: يرسل الموظف الطلب، يراجعه المشرف ويحوله للفني المختص، ثم يرسل الفني تقريراً بعد الإغلاق",
+   "expected": [
+    "requirements",
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements",
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "requirements",
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-13",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "قمت بتطوير منصة تعليمية تدعم اللغتين العربية والإنجليزية وتعرض الدروس التفاعلية وتتيح للطالب تتبع تقدمه خطوة بخطوة",
+   "expected": [
+    "requirements",
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements",
+     "web-development"
+    ],
+    "reviewerB": [
+     "requirements",
+     "software",
+     "web-development"
+    ],
+    "adjudication": {
+     "final": [
+      "requirements",
+      "web-development"
+     ],
+     "reason": "«تطوير منصة» بلا تفاصيل كود لا يثبت software"
+    }
+   }
+  },
+  {
+   "id": "st-msa-14",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "صممت نموذجاً أولياً لواجهة التطبيق باستخدام أداة فيجما بناءً على دراسة احتياجات المستخدمين المستهدفين",
+   "expected": [
+    "requirements",
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements",
+     "web-development"
+    ],
+    "reviewerB": [
+     "web-development"
+    ],
+    "adjudication": {
+     "final": [
+      "requirements",
+      "web-development"
+     ],
+     "reason": "نموذج واجهة Figma + دراسة احتياجات المستخدمين"
+    }
+   }
+  },
+  {
+   "id": "st-msa-15",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "قمت بتحسين سرعة وأداء الموقع وتقليل زمن تحميل الصفحات على الأجهزة المحمولة",
+   "expected": [
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "web-development"
+    ],
+    "reviewerB": [
+     "web-development"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-16",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "كتبت وثيقة المواصفات الوظيفية وغير الوظيفية لتطبيق حجز المواعيد وحددت ما يجب أن يقدمه النظام للمستخدم",
+   "expected": [
+    "requirements"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements"
+    ],
+    "reviewerB": [
+     "requirements"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-17",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "نفذت اختبارات يدوية لكل شاشة في النظام مقارنة بالسلوك المتوقع ووثقت كافة الأعطال المكتشفة",
+   "expected": [
+    "testing"
+   ],
+   "labels": {
+    "reviewerA": [
+     "testing"
+    ],
+    "reviewerB": [
+     "testing"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-18",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "أدرت صلاحيات المستخدمين على خادم قاعدة البيانات ونفذت أعمال الصيانة الدورية ومراقبة الأداء",
+   "expected": [
+    "db-operations"
+   ],
+   "labels": {
+    "reviewerA": [
+     "db-operations"
+    ],
+    "reviewerB": [
+     "db-operations"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-19",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "أجريت مقارنة إحصائية لنتائج اختبارين باستخدام اختبار ت وحسبت فترات الثقة وعرضت النتائج برسوم بيانية",
+   "expected": [
+    "statistics"
+   ],
+   "labels": {
+    "reviewerA": [
+     "statistics"
+    ],
+    "reviewerB": [
+     "statistics"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-20",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "أمّنت واجهات التطبيق ضد هجمات البرمجة عبر المواقع وحقن قواعد البيانات باستخدام التشفير والمصادقة",
+   "expected": [
+    "cyber"
+   ],
+   "labels": {
+    "reviewerA": [
+     "cyber"
+    ],
+    "reviewerB": [
+     "cyber"
+    ]
+   }
+  },
+  {
+   "id": "st-msa-21",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "دربت نموذجاً للتعرف على النصوص العربية المكتوبة بخط اليد ودمجته في برنامج الأرشفة",
+   "expected": [
+    "ai-work"
+   ],
+   "labels": {
+    "reviewerA": [
+     "ai-work"
+    ],
+    "reviewerB": [
+     "ai-work",
+     "software"
+    ],
+    "adjudication": {
+     "final": [
+      "ai-work"
+     ],
+     "reason": "الجهد المفصّل تدريب نموذج؛ «دمجته في برنامج» مختصرة"
+    }
+   }
+  },
+  {
+   "id": "st-msa-22",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "أخطط للانضمام إلى معسكر تدريبي في الأمن السيبراني خلال الإجازة الصيفية القادمة",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-msa-23",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "قرأت بحثاً علمياً حول تطبيقات الذكاء الاصطناعي في التشخيص الطبي ولخصت أهم أفكاره",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-msa-24",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "شاركت مع زملائي في تنسيق حفل يوم التأسيس وتصميم الملصقات الدعائية للفعالية",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-msa-25",
+   "lang": "ar",
+   "variety": "msa",
+   "category": "msa",
+   "text": "قمت بترجمة دليل استخدام النظام من اللغة الإنجليزية إلى اللغة العربية",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-mix-01",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "بنيت الـ frontend للموقع بـ React وTailwind CSS وخليت التصميم responsive على كل الشاشات",
+   "expected": [
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "web-development"
+    ],
+    "reviewerB": [
+     "web-development"
+    ]
+   }
+  },
+  {
+   "id": "st-mix-02",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "سويت backend بالـ FastAPI وربطته بـ PostgreSQL وصممت الـ schema والجداول حقت المستخدمين",
+   "expected": [
+    "database",
+    "software"
+   ],
+   "labels": {
+    "reviewerA": [
+     "database",
+     "software"
+    ],
+    "reviewerB": [
+     "database",
+     "software"
+    ]
+   }
+  },
+  {
+   "id": "st-mix-03",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "كتبت unit tests وintegration tests للـ API باستخدام Jest وحققت test coverage فوق 85%",
+   "expected": [
+    "testing"
+   ],
+   "labels": {
+    "reviewerA": [
+     "testing"
+    ],
+    "reviewerB": [
+     "testing"
+    ]
+   }
+  },
+  {
+   "id": "st-mix-04",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "أمنت الـ endpoints حقت السيرفر باستخدام JWT وrate limiting وشفرت الباسوردات",
+   "expected": [
+    "cyber"
+   ],
+   "labels": {
+    "reviewerA": [
+     "cyber"
+    ],
+    "reviewerB": [
+     "cyber"
+    ]
+   }
+  },
+  {
+   "id": "st-mix-05",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "حللت الداتا حقت المبيعات بـ Python وPandas وطلعت الـ correlation ورسمت charts للنتائج",
+   "expected": [
+    "statistics"
+   ],
+   "labels": {
+    "reviewerA": [
+     "statistics"
+    ],
+    "reviewerB": [
+     "statistics"
+    ]
+   }
+  },
+  {
+   "id": "st-mix-06",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "ربطت التطبيق مع OpenAI API وكتبت prompts تلخص محاضرات الطلاب تلقائياً",
+   "expected": [
+    "ai-work"
+   ],
+   "labels": {
+    "reviewerA": [
+     "ai-work"
+    ],
+    "reviewerB": [
+     "ai-work",
+     "software"
+    ],
+    "adjudication": {
+     "final": [
+      "ai-work"
+     ],
+     "reason": "استدعاء API وكتابة prompts لا يكفي لـ software"
+    }
+   }
+  },
+  {
+   "id": "st-mix-07",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "أدرت المشروع على Jira وقسمت الشغل إلى sprints وتابعت الـ milestones والـ deadlines مع التيم",
+   "expected": [
+    "project"
+   ],
+   "labels": {
+    "reviewerA": [
+     "project"
+    ],
+    "reviewerB": [
+     "project"
+    ]
+   }
+  },
+  {
+   "id": "st-mix-08",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "جلست مع الـ stakeholders وكتبت الـ user stories والـ acceptance criteria لكل ميزة في التطبيق",
+   "expected": [
+    "requirements"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements"
+    ],
+    "reviewerB": [
+     "requirements",
+     "systems-analysis"
+    ],
+    "adjudication": {
+     "final": [
+      "requirements"
+     ],
+     "reason": "user stories وacceptance criteria بلا تحليل سير عمل = requirements"
+    }
+   }
+  },
+  {
+   "id": "st-mix-09",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "رسمت الـ workflow الحالي في المستودع وحددت كيف يمشي الطلب من المورد لين يتسجل",
+   "expected": [
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-mix-10",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "سويت automated backup يومي لسيرفر الـ MySQL وجربت الـ restore على بيئة تجريبية",
+   "expected": [
+    "db-operations"
+   ],
+   "labels": {
+    "reviewerA": [
+     "db-operations"
+    ],
+    "reviewerB": [
+     "db-operations"
+    ]
+   }
+  },
+  {
+   "id": "st-mix-11",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "صممت واجهة التطبيق على Figma وبعدين طورتها بـ Flutter وفيها dark mode ودعم لغتين",
+   "expected": [
+    "software",
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "software",
+     "web-development"
+    ],
+    "reviewerB": [
+     "software",
+     "web-development"
+    ]
+   }
+  },
+  {
+   "id": "st-mix-12",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "سويت REST API بـ Express.js وربطته مع MongoDB وكتبت اختبارات وحدة لكل endpoint",
+   "expected": [
+    "database",
+    "software",
+    "testing"
+   ],
+   "labels": {
+    "reviewerA": [
+     "database",
+     "software",
+     "testing"
+    ],
+    "reviewerB": [
+     "database",
+     "software",
+     "testing"
+    ]
+   }
+  },
+  {
+   "id": "st-mix-13",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "حضرت bootcamp عن الـ Machine Learning بس للأسف ما كملته ولا طبقت شي",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-mix-14",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "استخدمنا Google Drive وDiscord عشان نرفع ملفات المادة ونتواصل فيها",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-mix-15",
+   "lang": "ar",
+   "variety": "mixed",
+   "category": "mixed",
+   "text": "ودي أتعلم Next.js وTypeScript عشان أبني فيها مشاريعي الجاية",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-en-01",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Built a campus carpooling web app in React with responsive layouts, dark mode, and Arabic-English language switching",
+   "expected": [
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "web-development"
+    ],
+    "reviewerB": [
+     "web-development"
+    ]
+   }
+  },
+  {
+   "id": "st-en-02",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Designed a normalized PostgreSQL database with tables for courses, instructors, and enrollments and wrote SQL queries for reports",
+   "expected": [
+    "database"
+   ],
+   "labels": {
+    "reviewerA": [
+     "database"
+    ],
+    "reviewerB": [
+     "database"
+    ]
+   }
+  },
+  {
+   "id": "st-en-03",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Developed the backend REST API in Spring Boot using repository patterns and modular services",
+   "expected": [
+    "software"
+   ],
+   "labels": {
+    "reviewerA": [
+     "software"
+    ],
+    "reviewerB": [
+     "software"
+    ]
+   }
+  },
+  {
+   "id": "st-en-04",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Wrote automated pytest unit and integration tests for the billing module and logged defects found during QA",
+   "expected": [
+    "testing"
+   ],
+   "labels": {
+    "reviewerA": [
+     "testing"
+    ],
+    "reviewerB": [
+     "testing"
+    ]
+   }
+  },
+  {
+   "id": "st-en-05",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Configured automated nightly database backups, practiced point-in-time recovery, and restricted user privileges",
+   "expected": [
+    "db-operations"
+   ],
+   "labels": {
+    "reviewerA": [
+     "db-operations"
+    ],
+    "reviewerB": [
+     "db-operations"
+    ]
+   }
+  },
+  {
+   "id": "st-en-06",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Interviewed the library staff, mapped the current book-borrowing workflow, and identified bottlenecks in approvals",
+   "expected": [
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-en-07",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Gathered functional requirements from clients and wrote user stories with clear acceptance criteria in the SRS",
+   "expected": [
+    "requirements"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements"
+    ],
+    "reviewerB": [
+     "requirements"
+    ]
+   }
+  },
+  {
+   "id": "st-en-08",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Managed our capstone team using Scrum sprints, tracked project milestones on a Gantt chart, and mitigated schedule risks",
+   "expected": [
+    "project"
+   ],
+   "labels": {
+    "reviewerA": [
+     "project"
+    ],
+    "reviewerB": [
+     "project"
+    ]
+   }
+  },
+  {
+   "id": "st-en-09",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Analyzed student survey datasets in Python, ran a t-test between groups, and reported confidence intervals",
+   "expected": [
+    "statistics"
+   ],
+   "labels": {
+    "reviewerA": [
+     "statistics"
+    ],
+    "reviewerB": [
+     "statistics"
+    ]
+   }
+  },
+  {
+   "id": "st-en-10",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Hardened the authentication endpoint against brute-force attacks, hashed passwords, and enabled two-factor authentication",
+   "expected": [
+    "cyber"
+   ],
+   "labels": {
+    "reviewerA": [
+     "cyber"
+    ],
+    "reviewerB": [
+     "cyber"
+    ]
+   }
+  },
+  {
+   "id": "st-en-11",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Fine-tuned a machine learning classifier in PyTorch to detect spam tickets and built an LLM summary helper",
+   "expected": [
+    "ai-work"
+   ],
+   "labels": {
+    "reviewerA": [
+     "ai-work"
+    ],
+    "reviewerB": [
+     "ai-work"
+    ]
+   }
+  },
+  {
+   "id": "st-en-12",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Clinic appointment platform: the patient books a slot, the receptionist confirms it, the doctor views the schedule, and reminders go out automatically",
+   "expected": [
+    "requirements",
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements",
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "requirements",
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-en-13",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Listed what the study planner app can do: users add tasks, mark steps completed, save progress, and switch between light and dark themes",
+   "expected": [
+    "requirements",
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements",
+     "web-development"
+    ],
+    "reviewerB": [
+     "requirements",
+     "web-development"
+    ]
+   }
+  },
+  {
+   "id": "st-en-14",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Created UI prototypes in Figma, implemented the web interface in Vue, and connected it to a Django backend with SQLite",
+   "expected": [
+    "database",
+    "software",
+    "web-development"
+   ],
+   "labels": {
+    "reviewerA": [
+     "database",
+     "software",
+     "web-development"
+    ],
+    "reviewerB": [
+     "database",
+     "software",
+     "web-development"
+    ]
+   }
+  },
+  {
+   "id": "st-en-15",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Checked every screen of the mobile app by hand against expected behavior and recorded edge-case bugs",
+   "expected": [
+    "testing"
+   ],
+   "labels": {
+    "reviewerA": [
+     "testing"
+    ],
+    "reviewerB": [
+     "testing"
+    ]
+   }
+  },
+  {
+   "id": "st-en-16",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Built a Flutter app that tracks daily prayers and lets users save their checklist progress offline",
+   "expected": [
+    "software"
+   ],
+   "labels": {
+    "reviewerA": [
+     "software"
+    ],
+    "reviewerB": [
+     "requirements",
+     "software"
+    ],
+    "adjudication": {
+     "final": [
+      "software"
+     ],
+     "reason": "بناء تطبيق Flutter بلا جمع متطلبات"
+    }
+   }
+  },
+  {
+   "id": "st-en-17",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Tested our campus portal for XSS and SQL injection vulnerabilities and configured firewall rules",
+   "expected": [
+    "cyber"
+   ],
+   "labels": {
+    "reviewerA": [
+     "cyber"
+    ],
+    "reviewerB": [
+     "cyber",
+     "testing"
+    ],
+    "adjudication": {
+     "final": [
+      "cyber"
+     ],
+     "reason": "فحص ثغرات وجدار ناري = cyber لا testing"
+    }
+   }
+  },
+  {
+   "id": "st-en-18",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Cleaned messy sales records and ran a linear regression to measure correlation between ad spend and revenue",
+   "expected": [
+    "statistics"
+   ],
+   "labels": {
+    "reviewerA": [
+     "statistics"
+    ],
+    "reviewerB": [
+     "statistics"
+    ]
+   }
+  },
+  {
+   "id": "st-en-19",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Refactored legacy Java classes into clean object-oriented modules and fixed application bugs",
+   "expected": [
+    "software"
+   ],
+   "labels": {
+    "reviewerA": [
+     "software"
+    ],
+    "reviewerB": [
+     "software",
+     "testing"
+    ],
+    "adjudication": {
+     "final": [
+      "software"
+     ],
+     "reason": "صيانة وإعادة هيكلة برمجية (مثل en-6)"
+    }
+   }
+  },
+  {
+   "id": "st-en-20",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "IT support system: employees submit a ticket, the system assigns it to a technician, and the manager receives weekly resolution reports",
+   "expected": [
+    "requirements",
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "requirements",
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "requirements",
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-en-21",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Conducted a feasibility study and drew data flow diagrams showing how lab orders move between departments",
+   "expected": [
+    "systems-analysis"
+   ],
+   "labels": {
+    "reviewerA": [
+     "systems-analysis"
+    ],
+    "reviewerB": [
+     "systems-analysis"
+    ]
+   }
+  },
+  {
+   "id": "st-en-22",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "I want to learn cloud security and penetration testing after I graduate next semester",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-en-23",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Watched an online tutorial about building React websites without writing any code myself",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-en-24",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Helped organize the department's open day, booked the auditorium, and prepared welcome snacks for visitors",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  },
+  {
+   "id": "st-en-25",
+   "lang": "en",
+   "variety": "en",
+   "category": "en",
+   "text": "Ordered textbooks through the university bookstore app and tracked the delivery status",
+   "expected": [],
+   "labels": {
+    "reviewerA": [],
+    "reviewerB": []
+   }
+  }
+ ]
+}

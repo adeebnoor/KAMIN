@@ -72,6 +72,9 @@ export const PILOT_COPY = Object.freeze({
     endSession: 'احذف بيانات الجلسة من هذا الجهاز', ended: 'حُذفت بيانات الجلسة من هذا الجهاز.',
     close: 'إغلاق',
     syntheticButton: 'استخدم السجل الوهمي للدراسة',
+    trialUpload: 'في نسخة التجربة لا يُرفع سجل حقيقي. يستخدم كامن سجلًا وهميًا جاهزًا.',
+    completionTitle: 'انتهت رحلتك في كامن',
+    completionText: 'رمز الإكمال: اكتبه في نموذج التقييم.',
   },
   en: {
     bar: 'Trial session', code: 'Study code', finish: 'Finish the session', withdraw: 'Withdraw from the study',
@@ -96,5 +99,8 @@ export const PILOT_COPY = Object.freeze({
     endSession: 'Delete the session data from this device', ended: 'The session data was deleted from this device.',
     close: 'Close',
     syntheticButton: 'Use the study’s synthetic transcript',
+    trialUpload: 'The trial version takes no real transcript. Kamin uses a ready-made synthetic one.',
+    completionTitle: 'You have reached the end of your Kamin journey',
+    completionText: 'Completion code: type it into the feedback form.',
   },
 })
