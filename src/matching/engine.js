@@ -8,17 +8,34 @@ import {
   strongestCapabilityPath,
 } from './graph.js'
 import { deriveKnowledgeInsights } from '../knowledge/query.js'
-import { inferRelations } from './inference.js'
+import { inferRelations, sweepOrphanInferences } from './inference.js'
+import { normalizeDeclaredPreferences, preferenceValues } from '../insight.js'
 
 const text=(ar,en,lang)=>lang==='ar'?ar:en
 const pref=(profile,key)=>profile?.preferences?.[key]||null
+// Task 78: every chosen value of a scheme (interest areas and work values take up to 3), in the order chosen.
+const prefs=(profile,key)=>profile?.preferenceChoices?.[key]||(pref(profile,key)?[pref(profile,key)]:[])
 const hasSkill=(profile,id)=>new Set(profile?.skills||[]).has(id)
 
 const preferenceObject=index=>Object.fromEntries(
   [...(index?.preferences||new Map()).entries()].map(([scheme,value])=>[scheme,value.key])
 )
+const choiceObject=index=>Object.fromEntries(
+  [...(index?.preferenceChoices||new Map()).entries()].map(([scheme,list])=>[scheme,list.map(value=>value.key)])
+)
+// The flat profile's preferences: `preferences` keeps one value per scheme (the first chosen), as before.
+const firstValues=declared=>Object.fromEntries(Object.entries(declared).map(([scheme,value])=>[scheme,Array.isArray(value)?value[0]:value]))
+const allValues=declared=>Object.fromEntries(Object.keys(declared).map(scheme=>[scheme,preferenceValues(declared,scheme)]))
 
-export function buildMatchingProfile({graph=null,skills=[],goal=null,insight=null}={}){
+// Task 65 · a goal is one of the four directions of the old interface ('data', 'cyber', …) or, from the new
+// interface's step 4 (Task 58's goals), a pathway id. A pathway aligns with a goal when it supports that
+// direction, or when it is the pathway chosen. Every chosen goal counts (at most 3); the first is the main one.
+const goalList=(main,goals)=>[...new Set([main,...(Array.isArray(goals)?goals:[])].filter(g=>typeof g==='string'&&g))]
+const alignedGoal=(goals,target,keys)=>goals.find(g=>g===target.id||keys.includes(g))||null
+// The goal node's IRI, as src/matching/graph.js names a pathway's goals.
+const goalNode=goal=>`urn:kamin:goal:${goal}`
+
+export function buildMatchingProfile({graph=null,skills=[],goal=null,goals=[],insight=null}={}){
   if(graph?.['@type']==='Person'){
     const index=indexPersonGraph(graph)
     return {
@@ -27,14 +44,19 @@ export function buildMatchingProfile({graph=null,skills=[],goal=null,insight=nul
       index,
       skills:[...index.capabilities.keys()],
       goal:index.goal?.key||null,
+      // Task 78: the graph holds every chosen goal; goals passed in (state.goals) still come first.
+      goals:goalList(index.goal?.key,Array.isArray(goals)&&goals.length?goals:index.goals.map(item=>item.key)),
       preferences:preferenceObject(index),
+      preferenceChoices:choiceObject(index),
     }
   }
   return {
     mode:'legacy-flat',
     skills:(skills||[]).map(skill=>skill.id),
     goal:goal||null,
-    preferences:{...(insight?.declaredPreferences||{})},
+    goals:goalList(goal,goals),
+    preferences:firstValues(normalizeDeclaredPreferences(insight?.declaredPreferences)),
+    preferenceChoices:allValues(normalizeDeclaredPreferences(insight?.declaredPreferences)),
   }
 }
 
@@ -45,8 +67,8 @@ function graphCapabilitySummary(path,target,lang){
     : path?.capabilityLabel?.[lang]||path?.capabilityLabel?.ar||path?.capabilityLabel?.en||path?.capabilityKey
   const title=target.title?.[lang]||target.title?.ar||target.title?.en||target.id
   return text(
-    `المسار الدلالي: ${course} → ${capability} → ${title}.`,
-    `Semantic path: ${course} → ${capability} → ${title}.`,
+    `مسار الدليل: ${course} → ${capability} → ${title}.`,
+    `Evidence path: ${course} → ${capability} → ${title}.`,
     lang,
   )
 }
@@ -85,7 +107,7 @@ function judgeGraphTarget(profile,target,lang='ar'){
         pathText:describeCapabilityPath(best,target,lang),
         relationChain:[
           best.courseId ? {from:best.evidenceId,predicate:'kamin:courseContext',to:best.courseId} : null,
-          {from:best.personId,predicate:'kamin:demonstrates',to:best.capabilityId,claimId:best.claimId},
+          {from:best.personId,predicate:best.relation||'kamin:demonstrates',to:best.capabilityId,claimId:best.claimId},
           {from:targetGraph['@id'],predicate:'kamin:requiresCapability',to:edge.object},
         ].filter(Boolean),
       })
@@ -128,24 +150,37 @@ function judgeGraphTarget(profile,target,lang='ar'){
   }
 
   const targetGoalEdges=targetGraph.edges.filter(edge=>edge.subject===targetGraph['@id'] && edge.predicate==='kamin:supportsGoal')
-  const selectedGoal=index.goal?.key||null
-  const goalMatch=selectedGoal ? targetGoalEdges.some(edge=>edge.objectKey===selectedGoal) : null
-  if(selectedGoal){
+  const selectedGoals=profile.goals?.length?profile.goals:goalList(index.goal?.key)
+  const matchedGoal=alignedGoal(selectedGoals,target,targetGoalEdges.map(edge=>edge.objectKey))
+  const selectedGoal=matchedGoal||selectedGoals[0]||null
+  const goalMatch=selectedGoal ? Boolean(matchedGoal) : null
+  if(selectedGoal&&index.goal){
     const edge=targetGoalEdges.find(item=>item.objectKey===selectedGoal)
+    // Task 78: the person graph holds one goal claim per chosen goal, so R2's first premise names the goal that
+    // matched (its own claim and node), the same goal as the second premise, for the 2nd and 3rd goals too. With no
+    // match, or a goal missing from the graph, the main goal's claim is named, as before.
+    const personGoal=(matchedGoal&&(index.goals||[]).find(item=>item.key===matchedGoal))||index.goal
+    // Task 76: a goal that is this pathway's own id (step 4 and My plan store pathway ids) has no catalog
+    // "supports goal" edge, so R2's second premise had no object ({"@id": null} in the dataset). The pathway supports
+    // the goal of reaching it: the premise names the goal node the student chose (the person's own goal node when it
+    // is in the graph). The rule, its scope and its evidence strength (self-reported) are unchanged.
+    const ownGoal=matchedGoal&&matchedGoal===target.id
+      ? (personGoal.key===matchedGoal&&personGoal.objectId ? personGoal.objectId : goalNode(matchedGoal))
+      : null
     semanticPaths.push({
       kind:'goal-alignment',
-      status:edge?'supported':'outside-current-goal',
+      status:matchedGoal?'supported':'outside-current-goal',
       targetId:target.id,
-      personClaimId:index.goal.claimId,
-      personGoalId:index.goal.objectId,
+      personClaimId:personGoal.claimId,
+      personGoalId:personGoal.objectId,
       goal:selectedGoal,
       targetRelation:'kamin:supportsGoal',
-      targetGoalId:edge?.object||null,
+      targetGoalId:edge?.object||ownGoal||null,
     })
   }
   if(goalMatch===true) support.push(text(
-    'هدفك المصرح به متصل بهذا المسار داخل الرسم الدلالي.',
-    'Your declared goal is connected to this pathway in the semantic graph.',
+    'هدفك المصرح به مرتبط بهذا المسار في كتالوج كامن.',
+    'Your declared goal is linked to this pathway in the KAMIN catalog.',
     lang,
   ))
   else if(goalMatch===false) limits.push(text(
@@ -160,21 +195,29 @@ function judgeGraphTarget(profile,target,lang='ar'){
     ['workStructure','preferredWorkStructure',text('درجة الهيكلة','work structure',lang)],
     ['collaboration','preferredCollaboration',text('نمط التعاون','collaboration style',lang)],
   ]
+  // Task 78: interest areas and work values hold up to 3 values each. Every chosen value gets its own path (and, when
+  // the pathway is compatible with it, its own R3 conclusion); the scheme's sentence is said once: "aligns" when any
+  // value fits, "less connected" only when none does. With one value this is exactly the old single-value rule.
   for(const [scheme,targetField,label] of preferenceSpecs){
-    const personPreference=index.preferences.get(scheme)
-    if(!personPreference) continue
-    const aligned=(target[targetField]||[]).includes(personPreference.key)
-    semanticPaths.push({
-      kind:'preference-alignment',
-      status:aligned?'supported':'context-only',
-      targetId:target.id,
-      scheme,
-      option:personPreference.key,
-      personClaimId:personPreference.claimId,
-      personPreferenceId:personPreference.objectId,
-      targetRelation:`kamin:compatiblePreference:${scheme}`,
+    const chosen=index.preferenceChoices?.get(scheme)||(index.preferences.get(scheme)?[index.preferences.get(scheme)]:[])
+    if(!chosen.length) continue
+    let anyAligned=false
+    chosen.forEach((personPreference,choice)=>{
+      const aligned=(target[targetField]||[]).includes(personPreference.key)
+      anyAligned=anyAligned||aligned
+      semanticPaths.push({
+        kind:'preference-alignment',
+        status:aligned?'supported':'context-only',
+        targetId:target.id,
+        scheme,
+        option:personPreference.key,
+        ...(choice?{choiceKey:`${scheme}:${personPreference.key}`}:{}),
+        personClaimId:personPreference.claimId,
+        personPreferenceId:personPreference.objectId,
+        targetRelation:`kamin:compatiblePreference:${scheme}`,
+      })
     })
-    if(aligned) support.push(text(
+    if(anyAligned) support.push(text(
       `${label} الذي اخترته متوافق مع هذا المسار.`,
       `Your declared ${label} aligns with this pathway.`,
       lang,
@@ -213,7 +256,7 @@ function judgeGraphTarget(profile,target,lang='ar'){
     limitingMechanisms:limits,
     missingSkills:missing,
     semanticPaths,
-    inferences:inferRelations(profile.graph['@id'],semanticPaths),
+    inferences:sweepOrphanInferences(inferRelations(profile.graph['@id'],semanticPaths),profile.graph),
     knowledgeInsights,
     graphTrace:{
       personGraphId:profile.graph?.['@id']||null,
@@ -254,16 +297,18 @@ function judgeLegacyTarget(profile,target,lang='ar'){
     support.push(text('لا توجد مهارة أكاديمية إلزامية في الملف المرجعي لهذا المسار.','This reference pathway has no mandatory academic-skill prerequisite.',lang))
   }
 
-  const goalMatch=profile.goal ? (target.goals||[]).includes(profile.goal) : null
+  const selectedGoals=profile.goals?.length?profile.goals:goalList(profile.goal)
+  const goalMatch=selectedGoals.length ? Boolean(alignedGoal(selectedGoals,target,target.goals||[])) : null
   if(goalMatch===true) support.push(text('المسار متوافق مع الهدف الذي اخترته.','The pathway aligns with your selected goal.',lang))
   else if(goalMatch===false) limits.push(text('المسار ليس ضمن هدفك الحالي؛ يمكن استكشافه لكن لا نعده توصية رئيسية.','This pathway is outside your current goal; it can be explored but is not treated as a primary recommendation.',lang))
 
-  const interest=pref(profile,'careerInterest')
-  if(interest && (target.preferredInterests||[]).includes(interest)) support.push(text('اهتمامك المهني المصرح به متوافق مع طبيعة هذا المسار.','Your declared career interest aligns with this pathway.',lang))
-  else if(interest && target.preferredInterests?.length) limits.push(text('اهتمامك المصرح به أقل تطابقًا مع هذا المسار؛ هذه إشارة تفضيل وليست مانعًا.','Your declared interest is less aligned with this pathway; this is a preference signal, not a gate.',lang))
+  // Task 78: any chosen interest area (up to 3) or work value (up to 3) that the pathway lists counts, once.
+  const interests=prefs(profile,'careerInterest')
+  if(interests.some(id=>(target.preferredInterests||[]).includes(id))) support.push(text('اهتمامك المهني المصرح به متوافق مع طبيعة هذا المسار.','Your declared career interest aligns with this pathway.',lang))
+  else if(interests.length && target.preferredInterests?.length) limits.push(text('اهتمامك المصرح به أقل تطابقًا مع هذا المسار؛ هذه إشارة تفضيل وليست مانعًا.','Your declared interest is less aligned with this pathway; this is a preference signal, not a gate.',lang))
 
-  const value=pref(profile,'workValue')
-  if(value && (target.preferredValues||[]).includes(value)) support.push(text('قيمة العمل التي اخترتها تجد دعمًا في هذا المسار المرجعي.','Your selected work value is supported by this reference pathway.',lang))
+  const values=prefs(profile,'workValue')
+  if(values.some(id=>(target.preferredValues||[]).includes(id))) support.push(text('قيمة العمل التي اخترتها تجد دعمًا في هذا المسار المرجعي.','Your selected work value is supported by this reference pathway.',lang))
   const structure=pref(profile,'workStructure')
   if(structure && target.preferredWorkStructure?.includes(structure)) support.push(text('درجة الهيكلة التي تفضلها متوافقة مع البيئة المرجعية للمسار.','Your preferred level of structure aligns with the reference environment.',lang))
   const collaboration=pref(profile,'collaboration')

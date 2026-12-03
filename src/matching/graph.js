@@ -94,7 +94,11 @@ export function indexPersonGraph(graph){
   const capabilities=new Map()
   const preferences=new Map()
   const digitalInterests=[]
-  let goal=null
+  // Task 78: every chosen goal (one kamin:pursuesGoal claim each, the main goal first) and every chosen value of a
+  // preference scheme (up to 3 for interest areas and work values), in claim order. `goal` stays the main goal and
+  // `preferences` maps a scheme to its first value, as before; `goals` and `preferenceChoices` hold them all.
+  const goals=[]
+  const preferenceChoices=new Map()
 
   for(const claim of claims){
     const object=entities.get(claim.object)
@@ -116,6 +120,8 @@ export function indexPersonGraph(graph){
         evidenceId:claim.source,
         evidenceType:evidence?.evidenceType||claim.sourceType||null,
         evidenceStrength:claim.evidenceStrength||null,
+        evidenceLevel:claim.evidenceLevel||null,
+        basis:claim.evidenceBasis||'academic',
         courseId:course?.['@id']||evidence?.course||null,
         courseCode:course?.code||null,
         courseName:course?.name||null,
@@ -125,6 +131,24 @@ export function indexPersonGraph(graph){
       const current=capabilities.get(key)||[]
       current.push(path)
       capabilities.set(key,current)
+    }else if(claim.predicate==='kamin:verifiedBy'){
+      // Tier T4: a credential verified against a trusted issuer is practical evidence. Anything
+      // short of a trusted, verified record stays out of matching.
+      const evidence=entities.get(claim.source)||null
+      if(claim.subject!==graph?.['@id'] || claim.status!=='active' || !object || evidence?.evidenceType!=='imported-credential-verification' || evidence.issuerTrusted!==true || evidence.outcome!=='verified' || claim.metadata?.issuerTrusted!==true) continue
+      const key=skillKey(object)
+      const path={
+        kind:'capability-evidence',status:'supported',
+        personId:graph?.['@id']||'urn:kamin:person:local',
+        claimId:claim['@id'],relation:'kamin:verifiedBy',
+        capabilityId:claim.object,capabilityKey:key,capabilityLabel:object?.label||object?.notation||key,
+        evidenceId:claim.source,evidenceType:evidence.evidenceType,
+        evidenceStrength:claim.evidenceStrength||null,evidenceLevel:'strong',basis:'practical',
+        courseId:null,courseCode:null,courseName:null,
+        credentialIssuer:evidence.issuer||null,
+        generatedBy:claim.generatedBy||null,sourceType:claim.sourceType||null,
+      }
+      capabilities.set(key,[...(capabilities.get(key)||[]),path])
     }else if(claim.predicate==='kamin:hasConfirmedInterest'){
       const consent=entities.get(claim.metadata?.consentId)
       const evidence=entities.get(claim.source)
@@ -132,23 +156,29 @@ export function indexPersonGraph(graph){
       if(!topic || !object || claim.status!=='active' || claim.consentPurpose!==DIGITAL_PURPOSE || claim.metadata?.contextAllowed!==true || claim.metadata?.reviewStatus!=='student-confirmed' || claim.metadata?.methodVersion!==DIGITAL_METHOD || consent?.status!=='active' || consent?.consentPurpose!==DIGITAL_PURPOSE || consent?.metadata?.noticeVersion!==DIGITAL_NOTICE || consent?.metadata?.contextAllowed!==true || !evidence || evidence.metadata?.reviewStatus!=='student-confirmed' || !claim.generatedAtTime) continue
       digitalInterests.push({topicId:topic.id,label:topic.label,objectId:claim.object,claimId:claim['@id'],evidenceId:claim.source})
     }else if(claim.predicate==='kamin:pursuesGoal'){
-      goal={
+      const entry={
         key:object?.notation||String(claim.object||'').split(':').pop()||null,
         claimId:claim['@id'],
         objectId:claim.object,
         source:claim.source,
       }
+      if(!goals.some(item=>item.key===entry.key)) goals.push(entry)
     }else if(String(claim.predicate||'').startsWith('kamin:prefers:')){
       const scheme=claim.predicate.slice('kamin:prefers:'.length)
-      preferences.set(scheme,{
+      const entry={
         scheme,
         key:object?.notation||String(claim.object||'').split(':').pop()||null,
         claimId:claim['@id'],
         objectId:claim.object,
         source:claim.source,
-      })
+      }
+      const list=preferenceChoices.get(scheme)||[]
+      if(!list.some(item=>item.key===entry.key)) preferenceChoices.set(scheme,[...list,entry])
     }
   }
+
+  for(const [scheme,list] of preferenceChoices) preferences.set(scheme,list[0])
+  const goal=goals[0]||null
 
   const academicContexts=claims
     .filter(claim=>claim.predicate==='kamin:academicContext')
@@ -165,15 +195,21 @@ export function indexPersonGraph(graph){
     claims,
     capabilities,
     preferences,
+    preferenceChoices,
     digitalInterests,
     goal,
+    goals,
     academicContexts,
   }
 }
 
+// Ordinal evidence levels (Task 02) rank first; practical evidence beats academic at the same
+// level. Legacy strength labels remain for graphs built before evidence levels existed.
+const LEVEL_RANK={strong:8,moderate:6,limited:4,none:0}
+const LEGACY_RANK={high:5,medium:4,'document-derived':4,applied:4,low:3,preliminary:2,declared:1}
+const pathRank=path=>(LEVEL_RANK[path.evidenceLevel]??LEGACY_RANK[path.evidenceStrength]??0)*2+(path.basis==='practical'?1:0)
 export function strongestCapabilityPath(paths=[]){
-  const rank={high:5,medium:4,'document-derived':4,applied:4,low:3,preliminary:2,declared:1}
-  return [...paths].sort((a,b)=>(rank[b.evidenceStrength]||0)-(rank[a.evidenceStrength]||0))[0]||null
+  return [...paths].sort((a,b)=>pathRank(b)-pathRank(a))[0]||null
 }
 
 export function describeCapabilityPath(path,target,lang='ar'){
