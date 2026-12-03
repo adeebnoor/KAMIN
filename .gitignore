@@ -45,3 +45,9 @@ e2e/zz-*.probe.js
 
 # Browser-model evaluation (log/task-evaluation.md): downloaded comparison models stay local.
 evaluation/models/
+
+# Supervisor 2026-12-02: team-only working folders stay out of this repository
+/Tasks/
+/log/
+/resources/
+debug.log
