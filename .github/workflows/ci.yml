@@ -1,9 +1,10 @@
 name: Kamin Quality Gate
 on:
+  # Supervisor 2026-12-02: the gate also runs on team-update, where the team's changes now arrive by pull request.
   push:
-    branches: [main]
+    branches: [main, team-update]
   pull_request:
-    branches: [main]
+    branches: [main, team-update]
 permissions:
   contents: read
 # Task 47: onnxruntime-node (a dependency of @huggingface/transformers, used only by Node tools) would
