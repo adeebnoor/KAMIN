@@ -81,21 +81,6 @@
     { "id": "dev-dl-hn-15", "lang": "en", "variety": "en", "category": "should-abstain", "text": "Tested three pizza dough recipes and wrote down which one rose best.", "expected": [], "addedIn": "Task 80b" },
     { "id": "dev-dl-hn-16", "lang": "en", "variety": "en", "category": "should-abstain", "text": "Made a shopping list after asking my roommates what they needed.", "expected": [], "addedIn": "Task 80b" },
     { "id": "dev-dl-hn-17", "lang": "en", "variety": "en", "category": "should-abstain", "text": "Planned my sister's birthday surprise and kept everyone on schedule.", "expected": [], "addedIn": "Task 80b" },
-    { "id": "dev-dl-hn-18", "lang": "en", "variety": "en", "category": "should-abstain", "text": "Changed the lock on my bike and set a new code.", "expected": [], "addedIn": "Task 80b" },
-    { "id": "dev-dl-hn-19", "lang": "ar", "variety": "msa", "category": "should-abstain", "text": "حضرت ورشة عن تحليل البيانات في الكلية.", "expected": [], "addedIn": "cleanup-pass" },
-    { "id": "dev-dl-hn-20", "lang": "ar", "variety": "msa", "category": "should-abstain", "text": "كتبت تقرير عن طريقة عمل النظام الصحي في المملكة.", "expected": [], "addedIn": "cleanup-pass" },
-    { "id": "dev-dl-hn-21", "lang": "en", "variety": "en", "category": "should-abstain", "text": "Our team found patterns in the survey findings.", "expected": [], "addedIn": "cleanup-pass" },
-    { "id": "dev-dl-hn-22", "lang": "ar", "variety": "dialect", "category": "should-abstain", "text": "قريت كتاب عن الأمن السيبراني.", "expected": [], "addedIn": "cleanup-pass-2" },
-    { "id": "dev-dl-hn-23", "lang": "en", "variety": "en", "category": "should-abstain", "text": "attended a webinar about cloud security.", "expected": [], "addedIn": "cleanup-pass-2" },
-    { "id": "dev-dl-hn-24", "lang": "en", "variety": "en", "category": "should-abstain", "text": "organized a session on user interface trends.", "expected": [], "addedIn": "cleanup-pass-2" },
-    { "id": "dev-dl-hn-25", "lang": "ar", "variety": "msa", "category": "should-abstain", "text": "سمعت بودكاست عن تعلّم الآلة والذكاء الاصطناعي في السيارة.", "expected": [], "addedIn": "cleanup-pass-3" },
-    { "id": "dev-dl-hn-26", "lang": "ar", "variety": "mixed", "category": "should-abstain", "text": "ناقشنا في الكلاس موضوع التصميم الموجه للكائنات وهندسة البرمجيات.", "expected": [], "addedIn": "cleanup-pass-3" },
-    { "id": "dev-dl-hn-27", "lang": "ar", "variety": "dialect", "category": "should-abstain", "text": "تابعت سلسلة شروحات على يوتيوب عن بناء واجهات الويب.", "expected": [], "addedIn": "cleanup-pass-3" },
-    { "id": "dev-dl-hn-28", "lang": "en", "variety": "en", "category": "should-abstain", "text": "I followed a video playlist on relational databases and SQL queries.", "expected": [], "addedIn": "cleanup-pass-3" },
-    { "id": "dev-dl-hn-29", "lang": "en", "variety": "en", "category": "should-abstain", "text": "We hosted a guest speaker talk on cloud security and ethical hacking.", "expected": [], "addedIn": "cleanup-pass-3" },
-    { "id": "dev-dl-act-01", "lang": "ar", "variety": "mixed", "category": "mixed", "text": "حضرت ورشة عمل وبعدها صممت واجهات التطبيق بـ Figma وبنيتها بـ React.", "expected": ["web-development"], "addedIn": "cleanup-pass-3" },
-    { "id": "dev-dl-act-02", "lang": "ar", "variety": "msa", "category": "msa", "text": "نظمت فعالية طلابية واستخدمت جدول زمني ومعالم لمتابعة مهام الفريق.", "expected": ["project"], "addedIn": "cleanup-pass-3" },
-    { "id": "dev-dl-act-03", "lang": "en", "variety": "en", "category": "en", "text": "After watching a video guide I built unit tests and integration tests using Vitest.", "expected": ["testing"], "addedIn": "cleanup-pass-3" },
-    { "id": "dev-dl-act-04", "lang": "ar", "variety": "mixed", "category": "mixed", "text": "بعد ما سمعت شرح على يوتيوب كتبت استعلامات SQL وصممت الجداول والعلاقات لقاعدة البيانات.", "expected": ["database"], "addedIn": "cleanup-pass-3" }
+    { "id": "dev-dl-hn-18", "lang": "en", "variety": "en", "category": "should-abstain", "text": "Changed the lock on my bike and set a new code.", "expected": [], "addedIn": "Task 80b" }
   ]
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
-import { suggestCapabilities, normaliseText, PROJECT_SUGGEST_IMPROVED_VERSION, IMPROVED_V2_VERSION, IMPROVED_V3_VERSION, IMPROVED_V4_VERSION, DIALECT_DEFAULT, dialectRewrite, detectVariety, isWish } from '../src/ai/projectSuggestImproved.js'
+import { suggestCapabilities, normaliseText, PROJECT_SUGGEST_IMPROVED_VERSION, IMPROVED_V2_VERSION, IMPROVED_V3_VERSION, DIALECT_DEFAULT, dialectRewrite, detectVariety, isWish } from '../src/ai/projectSuggestImproved.js'
 import { suggestForProject, PROJECT_SUGGEST_METHOD } from '../src/ai/suggestSettings.js'
 import { skills } from '../src/data.js'
 import { createHash } from 'node:crypto'
@@ -280,7 +280,7 @@ describe('Task 80 · dialect, MSA, English and mixed sentences', () => {
   it('the brief\'s example: dialect and Arabic-letter English words suggest databases, quoting the sentence word for word', () => {
     const text = 'سويت أبلكيشن للحجوزات وربطته بداتابيس'
     const result = suggestCapabilities(text)
-    expect(result.version).toBe(IMPROVED_V4_VERSION) // v4 (2026-11-26) is v3 plus the team's dev-set tuning
+    expect(result.version).toBe(IMPROVED_V3_VERSION)
     expect(result.suggestions).toEqual([expect.objectContaining({ skillId: 'database', snippet: text, method: 'lexicon-v2' })])
     // v2 (before Task 80) understood none of it
     expect(suggestCapabilities(text, { dialect: false })).toMatchObject({ version: IMPROVED_V2_VERSION, suggestions: [] })
@@ -316,9 +316,8 @@ describe('Task 80 · dialect, MSA, English and mixed sentences', () => {
       expect(entry, id).toBeTruthy()
       expect([...entry.strong, ...entry.weak].length, id).toBeGreaterThan(0)
       for (const term of [...entry.strong, ...entry.weak]) expect(term.why, `${id}: ${term.t}`).toBeTruthy()
-      // At least 3 dialect and 2 mixed examples per capability (2026-11-26: the team added more for some capabilities on the dev sets).
-      expect(examplesFile.examples[id].dialect.length, id).toBeGreaterThanOrEqual(3)
-      expect(examplesFile.examples[id].mixed.length, id).toBeGreaterThanOrEqual(2)
+      expect(examplesFile.examples[id].dialect, id).toHaveLength(3)
+      expect(examplesFile.examples[id].mixed, id).toHaveLength(2)
       for (const text of examplesFile.examples[id].mixed) expect(text, id).toMatch(/[A-Za-z]{2,}/)
     }
     for (const entry of dialectFile.map) { expect(entry.why).toBeTruthy(); expect(entry.from.length).toBeGreaterThan(0) }
@@ -348,18 +347,15 @@ describe('Task 80 · dialect, MSA, English and mixed sentences', () => {
     expect(detectVariety('صممت قاعدة بيانات علائقية للمكتبة.')).toBe('msa')
   })
 
-  it('the dialect engine (v4 since 2026-11-26) is the default and fallback v2 the default fallback, as rule 7 decided; v2 and v1 stay reproducible', () => {
+  it('v3 is the default engine and fallback v2 the default fallback, as rule 7 decided; v2 and v1 stay reproducible', () => {
     expect(DIALECT_DEFAULT).toBe(true)
-    // v4 = v3 plus the team's dev-set tuning of 2026-11-26; the saved Task 80 report below still names v3, as it was run then.
-    expect(PROJECT_SUGGEST_IMPROVED_VERSION).toBe(IMPROVED_V4_VERSION)
+    expect(PROJECT_SUGGEST_IMPROVED_VERSION).toBe(IMPROVED_V3_VERSION)
     expect(FALLBACK_DEFAULT).toBe('v2')
     expect(HYBRID_FALLBACK_VERSION).toBe(HYBRID_FALLBACK_V2)
     const report = readFileSync('eval/project-suggest/results/2026-11-22-dialect.md', 'utf8')
     expect(report).toContain('**Engine v3 vs v2:** dialect F1 up; varieties that drop: none; unsupported 0 → **met: v3 becomes the default engine**')
     expect(report).toContain('"Look deeper" by default (combination after vs engine after):** dialect F1 up; varieties that drop: none; unsupported 0 → **met**')
-    // Two prototypes per capability plus every dialect and mixed example (2026-11-26: the team added examples, so count them).
-    const exampleCount = Object.values(examplesFile.examples).reduce((n, e) => n + e.dialect.length + e.mixed.length, 0)
-    expect(capabilityPrototypes({ version: 'v2' })).toHaveLength(Object.keys(skills).length * 2 + exampleCount)
+    expect(capabilityPrototypes({ version: 'v2' })).toHaveLength(Object.keys(skills).length * 7)
     expect(capabilityPrototypes()).toHaveLength(Object.keys(skills).length * 2)
   })
 
@@ -398,12 +394,11 @@ describe('Task 80b · "Look deeper" is opt-in again; engine v3 stays the default
   const sha = data => createHash('sha256').update(data).digest('hex')
   const ABSTAINS = { abstained: true, suggestions: [] }
 
-  it('the default method is the improved engine (v4 since 2026-11-26); with no switch "Look deeper" is never offered, even after an abstention', async () => {
+  it('the default method is the improved engine v3; with no switch "Look deeper" is never offered, even after an abstention', async () => {
     expect(PROJECT_SUGGEST_METHOD).toBe('improved')
     expect(DIALECT_DEFAULT).toBe(true)
-    // v4 = v3 plus the team's dev-set tuning of 2026-11-26.
-    expect(PROJECT_SUGGEST_IMPROVED_VERSION).toBe(IMPROVED_V4_VERSION)
-    expect((await suggestForProject('سويت أبلكيشن للحجوزات وربطته بداتابيس')).version).toBe(IMPROVED_V4_VERSION)
+    expect(PROJECT_SUGGEST_IMPROVED_VERSION).toBe(IMPROVED_V3_VERSION)
+    expect((await suggestForProject('سويت أبلكيشن للحجوزات وربطته بداتابيس')).version).toBe(IMPROVED_V3_VERSION)
     const method = activeSuggestMethod('')
     expect(method).toBe('improved')
     expect(offersLookDeeper(method, ABSTAINS)).toBe(false)
@@ -418,12 +413,11 @@ describe('Task 80b · "Look deeper" is opt-in again; engine v3 stays the default
     }
   })
 
-  it('the opt-in fallback is still v2, with the thresholds retuned on the grown dev sets only (team decision 2026-11-26)', () => {
+  it('the opt-in fallback is still v2 with the thresholds tuned in Task 80 (not retuned)', () => {
     expect(FALLBACK_DEFAULT).toBe('v2')
-    // Task 80b kept 0.53 / 0.58 / 0.53 / 0.53; on 2026-11-26 the team retuned on the dev sets with the new hard negatives: stricter.
-    expect(HYBRID_THRESHOLDS).toEqual({ dialect: 0.75, msa: 0.64, en: 0.57, mixed: 0.53 })
+    expect(HYBRID_THRESHOLDS).toEqual({ dialect: 0.53, msa: 0.58, en: 0.53, mixed: 0.53 })
     expect(config.hybridV2.thresholds).toEqual({ ...HYBRID_THRESHOLDS })
-    expect(config.hybridV2.tunedAt).toBe('2026-11-26')
+    expect(config.hybridV2.tunedAt).toBe('2026-11-22')
   })
 
   it('"What runs where" names "Look deeper" as an opt-in reviewers\' trial, off by default, in both languages', async () => {
@@ -446,16 +440,16 @@ describe('Task 80b · "Look deeper" is opt-in again; engine v3 stays the default
     }
     for (const v of ['dialect', 'msa', 'en']) expect(added.filter(c => c.variety === v).length, v).toBeGreaterThanOrEqual(5)
     expect(dev.additions).toMatch(/^Task 80b/)
-    // The 44 cases Task 80 tuned on are still there, unchanged (their sha256 was recorded in Task 80b's config).
+    expect(dev.additions).toMatch(/nothing was retuned/)
+    // The thresholds were tuned on the 44-case file, recorded by its sha256; those 44 cases are still there, unchanged.
+    const grown = config.hybridV2.devSetsGrownAfterTuning['dev-set-dialect.json']
+    expect(grown).toMatchObject({ addedCases: added.length, addedIn: 'Task 80b' })
+    expect(config.hybridV2.tunedOnSha256['dev-set-dialect.json']).toBe('d533ec1bf17074ee5adcead59fd3f27dde0de35d04df926c518029dab37384f6')
     const tuned = dev.cases.filter(c => !c.addedIn)
     expect(tuned).toHaveLength(44)
-    expect(sha(JSON.stringify(tuned))).toBe('2f2d76546b2592d1919fccfbc41f5ce49b3ce92aac8ebdd302f00d7f67c561b0')
-    // 2026-11-26: the team added more cases (cleanup passes, both no-capability and real-work sentences) and retuned
-    // the opt-in thresholds on the whole grown file, so config.json now records the sha256 of the current file.
-    expect(config.hybridV2.tunedOnSha256['dev-set-dialect.json']).toBe(sha(readFileSync(devFile)))
-    // The default engine suggests nothing for any no-capability dev case, and finds the expected capability in the real-work ones.
-    for (const c of dev.cases.filter(c => c.category === 'should-abstain')) expect(ids(c.text), `${c.id} ${c.text}`).toEqual([])
-    for (const c of dev.cases.filter(c => /^dev-dl-act-/.test(c.id))) expect(ids(c.text), `${c.id} ${c.text}`).toEqual(expect.arrayContaining(c.expected))
+    expect(sha(JSON.stringify(tuned))).toBe(grown.tunedCasesSha256)
+    // The improved engine v3 (the default) suggests nothing for any of them.
+    for (const c of added) expect(ids(c.text), `${c.id} ${c.text}`).toEqual([])
   })
 
   it('the frozen sets and the floors are untouched by Task 80b', () => {

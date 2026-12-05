@@ -17,7 +17,7 @@
     "tunedOnSha256": "22123e75330e5196cc70be8e543e2b66d9899102442fc2f02b73ae4f3fda94c7",
     "objective": "mean of per-language F1 (Arabic, English) of improved + fallback; ties: the lowest threshold at which the fallback alone (top 1, every dev case) has no false positive on dev, else the highest tied",
     "sweep": "0.53–0.8 step 0.01 (always above the embedding threshold 0.52)",
-    "tunedAt": "2026-11-24",
+    "tunedAt": "2026-11-21",
     "devMacroF1": 1,
     "devImprovedMacroF1": 1,
     "devTiedThresholds": 28,
@@ -29,9 +29,9 @@
   "hybridV2": {
     "method": "kamin-project-suggest-hybrid-v2",
     "thresholds": {
-      "dialect": 0.75,
-      "msa": 0.64,
-      "en": 0.57,
+      "dialect": 0.53,
+      "msa": 0.58,
+      "en": 0.53,
       "mixed": 0.53
     },
     "max": 1,
@@ -43,42 +43,51 @@
     "tunedOnSha256": {
       "dev-set.json": "22123e75330e5196cc70be8e543e2b66d9899102442fc2f02b73ae4f3fda94c7",
       "dev-set-workflow.json": "ee70d154db0de09134445ce60b8ca6761130343bfa7175c25a597782a7914e5b",
-      "dev-set-dialect.json": "057fcff4a1826cc06f7aeea01e71ea2888b86b1ed681ab546f8b5ee2d8f38cf6"
+      "dev-set-dialect.json": "d533ec1bf17074ee5adcead59fd3f27dde0de35d04df926c518029dab37384f6"
     },
     "objective": "per variety (a case's variety label, else detectVariety): F1 of improved + fallback v2 on the dev cases of that variety; ties: the lowest threshold at which the fallback alone (top 1, every dev case of that variety) has no false positive, else the highest tied",
     "sweep": "0.53–0.8 step 0.01 (always above the embedding threshold 0.52)",
-    "tunedAt": "2026-11-26",
+    "tunedAt": "2026-11-22",
+    "devSetsGrownAfterTuning": {
+      "dev-set-dialect.json": {
+        "task": "Task 80b (2026-11-22)",
+        "addedCases": 18,
+        "addedIn": "Task 80b",
+        "tunedCasesSha256": "2f2d76546b2592d1919fccfbc41f5ce49b3ce92aac8ebdd302f00d7f67c561b0",
+        "note": "18 hard negatives were added after tuning; the thresholds were NOT retuned. tunedOnSha256 above is the 44-case file; tunedCasesSha256 is sha256 of JSON.stringify(cases) of those 44 cases, which stay unchanged in the file."
+      }
+    },
     "byVariety": {
       "dialect": {
-        "devCases": 39,
-        "fallbackCases": 15,
+        "devCases": 29,
+        "fallbackCases": 5,
         "devF1": 1,
-        "tiedThresholds": 6,
-        "fallbackAloneTp": 4,
+        "tiedThresholds": 28,
+        "fallbackAloneTp": 19,
         "fallbackAloneFp": 0
       },
       "msa": {
-        "devCases": 38,
-        "fallbackCases": 17,
+        "devCases": 29,
+        "fallbackCases": 9,
         "devF1": 1,
         "tiedThresholds": 28,
-        "fallbackAloneTp": 10,
+        "fallbackAloneTp": 13,
         "fallbackAloneFp": 0
       },
       "en": {
-        "devCases": 42,
-        "fallbackCases": 18,
+        "devCases": 31,
+        "fallbackCases": 8,
         "devF1": 1,
-        "tiedThresholds": 24,
-        "fallbackAloneTp": 11,
+        "tiedThresholds": 28,
+        "fallbackAloneTp": 14,
         "fallbackAloneFp": 0
       },
       "mixed": {
-        "devCases": 11,
-        "fallbackCases": 3,
+        "devCases": 8,
+        "fallbackCases": 2,
         "devF1": 1,
         "tiedThresholds": 28,
-        "fallbackAloneTp": 6,
+        "fallbackAloneTp": 4,
         "fallbackAloneFp": 0
       }
     }

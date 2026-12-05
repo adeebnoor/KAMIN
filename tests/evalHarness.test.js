@@ -673,9 +673,7 @@ describe('Task 80 · dialect sets', () => {
     expect(dev.meta.provenance).toBe(PROVENANCE)
     expect(checkSet(dev.cases).errors).toEqual([])
     expect(dev.cases.length).toBeGreaterThanOrEqual(40)
-    // Task 80's 44 original cases are mostly dialect; later additions (Task 80b, 2026-11-26) added MSA, English and mixed cases on purpose.
-    const original = dev.cases.filter(c => !c.addedIn)
-    expect(count(original, 'dialect') * 2).toBeGreaterThan(original.length)
+    expect(count(dev.cases, 'dialect') * 2).toBeGreaterThan(dev.cases.length)
     expect(() => assertNotFrozen(`${DIR}/dev-set-dialect.json`)).not.toThrow()
     const sets = ['dev-set.json', 'testset.json', 'testset-ai-v2.json', 'ai-drafts/drafts.json', 'dev-set-workflow.json', 'testset-workflow.json', 'dev-set-dialect.json', 'testset-dialect.json']
     const all = sets.flatMap(set => loadSet(`${DIR}/${set}`).cases.map(c => ({ set, id: c.id, text: c.text })))

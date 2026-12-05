@@ -23,12 +23,9 @@ import DIALECT from './lexicon/dialect.json' with { type: 'json' }
 
 export const IMPROVED_V2_VERSION = 'kamin-project-suggest-improved-v2'
 export const IMPROVED_V3_VERSION = 'kamin-project-suggest-improved-v3'
-// v4 (2026-11-26): v3 plus the team's tuning on the dev sets (more vocabulary, "attending/reading/watching without
-// doing is not evidence", sql-injection and AI-API rules, overlap-safe weak terms). Results saved before this are v3.
-export const IMPROVED_V4_VERSION = 'kamin-project-suggest-improved-v4'
-// Task 80 rule 7: the dialect layer is the default only if it met the rule on testset-dialect.json (log/task-80.md).
+// Task 80 rule 7: v3 is the default only if it met the rule on testset-dialect.json (log/task-80.md).
 export const DIALECT_DEFAULT = true
-export const PROJECT_SUGGEST_IMPROVED_VERSION = DIALECT_DEFAULT ? IMPROVED_V4_VERSION : IMPROVED_V2_VERSION
+export const PROJECT_SUGGEST_IMPROVED_VERSION = DIALECT_DEFAULT ? IMPROVED_V3_VERSION : IMPROVED_V2_VERSION
 
 const ARABIC = /[؀-ۿ]/
 const DIGITS = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' }
@@ -46,7 +43,7 @@ export function normaliseText(text) {
 // Arabic: drop an attached conjunction/preposition and the article; suffixes are handled by
 // prefix matching. English: light inflection stripping.
 function arabicStem(word) {
-  const strip = /^(?:[وفبك]?ال|للال|لل)(?=[؀-ۿ]{3})/
+  const strip = /^(?:[وفبك]?ال|لل)(?=[؀-ۿ]{3})/
   return strip.test(word) ? word.replace(strip, '') : word
 }
 function englishStem(word) {
@@ -113,58 +110,24 @@ export function detectVariety(text) {
 }
 
 export function tokens(text, { dialect = false } = {}) {
-  const list = (normaliseText(dialect ? dialectRewrite(text) : text).match(/[\p{L}\p{N}]+/gu) || []).map(w => {
-    if (!ARABIC.test(w)) return { ar: false, w: englishStem(w), raw: w }
+  return (normaliseText(dialect ? dialectRewrite(text) : text).match(/[\p{L}\p{N}]+/gu) || []).map(w => {
+    if (!ARABIC.test(w)) return { ar: false, w: englishStem(w) }
     const stem = arabicStem(w)
     // A single attached و/ف/ب/ك/ل is tried as an alternative, never forced ("وثيقة" stays intact).
     return { ar: true, w: stem, alt: stem === w && /^[وفبكل][؀-ۿ]{3}/.test(w) ? w.slice(1) : null }
   })
-  // Mark "sql" inside "sql injection" (and "قواعد بيانات" inside "حقن قواعد البيانات")
-  // so it counts toward cyber without falsely triggering database; and "api" right after an AI provider's name (a token ending in "ai", or gemini/gpt/llm)
-  // so consuming an AI API doesn't falsely trigger software.
-  for (let i = 0; i + 1 < list.length; i++) {
-    if (!list[i].ar && list[i].w === 'sql' && !list[i + 1].ar && list[i + 1].w.startsWith('inject')) list[i].noStandaloneSql = true
-    if (list[i].ar && (list[i].w === 'حقن' || list[i].alt === 'حقن') && list[i + 1].ar && (list[i + 1].w === 'قواعد' || list[i + 1].w === 'قاعده')) {
-      list[i + 1].noStandaloneDb = true
-      if (list[i + 2]?.ar && list[i + 2].w.startsWith('بيان')) list[i + 2].noStandaloneDb = true
-    }
-    if (!list[i].ar && (/ai$/.test(list[i].w) || ['gemini', 'gpt', 'chatgpt', 'llm'].includes(list[i].w)) && !list[i + 1].ar && list[i + 1].w === 'api') list[i + 1].noStandaloneApi = true
-  }
-  return list
 }
 const arabicMatch = (word, term) => !!word && (word === term || (term.length >= 3 && word.startsWith(term)))
-const tokenMatches = (text, term, allowAlt = true) => term.ar
-  ? (text.ar && (arabicMatch(text.w, term.w) || (allowAlt && arabicMatch(text.alt, term.w))))
+const tokenMatches = (text, term) => term.ar
+  ? (text.ar && (arabicMatch(text.w, term.w) || arabicMatch(text.alt, term.w)))
   : (!text.ar && text.w === term.w)
 
-function findTermSpans(sentenceTokens, termTokens) {
-  const spans = []
+function findTerm(sentenceTokens, termTokens) {
   outer: for (let i = 0; i + termTokens.length <= sentenceTokens.length; i++) {
-    if (termTokens.length === 1 && !termTokens[0].ar && termTokens[0].w === 'sql' && sentenceTokens[i].noStandaloneSql) continue
-    if (termTokens.length === 1 && !termTokens[0].ar && termTokens[0].w === 'api' && sentenceTokens[i].noStandaloneApi) continue
-    if (sentenceTokens.slice(i, i + termTokens.length).some(t => t.noStandaloneDb) && termTokens.some(t => t.ar && (t.w === 'قواعد' || t.w === 'قاعده'))) continue
-    for (let k = 0; k < termTokens.length; k++) if (!tokenMatches(sentenceTokens[i + k], termTokens[k], k === 0)) continue outer
-    spans.push([i, i + termTokens.length])
+    for (let k = 0; k < termTokens.length; k++) if (!tokenMatches(sentenceTokens[i + k], termTokens[k])) continue outer
+    return true
   }
-  return spans
-}
-const findTerm = (sentenceTokens, termTokens) => findTermSpans(sentenceTokens, termTokens).length > 0
-
-function countDistinctWeakSpans(weakHits) {
-  // Greedy interval scheduling on token spans so overlapping terms (e.g. "واجهة برمجية" and "برمج")
-  // cannot double-count a single phrase as two independent weak terms.
-  const all = weakHits.flatMap(h => h.spans.map(s => ({ term: h.term, start: s[0], end: s[1] })))
-    .sort((a, b) => a.end - b.end || a.start - b.start)
-  let count = 0, lastEnd = -1
-  const usedTerms = new Set()
-  for (const s of all) {
-    if (s.start >= lastEnd && !usedTerms.has(s.term)) {
-      count++
-      lastEnd = s.end
-      usedTerms.add(s.term)
-    }
-  }
-  return count
+  return false
 }
 
 // The lexicon of each version: v2 = capabilities.json; v3 adds dialect.json's phrases and reads every term through
@@ -195,7 +158,6 @@ function lexiconFor(dialect) {
 const WISH_WINDOW = DIALECT.wish.window
 const seqAt = (st, i, words) => words.every((w, j) => st[i + j]?.w === w)
 const verbAt = (st, i, words) => words.length > 1 ? seqAt(st, i, words) : !!st[i] && (st[i].w === words[0] || (words[0].length >= 4 && st[i].w.startsWith(words[0])))
-
 export function isWish(sentence, { dialect = true } = {}) {
   const st = Array.isArray(sentence) ? sentence : tokens(sentence, { dialect })
   const { wish } = lexiconFor(dialect)
@@ -203,42 +165,6 @@ export function isWish(sentence, { dialect = true } = {}) {
     if (!seqAt(st, i, cue)) continue
     for (let j = i + cue.length; j < Math.min(st.length, i + cue.length + WISH_WINDOW); j++) if (wish.verbs.some(v => verbAt(st, j, v))) return true
   }
-  return false
-}
-
-const NON_PRACTICE_RE = /(?<!\p{L})(?:دون|بدون|بلا)\s+(?:تطبيق|تنفيذ|عمل|تجربه|مشروع)(?!\p{L})|(?<!\p{L})(?:ما|لم)\s+(?:(?:قد|عمري|سبق)\s+)?(?:عملت|اعمل|سويت|اسوي|طبقت|اطبق|جربت|اجرب|اشتغلت|اشتغل|نفذت|انفذ|بنيت|ابني)(?:ها?|هم|نا)?(?!\p{L})|\bwithout\s+(?:install|runn?|practic|apply|writ|implement|build|cod)(?:\w*)?\b|\bnever\s+(?:built|made|appli|tri|work|implement|practic)(?:\w*)?\b/u
-const STUDY_CUE_RE = /(?<!\p{L})(?:[وف])?(?:حضرت|شاهدت|شفت|قرات|قريت|تفرجت|سمعت|تابعت|محاضره|ورشه|مقال|فيديو|شرح|دوره|كورس|معسكر|بحث|بحثا|ندوه|جلسه|ويبينار|كتاب|كتابا|بودكاست|سلسله|class)(?!\p{L})|\b(?:bootcamp|workshop|lectur\w*|tutorial|cours\w*|paper|webinar|seminar|session|conferenc\w*|book|articl\w*|podcast|playlist)\b/u
-const EXPOSURE_MEDIA_AR = '(?:ورشه|محاضره|دوره|كورس|معسكر|ندوه|جلسه|فعاليه|مؤتمر|لقاء|سمنار|سيمنار|ويبينار|بودكاست|فيديو|فيديوهات|مقطع|مقاطع|شرح|شروحات|سلسله|مقال|مقاله|مقالات|تدوينه|بحث|بحثا|ورقه|كتاب|كتبا|كتابا|ملخص|موضوع|درس|دروس|ماده|صف|قاعه|محادثه|نقاش|حوار|ضيف|متحدث|يوتيوب|event|youtube|podcast|playlist|talk|seminar|webinar|workshop|lecture|course|tutorial|video)'
-const EVENT_NOUN_AR = '(?:ورشه|محاضره|ندوه|جلسه|فعاليه|مؤتمر|لقاء|سمنار|سيمنار|ويبينار|ضيف|متحدث|event|session|talk|meetup|workshop|seminar|conference)'
-const PASSIVE_ATTEND_RE = new RegExp(
-  `(?<!\\p{L})(?:[وف])?(?:(?:حضر|شاهد|شف|تفرج|سمع|استمع|تابع|ناقش|تحدث|تكلم|سولف|رح|ذهب|زر|شارك|قر[اي]|تصفح|ذاكر)(?:ت|نا)?|اشاهد|اشوف|اسمع|اتابع|اناقش|اروح|اقرا)(?:\\s+(?!و?(?:بني|صمم|طور|برمج|طبق|نفذ|عمل|حلل|اختبر|فحص|جهز|ضبط|اعداد|ادار|درب|انشا|كتب|استخدم)\\p{L}*)\\S+){0,4}\\s+(?:(?:ال)?${EXPOSURE_MEDIA_AR}|(?:في|داخل|اثناء)\\s+class)(?!\\p{L})|(?<!\\p{L})(?:[وف])?(?:نظم|رتب|استضف)(?:ت|نا)?(?:\\s+\\S+){0,3}\\s+(?:ال)?${EVENT_NOUN_AR}(?!\\p{L})|(?<!\\p{L})(?:[وف])?(?:سمعت|سمعنا|استمعت|استمعنا|قرات|قريت|لخصت)(?:\\s+\\S+){0,2}\\s+(?:عن|حول|بخصوص)(?!\\p{L})`,
-  'u'
-)
-const EXPOSURE_MEDIA_EN = '(?:workshop|lectur\\w*|seminar|cours\\w*|bootcamp|tutorial|video|webinar|session|talk|conferenc\\w*|panel|event|meetup|podcast|playlist|youtube|channel|series|episode|class|lesson|book|articl\\w*|paper|blog|post|guid\\w*|report|document\\w*|docs|slide\\w*|discussion|topic|speaker|guest)'
-const PASSIVE_EN_RE = new RegExp(
-  `(?:\\b(?:attended|watched|listened|heard|followed|joined|visited|went\\s+to|read|skimmed|browsed|reviewed|studied|discussed|hosted|organized|organised|arranged)|\\b(?:i|we)\\s+(?:attend|watch|listen|follow|join|visit|go\\s+to|read|discuss|host|organi[zs]e|check\\s+out)|\\b(?:after|while|from|during)\\s+(?:attending|watching|listening|following|reading|joining|visiting|discussing|hosting))(?:\\s+(?:a|an|the|my|our|some|to|on|in|at|about|guest|online|recorded|full|short|quick|new|class)){0,5}\\s+${EXPOSURE_MEDIA_EN}\\b|\\b(?:listened\\s+to|heard\\s+about|went\\s+to\\s+(?:a|an|the)\\s+\\w*\\s*(?:talk|event|class|meetup|session|workshop|lecture|seminar|conference))\\b`,
-  'u'
-)
-const READING_REPORT_ONLY_RE = /(?<!\p{L})(?:[وف])?(?:قرات|قريت|لخصت|كتبت\s+(?:تقرير|تقريرا|بحث|بحثا|مقال|مقالا|ملخص|ملخصا))\s+(?:عن|حول|في|بخصوص)(?!\p{L})|(?<!\p{L})(?:[وف])?(?:قرات|قريت)\s+(?:ال)?(?:بحث|بحثا|ورقه|مقال|مقالا|كتاب|كتابا)(?!\p{L})|\bread(?:ing)?\s+(?:a|an|the|some)?\s*(?:book|articl\w*|paper|blog|post|guid\w*|tutorial|report)\b/u
-const BUILD_VERB_RE = /(?<!\p{L})(?:[وف])?(?:طبقت|طبقنا|نفذت|نفذنا|صممت|صممنا|برمجت|برمجنا|طورت|طورنا|دربت|دربنا|بنيت|بنينا|انشات|انشانا|سويت|سوينا|عملت|عملنا)(?!\p{L})|\b(?:built|developed|implemented|designed|created|coded|programmed|set\s+up)\b/u
-const WORK_VERB_AR_RE = /(?<!\p{L})(?:[وف])?(?:(?:طبق|نفذ|صمم|برمج|طور|درب|بني|انشا|عمل|حلل|اختبر|فحص|جهز|ضبط|ظبط|اعدد|ادر|ربط|شفر|اصلح|صلح|رسم|وثق|خطط|جدول|وزع|قسم|استخرج|قارن)(?:ت|نا)(?:ها?|هم|نا)?|اطبق|نطبق|انفذ|ننفذ|اصمم|نصمم|ابرمج|نبرمج|اطور|نطور|ادرب|ندرب|ابني|نبني|انشئ|ننشئ|اعمل|نعمل|يعمل|احلل|نحلل|اختبر|نختبر|افحص|نفحص|ادير|ندير|ارسم|نرسم|قست|قسنا|كتب(?:ت|نا)(?:ها?|هم)?(?!\s+(?:تقرير|تقريرا|ملخص|ملخصا|بحث|بحثا|مقال|مقالا|ملاحظات|ورقه))|(?:استخدم|استعمل)(?:ت|نا)(?!\s+(?:ال)?(?:تطبيق|برنامج|انستقرام|يوتيوب|بودكاست|فيديو|شرح|كورس|دوره|كتاب|مقال))|(?:ل)?متابعه\s+(?:ال)?(?:مهام|اداء|مشروع|تقدم|فريق|مواعيد|سبرنت))(?!\p{L})/u
-const WORK_VERB_EN_RE = /\b(?:built|developed|implemented|designed|created|coded|programmed|tested|analy[sz]ed|trained|configured|deployed|managed|scheduled|tracked|estimated|refactored|debugged|integrated|fixed|resolved|mitigated|encrypted|hashed|audited|automated|visualized|evaluated|benchmarked|mapped|diagrammed|prototyped|planned|assigned|coordinated|migrated|restored|calculated|computed|measured|applied|setup|set\s+up|wrote(?!\s+(?:a|an|the|my|some)?\s*(?:report|summar\w*|articl\w*|essay|blog|post|note\w*)\b)|used(?!\s+(?:a|an|the|my|some)?\s*(?:youtube|podcast|book|articl\w*|video|cours\w*|app|instagram|discord)\b)|(?:i|we)\s+(?:build|write(?!\s+(?:a|an|the|my|some)?\s*(?:report|summar\w*|articl\w*|essay|blog|post|note\w*)\b)|develop|implement|design|create|code|program|test|analy[sz]e|train|configure|deploy|manage|schedule|track|estimate|refactor|debug|integrate|fix|resolve|encrypt|hash|audit|automate|visualize|evaluate|map|plan|assign|migrate|restore|use(?!\s+(?:a|an|the|my|some)?\s*(?:youtube|podcast|book|articl\w*|video|cours\w*|app|instagram|discord)\b)|apply|run))\b/u
-const CONSUMER_APP_RE = /(?<!\p{L})(?:استخدمت|استخدمنا|استعملت|استعملنا|حملت|نزلت)\s+(?:تطبيق|برنامج|نظام|صور|الصور|google\s+drive|discord|instagram|انستقرام)(?!\p{L})|(?<!\p{L})(?:google\s+drive|discord|انستقرام|instagram|طلعه\s+البر)(?!\p{L})/u
-const INCOMPLETE_RE = /(?<!\p{L})(?:ما|لم)\s+(?:كملت|اكمل|انهيت|انهي|خلصت|اخلص)(?:ها?|هم|نا)?(?!\p{L})|\bdidn'?t\s+(?:complet|finish)\w*\b|\bdid\s+not\s+(?:complet|finish)\w*\b/u
-
-export function isNonEvidence(sentence, { dialect = true } = {}) {
-  const st = Array.isArray(sentence) ? sentence : tokens(sentence, { dialect })
-  if (isWish(st, { dialect })) return true
-  const norm = st.map(t => t.w).join(' ')
-  const rawNorm = Array.isArray(sentence)
-    ? st.map(t => t.raw || t.w).join(' ')
-    : normaliseText(dialect ? dialectRewrite(sentence) : sentence)
-  const hasWork = WORK_VERB_AR_RE.test(norm) || WORK_VERB_EN_RE.test(rawNorm)
-  if (NON_PRACTICE_RE.test(norm)) return true
-  if (STUDY_CUE_RE.test(norm) && INCOMPLETE_RE.test(norm)) return true
-  if ((PASSIVE_ATTEND_RE.test(norm) || PASSIVE_EN_RE.test(rawNorm)) && !hasWork) return true
-  if (READING_REPORT_ONLY_RE.test(norm) && !hasWork) return true
-  if (CONSUMER_APP_RE.test(norm) && !BUILD_VERB_RE.test(rawNorm)) return true
   return false
 }
 
@@ -273,15 +199,14 @@ export function workflowFindings(description, { dialect = DIALECT_DEFAULT, keepW
   const FLOW = lexiconFor(dialect).flow
   const cues = spans.map(({ start, end }) => {
     const st = tokens(text.slice(start, end), { dialect })
-    const skip = dialect && !keepWishes && isNonEvidence(st, { dialect })
+    const skip = dialect && !keepWishes && isWish(st, { dialect })
     return Object.fromEntries(Object.entries(FLOW).map(([kind, list]) => [kind, skip ? [] : list.filter(e => findTerm(st, e.tokens))]))
   })
   const R = WORKFLOW_RULES
-  const flow = c => c.system.size >= R.system && c.actions.size >= R.actions && c.roles.size >= R.roles && c.actors.size >= R.actors && (c.handoffs.size >= R.handoffs || c.actors.size >= R.actors)
-  const hasBuild = BUILD_VERB_RE.test(tokens(text, { dialect }).map(t => t.w).join(' '))
+  const flow = c => c.system.size >= R.system && c.actions.size >= R.actions && c.roles.size >= R.roles && (c.handoffs.size >= R.handoffs || c.actors.size >= R.actors)
   const rules = {
     'systems-analysis': flow,
-    requirements: c => flow(c) || (c.system.size >= R.system && (c.modal.size >= 1 || hasBuild) && c.actions.size >= R.listActions),
+    requirements: c => flow(c) || (c.system.size >= R.system && c.modal.size >= 1 && c.actions.size >= R.listActions),
   }
   const out = []
   for (const [skillId, meets] of Object.entries(rules)) {
@@ -305,60 +230,19 @@ export function workflowFindings(description, { dialect = DIALECT_DEFAULT, keepW
  *   keepWishes: the free-text interest reader reads wishes (an interest is a wish), projects do not.
  * @returns {{version, suggestions:[{skillId, snippet, matches, method, confidence}], abstained}}
  */
-const DB_DESIGN_TERMS = new Set(['sql', 'mysql', 'sqlite', 'mongodb', 'nosql', 'relational schema', 'erd', 'entity relationship', 'foreign key', 'primary key', 'stored procedure', 'استعلام', 'query', 'مفتاح أجنبي', 'الجداول والعلاقات', 'علاقات الجداول', 'مخطط الكيانات', 'قاعدة تدريبية', 'علاقات', 'مفاتيح', 'deleting a table'])
-const REQ_EXPLICIT_TERMS = new Set(['requirement', 'requirements', 'user story', 'user stories', 'acceptance criteria', 'srs', 'متطلبات', 'قصص المستخدم', 'معايير القبول'])
-
 export function suggestCapabilities(description, { max = 4, dialect = DIALECT_DEFAULT, keepWishes = false } = {}) {
   const found = new Map()
   const COMPILED = lexiconFor(dialect).capabilities
   for (const sentence of sentences(description)) {
     const st = tokens(sentence, { dialect })
-    if (dialect && !keepWishes && isNonEvidence(st, { dialect })) continue
-    const perSentence = new Map()
+    if (dialect && !keepWishes && isWish(st, { dialect })) continue
     for (const cap of COMPILED) {
       const strong = cap.strong.filter(e => findTerm(st, e.tokens)).map(e => e.term)
-      const weakHits = cap.weak.map(e => ({ term: e.term, spans: findTermSpans(st, e.tokens) })).filter(h => h.spans.length)
-      const weak = weakHits.map(h => h.term)
-      if (!strong.length && countDistinctWeakSpans(weakHits) < 2) continue
-      perSentence.set(cap.skillId, { strong, weak })
-    }
-    // These four suppressions decide which capability a project sentence is evidence for. A free-text interest
-    // (keepWishes) is not evidence: it keeps every related chip, as in Task 56's table.
-    // Suppress incidental `database` when `db-operations` (backup/restore/permissions) matched the same sentence
-    // without an explicit schema-design or query term (also ignore `mysql` when paired with `server`/`سيرفر`/`خادم` + backup/restore).
-    if (!keepWishes && perSentence.has('db-operations') && perSentence.has('database')) {
-      const db = perSentence.get('database')
-      const hasServer = findTerm(st, tokens('خادم', { dialect })) || findTerm(st, tokens('server', { dialect }))
-      const hasDesign = [...db.strong, ...db.weak].some(t => DB_DESIGN_TERMS.has(t) && !((t === 'mysql' || t === 'postgresql' || t === 'sqlite') && hasServer)) || findTerm(st, tokens('deleting a table', { dialect }))
-      if (!hasDesign) perSentence.delete('database')
-    }
-    // Suppress incidental `testing` when `db-operations` matched backup/restore testing ("اختبار استعادة البيانات بعد الأعطال").
-    if (!keepWishes && perSentence.has('db-operations') && perSentence.has('testing')) {
-      const tst = perSentence.get('testing')
-      if (!tst.strong.length && tst.weak.every(t => t === 'اختبار' || t === 'test' || t === 'اعطال')) {
-        perSentence.delete('testing')
-      }
-    }
-    // Suppress `software` when a testing sentence only mentions finding "الأخطاء البرمجية" without fixing/coding.
-    if (!keepWishes && perSentence.has('testing') && perSentence.has('software')) {
-      const tst = perSentence.get('testing'), sw = perSentence.get('software')
-      if (tst.strong.length && sw.strong.length === 1 && sw.strong[0] === 'الأخطاء البرمجية' && !sw.weak.some(t => t === 'اصلاح')) {
-        perSentence.delete('software')
-      }
-    }
-    // Suppress `stakeholder` (+ incidental `document`) in `systems-analysis` when the sentence explicitly states gathering requirements without workflow/diagram terms.
-    if (!keepWishes && perSentence.has('requirements') && perSentence.has('systems-analysis')) {
-      const req = perSentence.get('requirements')
-      const sa = perSentence.get('systems-analysis')
-      const saTerms = [...sa.strong, ...sa.weak]
-      if ([...req.strong, ...req.weak].some(t => REQ_EXPLICIT_TERMS.has(t)) && saTerms.every(t => t === 'stakeholder' || t === 'أصحاب المصلحة' || t === 'document')) {
-        perSentence.delete('systems-analysis')
-      }
-    }
-    for (const [skillId, { strong, weak }] of perSentence) {
+      const weak = cap.weak.filter(e => findTerm(st, e.tokens)).map(e => e.term)
+      if (!strong.length && new Set(weak).size < 2) continue
       const strength = strong.length * 2 + weak.length
-      const prev = found.get(skillId)
-      if (!prev || strength > prev.strength) found.set(skillId, { skillId, snippet: sentence, matches: [...new Set([...strong, ...weak])], strength, strongHits: strong.length })
+      const prev = found.get(cap.skillId)
+      if (!prev || strength > prev.strength) found.set(cap.skillId, { skillId: cap.skillId, snippet: sentence, matches: [...new Set([...strong, ...weak])], strength, strongHits: strong.length })
     }
   }
   // Task 77: only where no term of the capability was found; ranked after every term match.
@@ -370,5 +254,5 @@ export function suggestCapabilities(description, { max = 4, dialect = DIALECT_DE
     .map(({ skillId, snippet, matches, strongHits, workflow }) => workflow
       ? { skillId, snippet, matches, method: 'workflow-v1', confidence: 'workflow-description' }
       : { skillId, snippet, matches, method: 'lexicon-v2', confidence: strongHits ? 'strong-term' : 'two-weak-terms' })
-  return { version: dialect ? IMPROVED_V4_VERSION : IMPROVED_V2_VERSION, suggestions, abstained: suggestions.length === 0 }
+  return { version: dialect ? IMPROVED_V3_VERSION : IMPROVED_V2_VERSION, suggestions, abstained: suggestions.length === 0 }
 }
