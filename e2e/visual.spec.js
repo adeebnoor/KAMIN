@@ -44,7 +44,8 @@ for(const lang of ['ar','en'])for(const file of pages){
     // redesign's --weight-bold (700, src/ui2/theme.css): the heaviest static weight IBM Plex Sans Arabic ships.
     expect(typography.weight).toBe(file==='index.html'?'700':'800')
     expect(typography.synthesis).toBe('none')
-    expect(typography.color).toBe(file==='index.html'?'rgb(33, 93, 90)':'rgb(11, 47, 91)')
+    // The redesign's Home hero is dark navy with a white heading (--ui2-hero-ink: #fff, src/ui2/theme.css).
+    expect(typography.color).toBe(file==='index.html'?'rgb(255, 255, 255)':'rgb(11, 47, 91)')
     expect(typography.faces).toEqual(expect.arrayContaining([expect.objectContaining(lang==='ar'?{family:'IBM Plex Sans Arabic',status:'loaded'}:{family:'Inter',weight:'100 900',status:'loaded'})]))
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
     // The public pages load app CSS (tokens.css, semantic-tools.css). A var() that is not defined on the page
