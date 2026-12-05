@@ -11,7 +11,7 @@
 // layer first, skips a sentence that only states a wish, and uses one threshold per variety of the description
 // (dialect, MSA, English, mixed: detectVariety), each tuned on the development sets only. v1 stays reproducible.
 import { skills } from '../data.js'
-import { detectVariety, dialectRewrite, isNonEvidence, isWish, sentences } from './projectSuggestImproved.js'
+import { detectVariety, dialectRewrite, isWish, sentences } from './projectSuggestImproved.js'
 import DESCRIPTIONS from '../../eval/project-suggest/skill-descriptions.json' with { type: 'json' }
 import EXAMPLES from './lexicon/capability-examples.json' with { type: 'json' }
 
@@ -24,8 +24,7 @@ export const HYBRID_FALLBACK_VERSION = FALLBACK_DEFAULT === 'v2' ? HYBRID_FALLBA
 // dev-set-workflow.json and dev-set-dialect.json only (eval.mjs tune --method hybrid). tests/projectSuggestImproved.test.js
 // checks both equal config.json, so the app and the measured method cannot drift apart.
 export const HYBRID_THRESHOLD = 0.53
-// Retuned 2026-11-26 on the grown dev sets only (eval/project-suggest/config.json hybridV2); Task 80's values were 0.53 / 0.58 / 0.53 / 0.53.
-export const HYBRID_THRESHOLDS = Object.freeze({ dialect: 0.75, msa: 0.64, en: 0.57, mixed: 0.53 })
+export const HYBRID_THRESHOLDS = Object.freeze({ dialect: 0.53, msa: 0.58, en: 0.53, mixed: 0.53 })
 export const VARIETIES = Object.freeze(['dialect', 'msa', 'en', 'mixed'])
 export const HYBRID_MAX = 1
 // The embedding method's threshold; the fallback's must be stricter (higher).
@@ -73,7 +72,7 @@ export function createFallback(embed, { version = FALLBACK_DEFAULT } = {}) {
     if (!vectors) { vectors = []; for (const p of prototypes) vectors.push(await embed(p.text)) }
     const sentenceVectors = []
     for (const sentence of sentences(description)) {
-      if (version === 'v2' && isNonEvidence(sentence)) continue
+      if (version === 'v2' && isWish(sentence)) continue
       sentenceVectors.push({ sentence, vector: await embed(input(sentence)) })
     }
     return bestPerCapability(sentenceVectors, prototypes, vectors)

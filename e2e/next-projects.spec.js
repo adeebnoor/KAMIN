@@ -171,9 +171,9 @@ for (const lang of LANGS) test.describe(`Step 2: projects (${lang})`, () => {
     await expect(sheet.getByText(P(lang).suggestNote, { exact: true })).toBeVisible()
     await expect(sheet.getByText(STUDY_ROOMS(lang).description, { exact: true }).first(), 'each skill names the sentence it comes from').toBeVisible()
     // The engine's id is a technical detail: hidden until "Technical details" is opened.
-    await expect(sheet.getByText(/kamin-project-suggest-improved-v4/)).toBeHidden()
+    await expect(sheet.getByText(/kamin-project-suggest-improved-v3/)).toBeHidden()
     await sheet.getByText(w.technical, { exact: true }).click()
-    await expect(sheet.getByText(/kamin-project-suggest-improved-v4/)).toBeVisible()
+    await expect(sheet.getByText(/kamin-project-suggest-improved-v3/)).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(sheet).toHaveCount(0)
     // The form kept what was typed.

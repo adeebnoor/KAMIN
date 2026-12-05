@@ -260,30 +260,6 @@
     {
      "t": "متجاوب",
      "why": "responsive"
-    },
-    {
-     "t": "واجهة مستخدم",
-     "why": "user interface"
-    },
-    {
-     "t": "واجهات المستخدم",
-     "why": "user interfaces"
-    },
-    {
-     "t": "واجهة أمامية",
-     "why": "front-end interface"
-    },
-    {
-     "t": "user interface",
-     "why": "user interface"
-    },
-    {
-     "t": "front-end",
-     "why": "front-end"
-    },
-    {
-     "t": "figma",
-     "why": "UI/web design tool"
     }
    ],
    "weak": [
@@ -306,10 +282,6 @@
     {
      "t": "واجهة",
      "why": "any interface"
-    },
-    {
-     "t": "prototype",
-     "why": "UI prototype"
     }
    ]
   },
@@ -382,26 +354,6 @@
     {
      "t": "نمط تصميم",
      "why": "design pattern"
-    },
-    {
-     "t": "fixed bugs",
-     "why": "software maintenance"
-    },
-    {
-     "t": "troubleshoot",
-     "why": "software debugging/troubleshooting"
-    },
-    {
-     "t": "الأخطاء البرمجية",
-     "why": "software bugs"
-    },
-    {
-     "t": "خدمات برمجية",
-     "why": "software services"
-    },
-    {
-     "t": "software development",
-     "why": "direct"
     }
    ],
    "weak": [
@@ -490,12 +442,12 @@
      "why": "generic"
     },
     {
-     "t": "أصناف",
-     "why": "classes, generic alone"
+     "t": "نظام",
+     "why": "generic"
     },
     {
-     "t": "ربط",
-     "why": "integration/binding with API"
+     "t": "أصناف",
+     "why": "classes, generic alone"
     }
    ]
   },
@@ -560,34 +512,6 @@
     {
      "t": "بيانات اختبار",
      "why": "test data"
-    },
-    {
-     "t": "اختبارات تكامل",
-     "why": "integration tests"
-    },
-    {
-     "t": "اختبار تكامل",
-     "why": "integration test"
-    },
-    {
-     "t": "اختبار النظام",
-     "why": "system testing"
-    },
-    {
-     "t": "اختبرت النظام",
-     "why": "tested the system"
-    },
-    {
-     "t": "اختبرت التطبيق",
-     "why": "tested the application"
-    },
-    {
-     "t": "tested the application",
-     "why": "application testing"
-    },
-    {
-     "t": "tested the system",
-     "why": "system testing"
     }
    ],
    "weak": [
@@ -622,10 +546,6 @@
     {
      "t": "أخطاء",
      "why": "generic"
-    },
-    {
-     "t": "تغطية",
-     "why": "test coverage, with another testing term"
     }
    ]
   },
@@ -682,26 +602,6 @@
     {
      "t": "مخطط تدفق",
      "why": "flow diagram"
-    },
-    {
-     "t": "تدفق البيانات",
-     "why": "data flow"
-    },
-    {
-     "t": "بنية النظام",
-     "why": "system architecture"
-    },
-    {
-     "t": "دراسة الجدوى",
-     "why": "feasibility study"
-    },
-    {
-     "t": "feasibility study",
-     "why": "feasibility study"
-    },
-    {
-     "t": "system architecture",
-     "why": "system architecture"
     }
    ],
    "weak": [
@@ -720,18 +620,6 @@
     {
      "t": "عملية",
      "why": "generic"
-    },
-    {
-     "t": "مخططات",
-     "why": "diagrams, with system/workflow term"
-    },
-    {
-     "t": "طريقة عمل النظام",
-     "why": "how a system works; needs another analysis cue"
-    },
-    {
-     "t": "workshops",
-     "why": "elicitation/analysis workshops"
     }
    ]
   },
@@ -947,18 +835,6 @@
     {
      "t": "تحليل كمي",
      "why": "quantitative analysis"
-    },
-    {
-     "t": "رسوم بيانية",
-     "why": "charts/graphs"
-    },
-    {
-     "t": "اختبار ت",
-     "why": "t-test"
-    },
-    {
-     "t": "اختبرت فرضية",
-     "why": "hypothesis testing"
     }
    ],
    "weak": [
@@ -997,10 +873,6 @@
     {
      "t": "استبيان",
      "why": "generic"
-    },
-    {
-     "t": "تحليل البيانات",
-     "why": "data analysis; requires another statistics cue"
     }
    ]
   },
@@ -1105,22 +977,6 @@
     {
      "t": "اختراق",
      "why": "penetration"
-    },
-    {
-     "t": "هجمات إلكترونية",
-     "why": "cyber attacks"
-    },
-    {
-     "t": "الهجمات الإلكترونية",
-     "why": "cyber attacks"
-    },
-    {
-     "t": "brute force",
-     "why": "brute-force attack defense"
-    },
-    {
-     "t": "rate limiting",
-     "why": "endpoint security defense"
     }
    ],
    "weak": [
@@ -1554,30 +1410,6 @@
      "يعدل",
      "تعدل",
      "تعديل"
-    ]
-   },
-   {
-    "k": "interact",
-    "why": "the user clicks or selects in the UI",
-    "t": [
-     "click",
-     "select",
-     "choose",
-     "ينقر",
-     "يختار"
-    ]
-   },
-   {
-    "k": "navigate",
-    "why": "the user navigates steps or screens",
-    "t": [
-     "back",
-     "previous",
-     "next",
-     "يرجع",
-     "ترجع",
-     "ينتقل",
-     "يتنقل"
     ]
    }
   ],

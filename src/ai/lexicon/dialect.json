@@ -3,10 +3,9 @@
   "builtOn": "Task 80: dev-set-dialect.json, dev-set.json and dev-set-workflow.json only, plus a general list of Saudi/Gulf function words and English tech words as students write them in Arabic letters. Never testset-dialect.json, testset-workflow.json, testset.json or testset-ai-v2.json.",
   "rule": "Before matching, every word or phrase in `map` (compared after the engine's normalisation; attached و/ف/ب/ك/ل/ال/لل in front and a plural or possessive ending are allowed) is read as its standard form `to` (empty = ignored). The quote is still the student's original sentence. `capabilities` adds dialect phrases per capability with the same strong/weak rule as capabilities.json; `workflow` adds cue forms to Task 77's concepts. A sentence that only states a wish or plan (`wish`) is not evidence for a project.",
   "map": [
-    { "from": ["أبغى", "ابغى", "ابغا", "أبغا", "ابغي", "نبغى", "أبي", "ابي", "نبي", "ودي", "بودي", "حاب", "حابه", "حابة", "احب", "أحب"], "to": "أريد", "why": "want / would like" },
+    { "from": ["أبغى", "ابغى", "ابغا", "أبغا", "ابغي", "نبغى", "أبي", "ابي", "نبي", "ودي", "بودي", "حاب", "حابه", "حابة"], "to": "أريد", "why": "want / would like" },
     { "from": ["يبي", "تبي", "يبون", "تبون", "يبغى", "تبغى", "يبغون"], "to": "يريد", "why": "he/they want" },
-    { "from": ["سويت", "سوينا", "سوى", "سوا", "سووا", "مسوي", "مسويه", "سويته", "سويتها", "سويناه", "سويناها"], "to": "عملت", "why": "made / did (past)" },
-    { "from": ["يسوي", "تسوي", "نسوي", "أسوي", "اسوي", "يسوون"], "to": "اعمل", "why": "do / make (present/future)" },
+    { "from": ["سويت", "سوينا", "سوى", "سوا", "سووا", "يسوي", "تسوي", "نسوي", "أسوي", "اسوي", "يسوون", "مسوي", "مسويه", "سويته", "سويتها", "سويناه", "سويناها"], "to": "عملت", "why": "made / did" },
     { "from": ["زي"], "to": "مثل", "why": "like" },
     { "from": ["كذا"], "to": "عدة", "why": "several / like this" },
     { "from": ["حق", "حقي", "حقت", "حقتي", "حقنا", "حقتنا", "حقه", "حقها", "حقهم", "حقك", "حقين"], "to": "", "why": "possessive 'of', ignored (الكود حقي = my code)" },
@@ -20,39 +19,6 @@
     { "from": ["دز", "يدز", "تدز", "دزيت", "يدزه", "يدزها", "تدزه", "تدزها", "أدز", "ادز"], "to": "يرسل", "why": "send (Gulf)" },
     { "from": ["لقيت", "لقينا"], "to": "وجدت", "why": "found" },
     { "from": ["محد"], "to": "لا أحد", "why": "nobody" },
-    { "from": ["يوري", "يوريك", "يورينا", "توريك", "اوريك", "اوريه", "يوريه", "يوريهم"], "to": "يعرض", "why": "shows / displays" },
-    { "from": ["تضغط", "اضغط", "يضغط", "نضغط", "ضغطت", "تضغطين"], "to": "ينقر", "why": "clicks / taps" },
-    { "from": ["خلصت", "خلصتها", "خلصته", "تخلص", "يخلص", "خلصنا", "يخلصها"], "to": "اكمل", "why": "completes / finishes" },
-    { "from": ["انقليزي", "انجليزي", "إنقليزي", "إنجليزي", "انجليزيه", "انقليزيه"], "to": "انجليزي", "why": "English (spelling normalisation)" },
-    { "from": ["دارك مود", "الوضع الليلي", "الوضع الداكن", "ثيم داكن", "المظهر الداكن"], "to": "dark mode", "why": "dark mode UI" },
-    { "from": ["light and dark themes", "المظهر الداكن والفاتح"], "to": "light mode dark mode", "why": "light and dark UI themes" },
-    { "from": ["لايت مود", "الوضع الفاتح", "ثيم فاتح"], "to": "light mode", "why": "light mode UI" },
-    { "from": ["ثنائي اللغه", "ثنائي اللغة", "متعدد اللغات", "لغتين", "بالعربي والانقليزي", "بالعربي والانجليزي", "عربي وانقليزي", "عربي وانجليزي", "اللغتين العربيه والانجليزيه", "العربيه والانجليزيه"], "to": "multilingual", "why": "bilingual / multilingual UI" },
-    { "from": ["داشبورد"], "to": "dashboard", "why": "dashboard" },
-    { "from": ["فل ستاك", "فول ستاك"], "to": "full stack", "why": "full-stack" },
-    { "from": ["فلاتر"], "to": "flutter", "why": "Flutter" },
-    { "from": ["تايب سكربت", "تايب سكريبت"], "to": "typescript", "why": "TypeScript" },
-    { "from": ["نكست جي اس", "نيكست جي اس"], "to": "next js", "why": "Next.js" },
-    { "from": ["لارافل", "لارافيل"], "to": "laravel", "why": "Laravel" },
-    { "from": ["جانقو", "جانجو", "دجانقو"], "to": "django", "why": "Django" },
-    { "from": ["سبرنق بوت", "سبرينق بوت"], "to": "spring boot", "why": "Spring Boot" },
-    { "from": ["سوبابيس", "سوبا بيس"], "to": "supabase", "why": "Supabase" },
-    { "from": ["فايربيس", "فاير بيس"], "to": "firebase", "why": "Firebase" },
-    { "from": ["اس كيو لايت"], "to": "sqlite", "why": "SQLite" },
-    { "from": ["اوراكل", "أوراكل"], "to": "oracle", "why": "Oracle" },
-    { "from": ["جيميني", "جيمني"], "to": "gemini", "why": "Gemini" },
-    { "from": ["اوبن اي اي", "أوبن إيه آي"], "to": "openai", "why": "OpenAI" },
-    { "from": ["تريلو"], "to": "trello", "why": "Trello" },
-    { "from": ["جيرا"], "to": "jira", "why": "Jira" },
-    { "from": ["هاش", "مهشه", "مجزاه", "مجزأه"], "to": "hash", "why": "password hashing" },
-    { "from": ["سواق", "سواقين"], "to": "سائق", "why": "driver / courier" },
-    { "from": ["سكربت", "سكريبت"], "to": "script", "why": "script" },
-    { "from": ["تليقرام", "تيليجرام", "تلغرام"], "to": "telegram", "why": "Telegram" },
-    { "from": ["بوت"], "to": "chatbot", "why": "bot (in AI/chat context)" },
-    { "from": ["تلقائيا", "اوتوماتيكيا"], "to": "automatically", "why": "automated" },
-    { "from": ["تناسق", "متناسقة", "متناسق"], "to": "responsive", "why": "responsive layout across devices" },
-    { "from": ["حجوزات"], "to": "حجز", "why": "bookings" },
-    { "from": ["فلتر", "تفلتر", "يفلتر", "تصفية"], "to": "فلتر", "why": "UI filter" },
 
     { "from": ["أبلكيشن", "ابلكيشن", "أبليكيشن", "ابليكيشن", "ابلكشن", "أبلكشن", "ابلكيشين", "أبلكيشين", "ابليكشن"], "to": "تطبيق", "why": "application" },
     { "from": ["سستم", "سيستم", "سيستيم", "سستيم"], "to": "نظام", "why": "system" },
@@ -91,8 +57,6 @@
     { "from": ["يونت تست", "يونت تستات", "يونت تيست"], "to": "unit test", "why": "unit test" },
     { "from": ["تست كيس", "تيست كيس", "تست كيسز"], "to": "test case", "why": "test case" },
     { "from": ["بق", "بقات", "بقز"], "to": "bug", "why": "bug" },
-    { "from": ["فيقما", "فيجما"], "to": "figma", "why": "Figma" },
-    { "from": ["يتشفر", "تتشفر", "انشفر", "اتشفر"], "to": "يشفر", "why": "encrypted (passive/reflexive)" },
     { "from": ["كفرج", "كوفرج", "كفريج"], "to": "coverage", "why": "test coverage" },
     { "from": ["سيلينيوم", "سيلينيم"], "to": "selenium", "why": "Selenium" },
     { "from": ["ووركفلو", "وركفلو", "ورك فلو", "ووركفلوز"], "to": "workflow", "why": "workflow" },
@@ -146,12 +110,12 @@
   ],
   "markers": {
     "why": "Task 80: words that show Saudi/Gulf dialect without being in the map (the map's words show it too). Used only to choose the fallback's threshold per variety.",
-    "words": ["اللي", "الحين", "للحين", "مره", "وايد", "زين", "شي", "ابد", "بس", "هذي", "ذي", "هذولا", "ليش", "ليه", "عاد", "يمدي", "يمديك", "جبت", "صار", "صارت", "طاح", "خرب", "ماشي", "دحين", "ابغاه", "يعني", "الشباب", "طلعه", "انستقرام"]
+    "words": ["اللي", "الحين", "للحين", "مره", "وايد", "زين", "شي", "ابد", "بس", "هذي", "ذي", "هذولا", "ليش", "ليه", "عاد", "يمدي", "يمديك", "جبت", "صار", "صارت", "طاح", "خرب", "ماشي", "دحين", "ابغاه", "يعني"]
   },
   "wish": {
     "why": "A wish or plan to learn or work in something is an interest, not evidence of a skill (rule: projects and interests are never evidence). Projects only; interests keep these sentences.",
-    "cues": ["اريد", "ارغب", "اطمح", "اتمني", "نفسي", "اود", "اخطط", "نخطط", "ناوي", "انوي", "want to", "like to", "love to", "hope to", "wish to", "plan to", "planning to", "aim to"],
-    "verbs": ["اتعلم", "تعلم", "ادرس", "دراسه", "اشتغل", "يعمل", "اعمل", "العمل", "عمل", "اتخصص", "تخصص", "اصير", "اكون", "التحاق", "التحق", "انضمام", "انضم", "learn", "study", "work", "become", "specialise", "specialize", "pursue", "get into"],
+    "cues": ["اريد", "ارغب", "اطمح", "اتمني", "نفسي", "اود", "want to", "like to", "love to", "hope to", "wish to", "plan to", "planning to", "aim to"],
+    "verbs": ["اتعلم", "تعلم", "ادرس", "دراسه", "اشتغل", "يعمل", "اعمل", "العمل", "عمل", "اتخصص", "تخصص", "اصير", "اكون", "learn", "study", "work", "become", "specialise", "specialize", "pursue", "get into"],
     "window": 3
   },
   "capabilities": {
@@ -160,66 +124,50 @@
       "weak": [{ "t": "علاقات", "why": "only with another database term" }, { "t": "مفاتيح", "why": "keys; also physical keys" }]
     },
     "db-operations": {
-      "strong": [{ "t": "نسخه احتياطيه للسيرفر", "why": "backup of the server" }, { "t": "صلاحيات الوصول", "why": "access permissions" }, { "t": "توزيع الصلاحيات", "why": "permission distribution" }, { "t": "سحب الصلاحيات", "why": "revoking permissions" }, { "t": "صلاحيات على الجداول", "why": "table permissions" }, { "t": "نسخ ليليه", "why": "nightly backups" }],
-      "weak": [{ "t": "ارجعه", "why": "restore (dialect 'bring it back'), with another db-operations term" }, { "t": "ارجعها", "why": "restore (dialect), with another term" }, { "t": "رجعت", "why": "restored (dialect), with another term" }, { "t": "استرجاع", "why": "recovery" }, { "t": "ارجاع", "why": "bringing data back" }, { "t": "صيانه", "why": "maintenance" }]
+      "strong": [{ "t": "نسخه احتياطيه للسيرفر", "why": "backup of the server" }],
+      "weak": [{ "t": "ارجعه", "why": "restore (dialect 'bring it back'), with another db-operations term" }, { "t": "ارجعها", "why": "restore (dialect), with another term" }, { "t": "رجعت", "why": "restored (dialect), with another term" }]
     },
     "web-development": {
-      "strong": [{ "t": "واجهات الموقع", "why": "the site's pages" }, { "t": "صفحات الموقع", "why": "the site's pages" }, { "t": "تصميم الواجهه", "why": "UI design" }, { "t": "تصميم واجهه", "why": "UI design" }, { "t": "اداء الموقع", "why": "site performance" }],
-      "weak": [{ "t": "موقع", "why": "also a location" }, { "t": "صفحات", "why": "also book pages" }, { "t": "figma", "why": "UI design tool" }, { "t": "dark mode", "why": "dark mode UI theme" }, { "t": "light mode", "why": "light mode UI theme" }, { "t": "multilingual", "why": "multi-language UI" }, { "t": "ينقر", "why": "UI click/tap interaction" }, { "t": "شاشات", "why": "app/web screens" }, { "t": "ازرار", "why": "UI buttons" }, { "t": "dashboard", "why": "UI dashboard" }, { "t": "فلتر", "why": "interactive UI filter" }, { "t": "لوحة التحكم", "why": "admin/web UI panel" }, { "t": "تفاعليه", "why": "interactive UI" }, { "t": "themes", "why": "UI themes" }]
+      "strong": [{ "t": "واجهات الموقع", "why": "the site's pages" }, { "t": "صفحات الموقع", "why": "the site's pages" }],
+      "weak": [{ "t": "موقع", "why": "also a location" }, { "t": "صفحات", "why": "also book pages" }, { "t": "الجوال", "why": "the phone; with another web term (responsive)" }]
     },
     "software": {
-      "strong": [{ "t": "قسمت الكود", "why": "split the code (design)" }, { "t": "رتبت الكود", "why": "reorganised the code (refactor)" }, { "t": "نظفت الكود", "why": "cleaned the code (refactor)" }, { "t": "برمجت تطبيق", "why": "programmed an app" }, { "t": "برمجت موقع", "why": "programmed a website" }, { "t": "laravel", "why": "back-end web framework" }, { "t": "flutter", "why": "app development framework" }, { "t": "fastapi", "why": "back-end API framework" }],
-      "weak": [{ "t": "function", "why": "listed so the map's فنكشن counts" }, { "t": "برمجت", "why": "programmed" }, { "t": "ربط", "why": "integration/binding with api or service" }, { "t": "typescript", "why": "typed language" }, { "t": "يحفظ التقدم", "why": "state persistence in app" }, { "t": "script", "why": "software script" }, { "t": "اصلاح", "why": "fixing bugs" }]
+      "strong": [{ "t": "قسمت الكود", "why": "split the code (design)" }, { "t": "رتبت الكود", "why": "reorganised the code (refactor)" }, { "t": "نظفت الكود", "why": "cleaned the code (refactor)" }],
+      "weak": [{ "t": "function", "why": "listed so the map's فنكشن counts" }, { "t": "برمجت", "why": "programmed" }]
     },
     "testing": {
-      "strong": [{ "t": "تستات اوتوماتيكيه", "why": "automated tests (dev-dl-dia-15)" }, { "t": "اختبار اوتوماتيكي", "why": "automated test" }, { "t": "اختبارات اوتوماتيكيه", "why": "automated tests" }, { "t": "جربت النظام", "why": "tested the system" }, { "t": "اختبرت النظام", "why": "tested the system" }, { "t": "اختبرت التطبيق", "why": "tested the app" }, { "t": "كتبت اختبارات", "why": "wrote tests" }, { "t": "wrote tests", "why": "wrote tests" }, { "t": "سجلت الاعطال", "why": "logged bugs/failures" }, { "t": "سجلت الاخطاء", "why": "logged bugs/errors" }, { "t": "اسجل الاخطاء", "why": "logging errors" }, { "t": "logged bugs", "why": "logged bugs" }],
-      "weak": [{ "t": "bug", "why": "with another testing term" }, { "t": "اوتوماتيكي", "why": "automatic" }, { "t": "اوتوماتيكيه", "why": "automatic" }, { "t": "تغطيه", "why": "test coverage" }, { "t": "داله", "why": "function under test" }, { "t": "سيناريو", "why": "test scenario" }, { "t": "جربت", "why": "tried/tested" }, { "t": "اجرب", "why": "testing/trying" }, { "t": "اعطال", "why": "bugs/faults" }, { "t": "يدويا", "why": "manual testing" }]
+      "strong": [{ "t": "تستات اوتوماتيكيه", "why": "automated tests (dev-dl-dia-15)" }, { "t": "اختبار اوتوماتيكي", "why": "automated test" }, { "t": "اختبارات اوتوماتيكيه", "why": "automated tests" }],
+      "weak": [{ "t": "bug", "why": "with another testing term" }, { "t": "اوتوماتيكي", "why": "automatic" }, { "t": "اوتوماتيكيه", "why": "automatic" }]
     },
     "systems-analysis": {
-      "strong": [{ "t": "سير الشغل", "why": "workflow (dialect of سير العمل)" }, { "t": "خطوات الشغل", "why": "the work's steps" }, { "t": "تمشي المعامله", "why": "how a transaction flows" }],
-      "weak": [{ "t": "خطوه خطوه", "why": "step by step" }, { "t": "mapped", "why": "mapped (a process), with another term" }, { "t": "الموظفين", "why": "the staff, with another term" }, { "t": "رسمتها", "why": "diagrammed it" }, { "t": "مخططات", "why": "diagrams" }, { "t": "رسمت", "why": "drew/mapped a flow" }, { "t": "مسار", "why": "order/process flow" }]
+      "strong": [{ "t": "سير الشغل", "why": "workflow (dialect of سير العمل)" }, { "t": "خطوات الشغل", "why": "the work's steps" }],
+      "weak": [{ "t": "خطوه خطوه", "why": "step by step" }, { "t": "mapped", "why": "mapped (a process), with another term" }, { "t": "الموظفين", "why": "the staff, with another term" }]
     },
     "requirements": {
-      "strong": [{ "t": "شروط القبول", "why": "acceptance criteria (common wording)" }, { "t": "ماذا لازم يعمل", "why": "what it must do (وش لازم يسوي after the map)" }, { "t": "ماذا يجب ان يعمل", "why": "what it must do" }, { "t": "احتياجات المستخدم", "why": "user needs elicitation" }, { "t": "user needs", "why": "user needs elicitation" }],
-      "weak": [{ "t": "فكره المشروع", "why": "project scope/concept" }, { "t": "اهدافه", "why": "project objectives" }, { "t": "المستخدمين المستهدفين", "why": "target users" }, { "t": "نطاق المشروع", "why": "project scope" }]
+      "strong": [{ "t": "شروط القبول", "why": "acceptance criteria (common wording)" }, { "t": "ماذا لازم يعمل", "why": "what it must do (وش لازم يسوي after the map)" }, { "t": "ماذا يجب ان يعمل", "why": "what it must do" }],
+      "weak": []
     },
     "project": {
-      "strong": [{ "t": "ادارة المشروع", "why": "project management (with the article)" }, { "t": "تخطيط المشروع", "why": "project planning" }, { "t": "اداره المخاطر", "why": "risk management" }, { "t": "تخصيص الموارد", "why": "resource allocation" }],
-      "weak": [{ "t": "موعد تسليم", "why": "a deadline" }, { "t": "مواعيد التسليم", "why": "deadlines" }, { "t": "وزعت المهام", "why": "assigned the tasks" }, { "t": "توزيع المهام", "why": "assigning tasks" }, { "t": "وزعت الشغل", "why": "distributed the work" }, { "t": "قسمت الشغل", "why": "split the work" }, { "t": "شغل الفريق", "why": "team work tracking" }, { "t": "trello", "why": "project tracking board" }, { "t": "jira", "why": "project tracking board" }, { "t": "مشروع التخرج", "why": "graduation project context" }, { "t": "قائد", "why": "team lead" }, { "t": "مرحله", "why": "a phase" }, { "t": "تسليمات", "why": "deliverables" }]
+      "strong": [{ "t": "ادارة المشروع", "why": "project management (with the article)" }],
+      "weak": [{ "t": "موعد تسليم", "why": "a deadline" }, { "t": "مواعيد التسليم", "why": "deadlines" }, { "t": "وزعت المهام", "why": "assigned the tasks" }, { "t": "توزيع المهام", "why": "assigning tasks" }, { "t": "مرحله", "why": "a phase" }]
     },
     "statistics": {
-      "strong": [{ "t": "المتوسط والانحراف", "why": "mean and deviation" }, { "t": "اختبار ت", "why": "t-test in Arabic" }, { "t": "رسم بياني", "why": "data chart/graph" }],
-      "weak": [{ "t": "النسب", "why": "percentages" }, { "t": "اكسل", "why": "Excel, with another statistics term" }, { "t": "المتوسطات", "why": "means/averages" }, { "t": "مبيعات", "why": "sales data" }]
+      "strong": [{ "t": "المتوسط والانحراف", "why": "mean and deviation" }],
+      "weak": [{ "t": "النسب", "why": "percentages" }, { "t": "اكسل", "why": "Excel, with another statistics term" }]
     },
     "cyber": {
-      "strong": [{ "t": "شفرت", "why": "encrypted (verb)" }, { "t": "يشفر", "why": "encrypts" }, { "t": "مشفره", "why": "encrypted" }, { "t": "التحقق الثنائي", "why": "two-factor authentication" }, { "t": "التحقق بخطوتين", "why": "two-step verification" }, { "t": "المصادقه الثنائيه", "why": "two-factor authentication" }, { "t": "two factor", "why": "2FA" }, { "t": "2fa", "why": "2FA" }, { "t": "حمايه الشبكات", "why": "network protection" }],
+      "strong": [{ "t": "شفرت", "why": "encrypted (verb)" }, { "t": "يشفر", "why": "encrypts" }, { "t": "مشفره", "why": "encrypted" }, { "t": "التحقق الثنائي", "why": "two-factor authentication" }, { "t": "المصادقه الثنائيه", "why": "two-factor authentication" }, { "t": "two factor", "why": "2FA" }, { "t": "2fa", "why": "2FA" }],
       "weak": [{ "t": "token", "why": "also a counter" }, { "t": "يخترق", "why": "hack (verb), with another term" }, { "t": "تسجيل دخول", "why": "login, with another term" }]
     },
     "ai-work": {
       "strong": [{ "t": "دربت نموذج", "why": "trained a model (after the map: دربت موديل)" }],
-      "weak": [{ "t": "يصنف", "why": "classifies, with another term" }, { "t": "ادرب", "why": "train (first person)" }, { "t": "تدريب", "why": "training" }]
+      "weak": [{ "t": "يصنف", "why": "classifies, with another term" }]
     }
   },
   "workflow": {
-    "system": { "system": ["help desk"], "website": ["موقع", "متجر الكتروني"] },
-    "actions": {
-      "enter": ["يعبي", "تعبي", "يعبى", "يفتح", "تفتح", "open", "opens", "يدفع", "تتبع", "يتتبع"],
-      "receive": ["يجيه", "يجيها", "يوصله", "يوصلها", "ياخذ", "ياخذ", "يأخذ", "يحصل على"],
-      "send": ["يرسله", "يرسلها", "تسليم", "يسلم", "يجهز", "تجهز"],
-      "assign": ["يتحول", "تتحول", "يمشي", "تمشي"],
-      "close": ["اكمل", "يكمل", "ينهي", "complete", "finish", "قفلت", "اقفل", "يغلق"],
-      "show": ["listed", "specify", "يحدد", "تحديد", "يستعرض", "تستعرض", "استعراض"],
-      "interact": ["ينقر", "click", "select", "picks", "يختار"],
-      "navigate": ["يرجع", "ترجع", "رجوع", "ينتقل", "يتنقل", "back"]
-    },
-    "roles": {
-      "manager": ["ولي امر", "مرشد", "مشتريات", "purchasing", "صاحب", "owner"],
-      "staff": ["كاشير", "cashier", "موظفي", "حلاق", "barber", "مطعم", "restaurant"],
-      "driver": ["reception", "استقبال"],
-      "unit": ["مطبخ", "kitchen"],
-      "user": ["مورد", "supplier", "زبون"],
-      "request": ["عينة", "عينات", "sample", "samples", "شحنة", "shipment", "غياب", "absence"]
-    },
+    "system": {},
+    "actions": { "enter": ["يعبي", "تعبي", "يعبى"], "receive": ["يجيه", "يجيها", "يوصله", "يوصلها"], "send": ["يرسله", "يرسلها"] },
+    "roles": {},
     "modal": { "must": ["لازم يقدر"] }
   }
 }
